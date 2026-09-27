@@ -1,0 +1,204 @@
+:root {
+  /* Brand */
+  --shk-color-primary: #00243C;
+  --shk-color-primary-emphasis: #0C3048;
+  --shk-color-primary-hover: #003054;
+  --shk-color-primary-soft: #D8E4F0;
+  --shk-color-on-primary: #FFFFFF;
+  --shk-color-accent: #00A0BB;
+  --shk-color-accent-vivid: #00B4B7;
+  --shk-color-accent-hover: #0097B7;
+  --shk-color-accent-soft: #E4F0FC;
+  --shk-color-on-accent: #00243C;
+
+  /* Surfaces */
+  --shk-color-background: #F4F7FA;
+  --shk-color-surface: #FFFFFF;
+  --shk-color-surface-mint: #E4F0F0;
+  --shk-color-surface-lavender: #F0F0FC;
+  --shk-color-surface-soft: #F4F7FA;
+  --shk-color-on-surface: #0E1820;
+
+  /* Grays */
+  --shk-color-gray-100: #F7F9FB;
+  --shk-color-gray-200: #D8E4F0;
+  --shk-color-gray-300: #CCD8E4;
+  --shk-color-gray-400: #C0CCD8;
+  --shk-color-gray-500: #B4C0CC;
+  --shk-color-slate-600: #7A8A99;
+  --shk-color-slate-700: #4C5A66;
+  --shk-color-ink: #0E1820;
+  --shk-color-ink-soft: #4C5A66;
+
+  /* Status */
+  --shk-color-success: #1E9E6E;
+  --shk-color-warning: #C77A1E;
+  --shk-color-error: #C7362E;
+  --shk-color-info: #00A0BB;
+
+  /* Gradients */
+  --shk-gradient-primary: linear-gradient(135deg, #00243C 0%, #003A5C 50%, #00243C 100%);
+  --shk-gradient-accent: linear-gradient(135deg, #0097B7 0%, #00B4B7 100%);
+  --shk-gradient-hero: linear-gradient(160deg, #00243C 0%, #003A5C 40%, #00556E 70%, #006B7A 100%);
+  --shk-gradient-surface: linear-gradient(135deg, #F4F7FA 0%, #EEF3F8 100%);
+  --shk-gradient-card: linear-gradient(145deg, rgba(255,255,255,0.97) 0%, rgba(244,249,255,0.92) 100%);
+  --shk-gradient-admin: linear-gradient(180deg, #00243C 0%, #003054 60%, #004060 100%);
+
+  /* Glassmorphism */
+  --shk-glass-bg: rgba(255, 255, 255, 0.08);
+  --shk-glass-bg-strong: rgba(255, 255, 255, 0.14);
+  --shk-glass-bg-card: rgba(255, 255, 255, 0.72);
+  --shk-glass-border: rgba(255, 255, 255, 0.18);
+  --shk-glass-border-strong: rgba(255, 255, 255, 0.28);
+  --shk-glass-blur: blur(16px);
+  --shk-glass-blur-heavy: blur(32px);
+  --shk-glass-backdrop: saturate(1.8) blur(16px);
+
+  /* Typography */
+  --shk-font-family-arabic: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --shk-font-family-latin: 'Inter', 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+  --shk-font-family-brand: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+  --shk-font-size-xs: 0.75rem;
+  --shk-font-size-sm: 0.875rem;
+  --shk-font-size-base: 1rem;
+  --shk-font-size-lg: 1.125rem;
+  --shk-font-size-xl: 1.25rem;
+  --shk-font-size-2xl: 1.5rem;
+  --shk-font-size-3xl: 1.875rem;
+  --shk-font-size-4xl: 2.25rem;
+  --shk-font-weight-regular: 400;
+  --shk-font-weight-medium: 500;
+  --shk-font-weight-semibold: 600;
+  --shk-font-weight-bold: 700;
+  --shk-line-height-tight: 1.25;
+  --shk-line-height-normal: 1.5;
+  --shk-line-height-relaxed: 1.75;
+
+  /* Spacing */
+  --shk-space-xs: 0.25rem;
+  --shk-space-sm: 0.5rem;
+  --shk-space-md: 0.75rem;
+  --shk-space-lg: 1rem;
+  --shk-space-xl: 1.25rem;
+  --shk-space-2xl: 1.5rem;
+  --shk-space-3xl: 2rem;
+  --shk-space-4xl: 2.5rem;
+  --shk-space-5xl: 3rem;
+  --shk-space-6xl: 4rem;
+
+  /* Radius */
+  --shk-radius-none: 0;
+  --shk-radius-sm: 0.25rem;
+  --shk-radius-md: 0.5rem;
+  --shk-radius-lg: 0.75rem;
+  --shk-radius-xl: 1rem;
+  --shk-radius-2xl: 1.25rem;
+  --shk-radius-full: 9999px;
+
+  /* Shadow – layered for natural depth */
+  --shk-shadow-xs: 0 1px 2px rgba(0, 36, 60, 0.04);
+  --shk-shadow-sm: 0 1px 4px rgba(0, 36, 60, 0.06), 0 2px 8px rgba(0, 36, 60, 0.04);
+  --shk-shadow-md: 0 4px 12px rgba(0, 36, 60, 0.08), 0 8px 24px rgba(0, 36, 60, 0.05);
+  --shk-shadow-lg: 0 8px 24px rgba(0, 36, 60, 0.10), 0 16px 48px rgba(0, 36, 60, 0.07);
+  --shk-shadow-xl: 0 16px 48px rgba(0, 36, 60, 0.14), 0 32px 72px rgba(0, 36, 60, 0.08);
+  --shk-shadow-accent: 0 4px 20px rgba(0, 160, 187, 0.30);
+  --shk-shadow-inset: inset 0 1px 2px rgba(0, 36, 60, 0.06);
+
+  /* Z-index */
+  --shk-z-base: 1;
+  --shk-z-dropdown: 1000;
+  --shk-z-sticky: 10000;
+  --shk-z-overlay: 50000;
+  --shk-z-modal: 100000;
+  --shk-z-toast: 150000;
+
+  /* Motion – smooth and deliberate */
+  --shk-duration-instant: 80ms;
+  --shk-duration-fast: 150ms;
+  --shk-duration-base: 220ms;
+  --shk-duration-slow: 380ms;
+  --shk-duration-slower: 600ms;
+  --shk-ease-default: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --shk-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --shk-ease-out: cubic-bezier(0.0, 0.0, 0.2, 1);
+  --shk-ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Layout */
+  --shk-container-max-width: 1200px;
+}
+
+/* على الشاشات الكبيرة يُترك عرض الحاوية على القيمة الافتراضية 1200px (مناسب للديسكتوب) */
+
+/* ─── Global base styles ─── */
+html {
+  font-family: var(--shk-font-family-arabic);
+  font-size: var(--shk-font-size-base);
+  line-height: var(--shk-line-height-normal);
+  color: var(--shk-color-on-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--shk-color-background);
+  color: var(--shk-color-on-surface);
+}
+
+/* Focus ring – accessible and elegant */
+:focus-visible {
+  outline: 2px solid var(--shk-color-accent);
+  outline-offset: 3px;
+  border-radius: var(--shk-radius-sm);
+}
+
+/* Selection color */
+::selection {
+  background-color: rgba(0, 160, 187, 0.18);
+  color: var(--shk-color-ink);
+}
+
+code, kbd, samp, pre {
+  font-family: var(--shk-font-family-latin);
+}
+
+:root[dir='ltr'] {
+  font-family: var(--shk-font-family-latin);
+}
+
+/* ─── Utility animations ─── */
+@keyframes shk-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Text/alias utilities (mapped to existing tokens) ─── */
+.text-ink { color: var(--shk-color-ink); }
+.text-ink-soft { color: var(--shk-color-ink-soft); }
+.text-slate-700 { color: var(--shk-color-slate-700); }
+.text-slate-600 { color: var(--shk-color-slate-600); }
+.text-slate-500 { color: var(--shk-color-slate-600); } /* alias: توحيد رمادي النصوص */
+.bg-surface-soft { background-color: var(--shk-color-surface-soft); }
+.bg-surface-mint { background-color: var(--shk-color-surface-mint); }
+.bg-surface-lavender { background-color: var(--shk-color-surface-lavender); }
+
+@keyframes shk-scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shk-slide-in-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shk-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.shk-animate-fade-in  { animation: shk-fade-in   var(--shk-duration-base) var(--shk-ease-out) both; }
+.shk-animate-scale-in { animation: shk-scale-in  var(--shk-duration-fast) var(--shk-ease-spring) both; }
+.shk-animate-slide-up { animation: shk-slide-in-up var(--shk-duration-slow) var(--shk-ease-out) both; }

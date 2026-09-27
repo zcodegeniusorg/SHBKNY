@@ -1,0 +1,7 @@
+{
+  "name": "@shbkny/api-types",
+  "private": true,
+  "type": "module",
+  "main": "index.d.ts",
+  "types": "index.d.ts"
+}

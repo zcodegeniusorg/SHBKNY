@@ -1,0 +1,43 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | One-Time Passwords
+    |--------------------------------------------------------------------------
+    | OTP dimensions: digits/length, lifetime (seconds), max verification
+    | attempts before the code is invalidated, and the resend cooldown.
+    */
+
+    'otp' => [
+        'length' => (int) env('IDENTITY_OTP_LENGTH', 6),
+        'ttl' => (int) env('IDENTITY_OTP_TTL', 300),
+        'max_attempts' => (int) env('IDENTITY_OTP_MAX_ATTEMPTS', 5),
+        'resend_cooldown' => (int) env('IDENTITY_OTP_RESEND_COOLDOWN', 60),
+        'digest' => 'sha256',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Delivery Channels
+    |--------------------------------------------------------------------------
+    | Email always falls back to the MAIL driver. SMS is stubbed behind a
+    | driver adapter: 'log' writes to the log channel (development default).
+    */
+
+    'channels' => [
+        'email' => (string) env('IDENTITY_EMAIL_CHANNEL', 'mail'),
+        'sms' => (string) env('IDENTITY_SMS_CHANNEL', 'log'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Contact Lookup Hashing
+    |--------------------------------------------------------------------------
+    | emails/phones are stored hashed (sha256) for unique-search lookups;
+    | the digest salt below should be a long random string in production.
+    */
+
+    'hash_salt' => (string) env('IDENTITY_HASH_SALT', 'shbkny-dev'),
+];

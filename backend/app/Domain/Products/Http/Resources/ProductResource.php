@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Domain\Products\Http\Resources;
+
+use App\Domain\Products\Services\ProductImageStorage;
+use App\Models\Product;
+use App\Support\Commerce\Money;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin Product */
+class ProductResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $imageStorage = app(ProductImageStorage::class);
+        $mainImage = $this->resource->mainImagePath();
+
+        return [
+            'public_id' => $this->public_id,
+            'id' => $this->id,
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'description' => $this->description,
+            'short_description' => $this->short_description,
+            'full_description' => $this->full_description,
+            'main_image' => $mainImage !== null ? $imageStorage->url($mainImage) : null,
+            'sku' => $this->sku,
+            'barcode' => $this->barcode,
+            'price' => $this->price,
+            'price_minor' => (int) $this->price_minor,
+            'price_prev' => $this->pricePrev(),
+            'price_prev_minor' => $this->price_prev_minor !== null ? (int) $this->price_prev_minor : null,
+            'discount_percent' => (int) $this->discount_percent,
+            'currency' => Money::code(),
+            'stock' => (int) $this->stock,
+            'available_stock' => $this->availableStock(),
+            'stock_alert' => (int) $this->stock_alert,
+            'weight_grams' => $this->weight_grams,
+            'dimensions' => [
+                'length_cm' => $this->length_cm,
+                'width_cm' => $this->width_cm,
+                'height_cm' => $this->height_cm,
+            ],
+            'warranty' => $this->warranty,
+            'lead_time_days' => (int) ($this->lead_time_days ?? 1),
+            'shipping_info' => $this->shipping_info,
+            'seo' => $this->seo,
+            'status' => $this->status->value,
+            'store' => $this->whenLoaded('store', fn () => [
+                'public_id' => $this->store->public_id,
+                'id' => $this->store->id,
+                'name' => $this->store->name,
+                'slug' => $this->store->slug,
+            ]),
+            'brand' => $this->whenLoaded('brand', fn () => [
+                'id' => $this->brand->id,
+                'name' => $this->brand->name,
+                'slug' => $this->brand->slug,
+            ]),
+            'brand_id' => $this->brand_id,
+            'category_id' => $this->category_id,
+            'category' => $this->whenLoaded('category', fn () => [
+                'id' => $this->category->id,
+                'name' => $this->category->name,
+                'slug' => $this->category->slug,
+            ]),
+            'categories' => $this->whenLoaded('categories', fn () => $this->categories->map(fn ($category) => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+            ])
+            ),
+            'variants' => $this->whenLoaded('variants', fn () => $this->variants->sortBy('id')->values()->map(fn ($variant) => [
+                'id' => $variant->id,
+                'attributes' => $variant->attributes,
+                'sku' => $variant->sku,
+                'barcode' => $variant->barcode,
+                'price' => $variant->price,
+                'price_minor' => (int) $variant->price_minor,
+                'price_prev' => $variant->pricePrev(),
+                'price_prev_minor' => $variant->price_prev_minor !== null ? (int) $variant->price_prev_minor : null,
+                'discount_percent' => (int) round($variant->price_prev_minor !== null && $variant->price_prev_minor > 0 && $variant->price_minor < $variant->price_prev_minor
+                    ? 100 * ($variant->price_prev_minor - $variant->price_minor) / $variant->price_prev_minor
+                    : 0),
+                'stock' => (int) $variant->stock,
+                'stock_alert' => (int) $variant->stock_alert,
+                'image' => $variant->image_path !== null ? $imageStorage->url($variant->image_path) : null,
+                'is_active' => (bool) $variant->is_active,
+                'has_stock' => $variant->hasStock(),
+            ])
+            ),
+            'images' => $this->whenLoaded('images', fn () => $this->images->map(fn ($image) => [
+                'id' => $image->id,
+                'path' => $imageStorage->url($image->path),
+                'order' => (int) $image->order,
+                'is_main' => (bool) $image->is_main,
+                'variant_id' => $image->variant_id,
+            ])
+            ),
+            'videos' => $this->whenLoaded('videos', fn () => $this->videos->map(fn ($video) => [
+                'id' => $video->id,
+                'url' => $video->url,
+                'thumbnail' => $video->thumbnail_path !== null ? $imageStorage->url($video->thumbnail_path) : null,
+                'order' => (int) $video->order,
+            ])
+            ),
+            'is_verified' => false, // التوثيق يظهر في 7.3 — لا قيم وهمية [121]
+            'created_at' => $this->created_at?->toIso8601String(),
+            'updated_at' => $this->updated_at?->toIso8601String(),
+        ];
+    }
+}

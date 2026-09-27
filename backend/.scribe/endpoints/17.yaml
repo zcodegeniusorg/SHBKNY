@@ -1,0 +1,1486 @@
+name: 'Admin Content'
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/home-sections
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'قائمة أقسام الصفحة الرئيسية (للوحات الإدارية فقط — تشمل المخفية).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      page:
+        custom: []
+        name: page
+        description: 'رقم الصفحة.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'عدد النتائج.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      search:
+        custom: []
+        name: search
+        description: 'بحث في المعرّف أو العنوان.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      is_visible:
+        custom: []
+        name: is_visible
+        description: 'تصفية حسب الإظهار (0|1).'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      type:
+        custom: []
+        name: type
+        description: 'تصفية حسب نوع القسم.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      page: 16
+      per_page: 16
+      search: architecto
+      is_visible: false
+      type: architecto
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":[{"id":1,"slug":"categories","title":"تسوّق حسب التصنيف","type":"categories","order":1,"is_visible":true,"content":null,"items":[]}],"meta":{"pagination":{}},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/admin/home-sections
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'إنشاء قسم جديد على الصفحة الرئيسية (للوحات الإدارية فقط).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      slug:
+        custom: []
+        name: slug
+        description: 'المعرّف الفريد (حروف وأرقام وشرطة).'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      title:
+        custom: []
+        name: title
+        description: 'عنوان القسم الظاهر للزوار.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      type:
+        custom: []
+        name: type
+        description: 'نوع القسم: categories|featured_stores|popular_products|new_products|best_sellers|recommended|offers|features.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      order:
+        custom: []
+        name: order
+        description: 'ترتيب العرض (0 فأعلى).'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      is_visible:
+        custom: []
+        name: is_visible
+        description: 'إظهار القسم.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      content:
+        custom: []
+        name: content
+        description: 'إعدادات إضافية للقسم (JSON).'
+        required: false
+        example:
+          - []
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      items:
+        custom: []
+        name: items
+        description: 'عناصر القسم.'
+        required: false
+        example:
+          - []
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'items[].type':
+        custom: []
+        name: 'items[].type'
+        description: product|store|category|custom.
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'items[].entity_id':
+        custom: []
+        name: 'items[].entity_id'
+        description: 'معرّف المنتج/المتجر/التصنيف (إلزامي لغير custom).'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'items[].order':
+        custom: []
+        name: 'items[].order'
+        description: 'ترتيب العنصر.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'items[].content':
+        custom: []
+        name: 'items[].content'
+        description: 'محتوى حر للعنصر (مخصص — مثل المزايا).'
+        required: false
+        example:
+          - []
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      slug: architecto
+      title: architecto
+      type: architecto
+      order: 16
+      is_visible: false
+      content:
+        - []
+      items:
+        -
+          type: architecto
+          entity_id: 16
+          order: 16
+          content:
+            - []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"data":{"id":1,"slug":"categories","title":"تسوّق حسب التصنيف","type":"categories","order":1,"is_visible":true,"content":null,"items":[]},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/admin/home-sections/{section_id}'
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'تعديل قسم (بما فيه إعادة ترتيب العناصر وإظهار/إخفاء القسم) (للوحات الإدارية فقط).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      section_id:
+        custom: []
+        name: section_id
+        description: 'The ID of the section.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      section:
+        custom: []
+        name: section
+        description: 'معرّف القسم.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      section_id: 1
+      section: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      slug:
+        custom: []
+        name: slug
+        description: 'Must match the regex /^[a-z0-9\-]+$/i. Must not be greater than 80 characters.'
+        required: false
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      title:
+        custom: []
+        name: title
+        description: 'Must not be greater than 120 characters.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      type:
+        custom: []
+        name: type
+        description: ''
+        required: false
+        example: recommended
+        type: string
+        enumValues:
+          - categories
+          - featured_stores
+          - popular_products
+          - new_products
+          - best_sellers
+          - recommended
+          - offers
+          - features
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      order:
+        custom: []
+        name: order
+        description: 'Must be at least 0. Must not be greater than 4294967295.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      is_visible:
+        custom: []
+        name: is_visible
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      content:
+        custom: []
+        name: content
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      items:
+        custom: []
+        name: items
+        description: ''
+        required: false
+        example: null
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'items[].type':
+        custom: []
+        name: 'items[].type'
+        description: ''
+        required: true
+        example: category
+        type: string
+        enumValues:
+          - product
+          - store
+          - category
+          - custom
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'items[].entity_id':
+        custom: []
+        name: 'items[].entity_id'
+        description: 'This field is required unless <code>items.*.type</code> is in <code>custom</code>.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'items[].order':
+        custom: []
+        name: 'items[].order'
+        description: 'Must be at least 0. Must not be greater than 4294967295.'
+        required: false
+        example: 22
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'items[].content':
+        custom: []
+        name: 'items[].content'
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      slug: b
+      title: 'n'
+      type: recommended
+      order: 7
+      is_visible: true
+      items:
+        -
+          type: category
+          entity_id: 16
+          order: 22
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"id":1,"slug":"categories","title":"تسوّق حسب التصنيف","type":"categories","order":2,"is_visible":false,"content":null,"items":[]},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/admin/home-sections/{section_id}'
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'حذف قسم وعناصره (للوحات الإدارية فقط).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      section_id:
+        custom: []
+        name: section_id
+        description: 'The ID of the section.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      section:
+        custom: []
+        name: section
+        description: 'معرّف القسم.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      section_id: 1
+      section: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/banners
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'قائمة بانرات المنصة (التي لا تخص متجرًا — تظهر في الصفحة الرئيسية).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      search:
+        custom: []
+        name: search
+        description: 'بحث في الاسم العربي/الإنجليزي.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: '0|1 تصفية حسب الحالة.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: 'ترتيب: newest|oldest (افتراضي newest).'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      search: architecto
+      is_active: 16
+      sort: architecto
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":[],"meta":{"pagination":{}},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/admin/banners
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'إنشاء بانر منصة جديد (الصفحة الرئيسية).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: multipart/form-data
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name_ar:
+        custom: []
+        name: name_ar
+        description: 'اسم البانر بالعربية.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      name_en:
+        custom: []
+        name: name_en
+        description: 'اسم البانر بالإنجليزية.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      image_desktop:
+        custom: []
+        name: image_desktop
+        description: 'صورة الشاشات الكبيرة (jpeg|png|webp|gif حتى 5MB).'
+        required: false
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      image_mobile:
+        custom: []
+        name: image_mobile
+        description: 'صورة الموبايل (jpeg|png|webp|gif حتى 5MB).'
+        required: false
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      link:
+        custom: []
+        name: link
+        description: 'الرابط عند الضغط (مسار داخلي أو رابط خارجي).'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: 'إظهار البانر.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      sort_order:
+        custom: []
+        name: sort_order
+        description: 'ترتيب العرض.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name_ar: architecto
+      name_en: architecto
+      link: architecto
+      is_active: false
+      sort_order: 16
+    fileParameters:
+      image_desktop: null
+      image_mobile: null
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"data":[],"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/admin/banners/{id}'
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'تعديل بانر منصة.'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: multipart/form-data
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the banner.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      banner:
+        custom: []
+        name: banner
+        description: 'معرّف البانر.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 2
+      banner: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name_ar:
+        custom: []
+        name: name_ar
+        description: 'اسم البانر بالعربية.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      name_en:
+        custom: []
+        name: name_en
+        description: 'اسم البانر بالإنجليزية.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      image_desktop:
+        custom: []
+        name: image_desktop
+        description: 'استبدال صورة الشاشات الكبيرة.'
+        required: false
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      image_mobile:
+        custom: []
+        name: image_mobile
+        description: 'استبدال صورة الموبايل.'
+        required: false
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      link:
+        custom: []
+        name: link
+        description: 'الرابط عند الضغط.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: 'إظهار البانر.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      sort_order:
+        custom: []
+        name: sort_order
+        description: 'ترتيب العرض.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name_ar: architecto
+      name_en: architecto
+      link: architecto
+      is_active: false
+      sort_order: 16
+    fileParameters:
+      image_desktop: null
+      image_mobile: null
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":[],"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/admin/banners/{banner_id}/duplicate'
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'نسخ بانر منصة إلى مسودة (is_active=false) دون الصور (للوحات الإدارية فقط).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      banner_id:
+        custom: []
+        name: banner_id
+        description: 'The ID of the banner.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      banner:
+        custom: []
+        name: banner
+        description: 'معرّف البانر.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      banner_id: 2
+      banner: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"data":{"id":3,"name_ar":"...","is_active":false},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/admin/banners/{id}'
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'حذف بانر منصة وصوره المخزنة.'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the banner.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      banner:
+        custom: []
+        name: banner
+        description: 'معرّف البانر.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 2
+      banner: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/promo-strips
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'قائمة شرائط ترويج المنصة (التي لا تخص متجرًا — تظهر أعلى الصفحة الرئيسية).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      search:
+        custom: []
+        name: search
+        description: 'بحث في النص العربي/الإنجليزي.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: '0|1 تصفية حسب الحالة.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: 'ترتيب: newest|oldest (افتراضي newest).'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      search: architecto
+      is_active: 16
+      sort: architecto
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":[],"meta":{"pagination":{}},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/admin/promo-strips
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'إنشاء شريط ترويجي للمنصة (أعلى الصفحة الرئيسية).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      text_ar:
+        custom: []
+        name: text_ar
+        description: 'نص الرسالة بالعربية.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      text_en:
+        custom: []
+        name: text_en
+        description: 'نص الرسالة بالإنجليزية.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      icon:
+        custom: []
+        name: icon
+        description: 'اسم أيقونة MDI (مثال: mdi-truck-fast-outline).'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      link:
+        custom: []
+        name: link
+        description: 'الرابط عند الضغط (مسار داخلي أو رابط خارجي).'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: 'إظهار الشريط.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      sort_order:
+        custom: []
+        name: sort_order
+        description: 'ترتيب العرض.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      starts_at:
+        custom: []
+        name: starts_at
+        description: 'تاريخ بداية العرض (اختياري).'
+        required: false
+        example: architecto
+        type: datetime|null
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      ends_at:
+        custom: []
+        name: ends_at
+        description: 'تاريخ نهاية العرض (اختياري).'
+        required: false
+        example: architecto
+        type: datetime|null
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      text_ar: architecto
+      text_en: architecto
+      icon: architecto
+      link: architecto
+      is_active: false
+      sort_order: 16
+      starts_at: architecto
+      ends_at: architecto
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"data":{"id":3,"store_id":null,"text_ar":"توصيل مجاني للطلبات فوق 500 ج.م","text_en":"Free shipping over 500","icon":"mdi-truck-fast-outline","link":"/products","is_active":true,"sort_order":1,"starts_at":"2026-09-27T09:00:00+03:00","ends_at":"2026-10-04T09:00:00+03:00","created_at":"2026-09-20T09:00:00+03:00","updated_at":"2026-09-27T09:00:00+03:00"},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/admin/promo-strips/{promoStrip_id}'
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'تعديل شريط ترويجي للمنصة.'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      promoStrip_id:
+        custom: []
+        name: promoStrip_id
+        description: 'The ID of the promoStrip.'
+        required: true
+        example: 5
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      promoStrip:
+        custom: []
+        name: promoStrip
+        description: 'معرّف الشريط.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      promoStrip_id: 5
+      promoStrip: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      text_ar:
+        custom: []
+        name: text_ar
+        description: 'نص الرسالة بالعربية.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      text_en:
+        custom: []
+        name: text_en
+        description: 'نص الرسالة بالإنجليزية.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      icon:
+        custom: []
+        name: icon
+        description: 'اسم أيقونة MDI.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      link:
+        custom: []
+        name: link
+        description: 'الرابط عند الضغط.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: 'إظهار الشريط.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      sort_order:
+        custom: []
+        name: sort_order
+        description: 'ترتيب العرض.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      starts_at:
+        custom: []
+        name: starts_at
+        description: 'تاريخ بداية العرض.'
+        required: false
+        example: architecto
+        type: datetime|null
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      ends_at:
+        custom: []
+        name: ends_at
+        description: 'تاريخ نهاية العرض.'
+        required: false
+        example: architecto
+        type: datetime|null
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      text_ar: architecto
+      text_en: architecto
+      icon: architecto
+      link: architecto
+      is_active: false
+      sort_order: 16
+      starts_at: architecto
+      ends_at: architecto
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"id":3,"store_id":null,"text_ar":"توصيل مجاني للطلبات فوق 500 ج.م","text_en":"Free shipping over 500","icon":"mdi-truck-fast-outline","link":"/products","is_active":true,"sort_order":1,"starts_at":"2026-09-27T09:00:00+03:00","ends_at":"2026-10-04T09:00:00+03:00","created_at":"2026-09-20T09:00:00+03:00","updated_at":"2026-09-27T09:00:00+03:00"},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/admin/promo-strips/{promoStrip_id}/duplicate'
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'نسخ شريط ترويجي إلى مسودة (is_active=false).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      promoStrip_id:
+        custom: []
+        name: promoStrip_id
+        description: 'The ID of the promoStrip.'
+        required: true
+        example: 5
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      promoStrip:
+        custom: []
+        name: promoStrip
+        description: 'معرّف الشريط.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      promoStrip_id: 5
+      promoStrip: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"data":{"id":4,"store_id":null,"text_ar":"توصيل مجاني للطلبات فوق 500 ج.م","text_en":"Free shipping over 500","icon":"mdi-truck-fast-outline","link":"/products","is_active":false,"sort_order":1,"starts_at":"2026-09-27T09:00:00+03:00","ends_at":"2026-10-04T09:00:00+03:00","created_at":"2026-09-20T09:00:00+03:00","updated_at":"2026-09-27T09:00:00+03:00"},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/admin/promo-strips/{promoStrip_id}'
+    metadata:
+      custom: []
+      groupName: 'Admin Content'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'حذف شريط ترويجي للمنصة.'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      promoStrip_id:
+        custom: []
+        name: promoStrip_id
+        description: 'The ID of the promoStrip.'
+        required: true
+        example: 5
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      promoStrip:
+        custom: []
+        name: promoStrip
+        description: 'معرّف الشريط.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      promoStrip_id: 5
+      promoStrip: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null

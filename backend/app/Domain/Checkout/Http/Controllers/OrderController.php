@@ -1,0 +1,207 @@
+<?php
+
+namespace App\Domain\Checkout\Http\Controllers;
+
+use App\Domain\Checkout\Actions\PlaceOrderAction;
+use App\Domain\Checkout\Http\Requests\PlaceOrderRequest;
+use App\Domain\Checkout\Http\Resources\OrderResource;
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\SubOrder;
+use App\Support\Api\ApiException;
+use App\Support\Api\ApiResponse;
+use App\Support\Api\ErrorCode;
+use App\Support\Api\Pagination;
+use App\Support\Audit\AuditService;
+use App\Support\Commerce\OrderStatus;
+use App\Support\Commerce\OrderStatusMachine;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class OrderController extends Controller
+{
+    public function __construct(private readonly PlaceOrderAction $placeOrder) {}
+
+    /**
+     * @group Orders
+     *
+     * إنشاء طلب من سلة المستخدم الحالي (يخصم المخزون ويُفرّغ السلة، ويقسّم الطلبات الفرعية لكل متجر).
+     *
+     * @authenticated
+     *
+     * @bodyParam address_id int required معرف عنوان الشحن (يجب أن يخص المستخدم).
+     * @bodyParam payment_method string required طريقة الدفع (card|cod|wallet).
+     * @bodyParam notes string|null ملاحظات الطلب.
+     *
+     * @response 201 scenario="تم" {"data":{"id":1,"order_number":"SHK-00000001","status":"pending_payment","payment_method":"cod","total_minor":100,"sub_orders":[]},"meta":{},"errors":[]}
+     * @response 409 scenario="المخزون غير كافٍ" {"data":{},"meta":{},"errors":[{"code":"insufficient_stock","message":"..."}]}
+     * @response 422 scenario="سلة فارغة أو عنوان غير صالح"
+     */
+    public function store(PlaceOrderRequest $request): JsonResponse
+    {
+        $order = $this->placeOrder->execute($request->user(), $request->validated());
+
+        AuditService::log('order.placed', $order, [], [
+            'order_number' => $order->order_number,
+            'total_minor' => (int) $order->total_minor,
+        ], 'checkout');
+
+        return ApiResponse::success(new OrderResource($order->load('subOrders.items')), [], 201);
+    }
+
+    /**
+     * @group Orders
+     *
+     * طلبات المستخدم الحالي.
+     *
+     * @authenticated
+     *
+     * @queryParam page int رقم الصفحة.
+     * @queryParam per_page int عدد النتائج.
+     *
+     * @response 200 scenario="تم" {"data":[{"id":1,"order_number":"SHK-00000001","status":"pending_payment","total_minor":100}],"meta":{"pagination":{}},"errors":[]}
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $orders = $request->user()->orders()
+            ->with('subOrders.store')
+            ->latest('id')
+            ->paginate(Pagination::perPage($request));
+
+        return ApiResponse::paginate(OrderResource::collection($orders));
+    }
+
+    /**
+     * @group Orders
+     *
+     * عرض تفاصيل طلب من طلبات المستخدم الحالي.
+     *
+     * @authenticated
+     *
+     * @urlParam order int required معرف الطلب.
+     *
+     * @response 200 scenario="تم" {"data":{"id":1,"order_number":"SHK-00000001","items":[],"sub_orders":[]},"meta":{},"errors":[]}
+     * @response 403 scenario="طلب يخص مستخدمًا آخر"
+     */
+    public function show(Request $request, Order $order): JsonResponse
+    {
+        $this->authorize('view', $order);
+
+        return ApiResponse::success(new OrderResource($order->load('subOrders.items')));
+    }
+
+    /**
+     * @group Orders
+     *
+     * إلغاء طلب معلّق من العميل (كل الطلبات الفرعية النشطة يجب أن تكون pending_payment).
+     *
+     * @authenticated
+     *
+     * @urlParam order int required معرف الطلب.
+     *
+     * @response 200 scenario="تم" {"data":{"id":1,"status":"cancelled"},"meta":{},"errors":[]}
+     * @response 409 scenario="بدأ التنفيذ لدى متجر" {"data":{},"meta":{},"errors":[{"code":"conflict","message":"..."}]}
+     */
+    public function cancel(Request $request, Order $order): JsonResponse
+    {
+        $this->authorize('cancel', $order);
+
+        DB::transaction(function () use ($request, $order): void {
+            $subs = $order->subOrders()->withoutGlobalScopes()->lockForUpdate()->get();
+
+            $active = $subs->filter(fn (SubOrder $subOrder): bool => ! in_array($subOrder->status->value, [
+                OrderStatus::Cancelled->value,
+                OrderStatus::Refunded->value,
+                OrderStatus::PartiallyRefunded->value,
+                OrderStatus::Completed->value,
+                OrderStatus::Disputed->value,
+            ], true));
+
+            if ($active->contains(fn (SubOrder $subOrder): bool => $subOrder->status->value !== OrderStatus::PendingPayment->value)) {
+                throw new ApiException(ErrorCode::CONFLICT, 'تعذّر إلغاء الطلب — بدأ تنفيذه لدى أحد المتاجر.');
+            }
+
+            $active->each(fn (SubOrder $subOrder) => OrderStatusMachine::transition(
+                $subOrder,
+                OrderStatus::Cancelled,
+                'أُلغي بطلب العميل',
+                $request->user(),
+            ));
+        });
+
+        return ApiResponse::success(new OrderResource($order->fresh()->load('subOrders.items')));
+    }
+
+    /**
+     * @group Orders
+     *
+     * تأكيد الاستلام من العميل — يكمل كل الطلبات الفرعية المسلَّمة (delivered → completed).
+     *
+     * @authenticated
+     *
+     * @urlParam order int required معرف الطلب.
+     *
+     * @response 200 scenario="تم" {"data":{"id":1,"status":"completed"},"meta":{},"errors":[]}
+     * @response 409 scenario="الطلب لم يصل للتسليم بعد"
+     */
+    public function complete(Request $request, Order $order): JsonResponse
+    {
+        $this->authorize('complete', $order);
+
+        DB::transaction(function () use ($request, $order): void {
+            $subs = $order->subOrders()->withoutGlobalScopes()->where('status', OrderStatus::Delivered->value)->get();
+
+            if ($subs->isEmpty()) {
+                throw new ApiException(ErrorCode::CONFLICT, 'الطلب غير جاهز للتأكيد بعد.');
+            }
+
+            $subs->each(fn (SubOrder $subOrder) => OrderStatusMachine::transition(
+                $subOrder,
+                OrderStatus::Completed,
+                null,
+                $request->user(),
+            ));
+        });
+
+        return ApiResponse::success(new OrderResource($order->fresh()->load('subOrders.items')));
+    }
+
+    /**
+     * @group Orders
+     *
+     * فتح نزاع من العميل على الطلب المسلَّم (delivered → disputed) مع ملاحظة اختيارية.
+     *
+     * @authenticated
+     *
+     * @urlParam order int required معرف الطلب.
+     *
+     * @bodyParam note string|null وصف المشكلة (اختياري، بحد 500 حرف).
+     *
+     * @response 200 scenario="تم" {"data":{"id":1,"status":"disputed"},"meta":{},"errors":[]}
+     * @response 409 scenario="الطلب لم يصل للتسليم بعد"
+     */
+    public function dispute(Request $request, Order $order): JsonResponse
+    {
+        $this->authorize('dispute', $order);
+
+        $request->validate(['note' => ['nullable', 'string', 'max:500']]);
+
+        DB::transaction(function () use ($request, $order): void {
+            $subs = $order->subOrders()->withoutGlobalScopes()->where('status', OrderStatus::Delivered->value)->get();
+
+            if ($subs->isEmpty()) {
+                throw new ApiException(ErrorCode::CONFLICT, 'الطلب غير جاهز لفتح نزاع.');
+            }
+
+            $subs->each(fn (SubOrder $subOrder) => OrderStatusMachine::transition(
+                $subOrder,
+                OrderStatus::Disputed,
+                $request->input('note'),
+                $request->user(),
+            ));
+        });
+
+        return ApiResponse::success(new OrderResource($order->fresh()->load('subOrders.items')));
+    }
+}

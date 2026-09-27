@@ -1,0 +1,173 @@
+<?php
+
+use App\Domain\Admin\Http\Controllers\AdminAuditController;
+use App\Domain\Admin\Http\Controllers\AdminDashboardController;
+use App\Domain\Admin\Http\Controllers\AdminFeatureFlagController;
+use App\Domain\Admin\Http\Controllers\AdminLegalPageController;
+use App\Domain\Admin\Http\Controllers\AdminSettingController;
+use App\Domain\Admin\Http\Controllers\AdminUserController;
+use App\Domain\Catalog\Http\Controllers\AdminBrandController;
+use App\Domain\Catalog\Http\Controllers\AdminCategoryController;
+use App\Domain\Content\Http\Controllers\AdminBannerController;
+use App\Domain\Content\Http\Controllers\AdminHomeSectionController;
+use App\Domain\Content\Http\Controllers\AdminPromoStripController;
+use App\Domain\Moderation\Http\Controllers\AdminReportController;
+use App\Domain\Stores\Http\Controllers\AdminStoreController;
+use App\Domain\Users\Http\Controllers\PermissionController;
+use App\Domain\Users\Http\Controllers\RoleController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
+    Route::get('roles', [RoleController::class, 'index'])
+        ->middleware('permission:roles.view,sanctum')
+        ->name('admin.roles.index');
+    Route::post('roles', [RoleController::class, 'store'])
+        ->middleware('permission:roles.manage,sanctum')
+        ->name('admin.roles.store');
+    Route::put('roles/{role}', [RoleController::class, 'update'])
+        ->middleware('permission:roles.manage,sanctum')
+        ->name('admin.roles.update');
+    Route::delete('roles/{role}', [RoleController::class, 'destroy'])
+        ->middleware('permission:roles.manage,sanctum')
+        ->name('admin.roles.destroy');
+
+    Route::get('permissions', [PermissionController::class, 'index'])
+        ->middleware('permission:permissions.view,sanctum')
+        ->name('admin.permissions.index');
+
+    Route::get('users', [AdminUserController::class, 'index'])
+        ->middleware('permission:users.view,sanctum')
+        ->name('admin.users.index');
+    Route::get('users/{user}', [AdminUserController::class, 'show'])
+        ->middleware('permission:users.view,sanctum')
+        ->name('admin.users.show');
+    Route::put('users/{user}', [AdminUserController::class, 'update'])
+        ->middleware('permission:users.manage,sanctum')
+        ->name('admin.users.update');
+
+    Route::get('audit-logs', [AdminAuditController::class, 'index'])
+        ->middleware('permission:audit.view,sanctum')
+        ->name('admin.audit-logs.index');
+
+    Route::get('settings', [AdminSettingController::class, 'index'])
+        ->middleware('permission:settings.view,sanctum')
+        ->name('admin.settings.index');
+    Route::put('settings', [AdminSettingController::class, 'update'])
+        ->middleware('permission:settings.manage,sanctum')
+        ->name('admin.settings.update');
+
+    Route::get('feature-flags', [AdminFeatureFlagController::class, 'index'])
+        ->middleware('permission:feature_flags.view,sanctum')
+        ->name('admin.feature-flags.index');
+    Route::put('feature-flags', [AdminFeatureFlagController::class, 'update'])
+        ->middleware('permission:feature_flags.manage,sanctum')
+        ->name('admin.feature-flags.update');
+
+    Route::get('legal-pages', [AdminLegalPageController::class, 'index'])
+        ->middleware('permission:legal_pages.view,sanctum')
+        ->name('admin.legal-pages.index');
+    Route::put('legal-pages', [AdminLegalPageController::class, 'update'])
+        ->middleware('permission:legal_pages.manage,sanctum')
+        ->name('admin.legal-pages.update');
+
+    Route::get('home-sections', [AdminHomeSectionController::class, 'index'])
+        ->middleware('permission:home_sections.view,sanctum')
+        ->name('admin.home-sections.index');
+    Route::post('home-sections', [AdminHomeSectionController::class, 'store'])
+        ->middleware('permission:home_sections.manage,sanctum')
+        ->name('admin.home-sections.store');
+    Route::put('home-sections/{section}', [AdminHomeSectionController::class, 'update'])
+        ->middleware('permission:home_sections.manage,sanctum')
+        ->name('admin.home-sections.update');
+    Route::delete('home-sections/{section}', [AdminHomeSectionController::class, 'destroy'])
+        ->middleware('permission:home_sections.manage,sanctum')
+        ->name('admin.home-sections.destroy');
+
+    Route::get('banners', [AdminBannerController::class, 'index'])
+        ->middleware('permission:home_sections.view,sanctum')
+        ->name('admin.banners.index');
+    Route::post('banners', [AdminBannerController::class, 'store'])
+        ->middleware('permission:home_sections.manage,sanctum')
+        ->name('admin.banners.store');
+    Route::put('banners/{banner}', [AdminBannerController::class, 'update'])
+        ->middleware('permission:home_sections.manage,sanctum')
+        ->name('admin.banners.update');
+    Route::post('banners/{banner}/duplicate', [AdminBannerController::class, 'duplicate'])
+        ->middleware('permission:home_sections.manage,sanctum')
+        ->name('admin.banners.duplicate');
+    Route::delete('banners/{banner}', [AdminBannerController::class, 'destroy'])
+        ->middleware('permission:home_sections.manage,sanctum')
+        ->name('admin.banners.destroy');
+
+    Route::get('promo-strips', [AdminPromoStripController::class, 'index'])
+        ->middleware('permission:home_sections.view,sanctum')
+        ->name('admin.promo-strips.index');
+    Route::post('promo-strips', [AdminPromoStripController::class, 'store'])
+        ->middleware('permission:home_sections.manage,sanctum')
+        ->name('admin.promo-strips.store');
+    Route::put('promo-strips/{promoStrip}', [AdminPromoStripController::class, 'update'])
+        ->middleware('permission:home_sections.manage,sanctum')
+        ->name('admin.promo-strips.update');
+    Route::post('promo-strips/{promoStrip}/duplicate', [AdminPromoStripController::class, 'duplicate'])
+        ->middleware('permission:home_sections.manage,sanctum')
+        ->name('admin.promo-strips.duplicate');
+    Route::delete('promo-strips/{promoStrip}', [AdminPromoStripController::class, 'destroy'])
+        ->middleware('permission:home_sections.manage,sanctum')
+        ->name('admin.promo-strips.destroy');
+
+    Route::get('reports', [AdminReportController::class, 'index'])
+        ->middleware('permission:moderation.manage,sanctum')
+        ->name('admin.reports.index');
+    Route::get('reports/{report}', [AdminReportController::class, 'show'])
+        ->middleware('permission:moderation.manage,sanctum')
+        ->name('admin.reports.show');
+    Route::patch('reports/{report}', [AdminReportController::class, 'update'])
+        ->middleware('permission:moderation.manage,sanctum')
+        ->name('admin.reports.update');
+
+    Route::get('dashboard/summary', [AdminDashboardController::class, 'summary'])
+        ->middleware('permission:reports.manage,sanctum')
+        ->name('admin.dashboard.summary');
+
+    Route::get('categories', [AdminCategoryController::class, 'index'])
+        ->middleware('permission:catalog.view,sanctum')
+        ->name('admin.categories.index');
+    Route::post('categories', [AdminCategoryController::class, 'store'])
+        ->middleware('permission:catalog.manage,sanctum')
+        ->name('admin.categories.store');
+    Route::put('categories/{category}', [AdminCategoryController::class, 'update'])
+        ->middleware('permission:catalog.manage,sanctum')
+        ->name('admin.categories.update');
+    Route::delete('categories/{category}', [AdminCategoryController::class, 'destroy'])
+        ->middleware('permission:catalog.manage,sanctum')
+        ->name('admin.categories.destroy');
+
+    Route::get('brands', [AdminBrandController::class, 'index'])
+        ->middleware('permission:catalog.view,sanctum')
+        ->name('admin.brands.index');
+    Route::post('brands', [AdminBrandController::class, 'store'])
+        ->middleware('permission:catalog.manage,sanctum')
+        ->name('admin.brands.store');
+    Route::put('brands/{brand}', [AdminBrandController::class, 'update'])
+        ->middleware('permission:catalog.manage,sanctum')
+        ->name('admin.brands.update');
+    Route::post('brands/{brand}/duplicate', [AdminBrandController::class, 'duplicate'])
+        ->middleware('permission:catalog.manage,sanctum')
+        ->name('admin.brands.duplicate');
+    Route::delete('brands/{brand}', [AdminBrandController::class, 'destroy'])
+        ->middleware('permission:catalog.manage,sanctum')
+        ->name('admin.brands.destroy');
+
+    Route::get('stores', [AdminStoreController::class, 'index'])
+        ->middleware('permission:stores.view,sanctum')
+        ->name('admin.stores.index');
+    Route::get('stores/{store}', [AdminStoreController::class, 'show'])
+        ->middleware('permission:stores.view,sanctum')
+        ->name('admin.stores.show');
+    Route::patch('stores/{store}', [AdminStoreController::class, 'update'])
+        ->middleware('permission:stores.manage,sanctum')
+        ->name('admin.stores.update');
+    Route::post('stores/{store}/duplicate', [AdminStoreController::class, 'duplicate'])
+        ->middleware('permission:stores.manage,sanctum')
+        ->name('admin.stores.duplicate');
+});

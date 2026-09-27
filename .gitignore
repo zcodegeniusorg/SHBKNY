@@ -19,5 +19,6 @@ rad.json
 #License-files
 *.bclicense
 *.flf
+node_modules/
 #Test results file
 TestResults.xml

@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Models;
+
+use App\Events\CacheInvalidated;
+use App\Support\Cache\CacheTags;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Banner extends Model
+{
+    use HasFactory;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+            'sort_order' => 'integer',
+        ];
+    }
+
+    public function store(): BelongsTo
+    {
+        return $this->belongsTo(Store::class);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    /** بانرات المنصة (لا تخص متجرًا). */
+    public function scopePlatform(Builder $query): Builder
+    {
+        return $query->whereNull('store_id');
+    }
+
+    public function scopeForStore(Builder $query, int $storeId): Builder
+    {
+        return $query->where('store_id', $storeId);
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => CacheInvalidated::dispatch([CacheTags::HOME]));
+        static::deleted(fn () => CacheInvalidated::dispatch([CacheTags::HOME]));
+    }
+}
