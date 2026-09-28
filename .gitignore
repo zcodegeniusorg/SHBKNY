@@ -1,24 +1,23 @@
-### AL ###
-#Template for AL projects for Dynamics 365 Business Central
-#launch.json folder
-.vscode/
-#Cache folder
-.alcache/
-#Symbols folder
-.alpackages/
-#Snapshots folder
-.snapshots/
-#Testing Output folder
-.output/
-#Extension App-file
-*.app
-#Rapid Application Development File
-rad.json
-#Translation Base-file
-*.g.xlf
-#License-files
-*.bclicense
-*.flf
+# Dependencies
 node_modules/
-#Test results file
-TestResults.xml
+
+# Database dumps and local databases
+*.sql
+*.sqlite
+*.sqlite3
+backend/shbkny
+
+# Nuxt build output
+web/.nuxt/
+web/.output/
+web/.data/
+web/dist/
+
+# Generated reports
+web/test-report.json
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
