@@ -60,12 +60,64 @@
         :server-errors="serverErrors"
         @submit="onSubmit"
       />
+
+      <BaseCard class="pa-6 mt-6">
+        <div class="d-flex align-center justify-space-between mb-2">
+          <div>
+            <div class="text-h6 font-weight-bold">أقسام صفحة المتجر</div>
+            <p class="text-body-2 text-slate-600 mb-0">تحكم في إظهار الأقسام وترتيبها فوق منتجاتك.</p>
+          </div>
+          <VIcon size="26" color="accent">mdi-view-grid-outline</VIcon>
+        </div>
+
+        <VDivider class="my-4" />
+
+        <div v-for="section in sectionSettings" :key="section.type" class="d-flex align-center justify-space-between py-3">
+          <div>
+            <div class="font-weight-bold text-body-1">{{ section.title }}</div>
+            <div class="text-caption text-slate-600">{{ section.description }}</div>
+          </div>
+          <div class="d-flex align-center ga-3">
+            <VTextField
+              v-model.number="section.order"
+              type="number"
+              min="0"
+              max="100"
+              density="compact"
+              variant="outlined"
+              hide-details
+              style="width: 80px"
+              label="الترتيب"
+              :error-messages="section.order === null || section.order === '' || Number.isNaN(section.order) ? 'الترتيب مطلوب' : ''"
+              :error="section.order === null || section.order === '' || Number.isNaN(section.order)"
+            />
+            <VSwitch
+              v-model="section.is_visible"
+              color="accent"
+              density="compact"
+              hide-details
+              :label="section.is_visible ? 'ظاهر' : 'مخفي'"
+            />
+          </div>
+        </div>
+
+        <VDivider class="my-4" />
+
+        <div class="d-flex justify-end">
+          <BaseButton
+            label="حفظ الأقسام"
+            :loading="sectionsSaving"
+            @click="saveSections"
+          />
+        </div>
+      </BaseCard>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useMerchantStoreState } from '~/stores/merchant'
+import { api } from '~/utils/http'
 import { mapFetchError } from '~/utils/http'
 import type { UpdateStorePayload } from '~/types/merchant'
 
@@ -81,6 +133,65 @@ const saving = ref(false)
 const saveAlert = ref('')
 const saveAlertType = ref<'success' | 'error'>('error')
 const serverErrors = ref<Record<string, string[]>>({})
+
+const sectionsSaving = ref(false)
+
+const SECTION_TYPES = [
+  { type: 'best_sellers', title: 'الأكثر مبيعًا', description: 'المنتجات الأكثر مبيعًا خلال آخر 30 يومًا.' },
+  { type: 'offers', title: 'العروض', description: 'المنتجات المخفّضة السعر.' },
+  { type: 'new_arrivals', title: 'وصل حديثًا', description: 'أحدث منتجات المتجر.' },
+] as const
+
+const sectionSettings = ref<Array<{ type: string; title: string; description: string; is_visible: boolean; order: number }>>(
+  SECTION_TYPES.map((section, index) => ({
+    type: section.type,
+    title: section.title,
+    description: section.description,
+    is_visible: true,
+    order: index,
+  })),
+)
+
+async function loadSections() {
+  if (!merchantState.store) return
+  try {
+    const res = await api<{ data: { sections: Array<{ type: string; is_visible: boolean; order: number }> } }>(
+      `/api/v1/stores/${merchantState.store.slug}`,
+    )
+    const serverSections: Array<{ type: string; is_visible: boolean; order: number }> = res.data.sections ?? []
+    sectionSettings.value = sectionSettings.value.map((section) => {
+      const match = serverSections.find((s) => s.type === section.type)
+      return match ? { ...section, is_visible: match.is_visible, order: match.order } : section
+    })
+  } catch {
+    /* الافتراضي: الكل ظاهر بالترتيب الافتراضي */
+  }
+}
+
+async function saveSections() {
+  if (!merchantState.store) return
+  sectionsSaving.value = true
+  try {
+    await api(`/api/v1/account/store/${merchantState.store.id}/sections`, {
+      method: 'PUT',
+      body: {
+        sections: sectionSettings.value.map((section) => ({
+          section_type: section.type,
+          is_visible: section.is_visible,
+          order: section.order,
+        })),
+      },
+    })
+    saveAlertType.value = 'success'
+    saveAlert.value = 'تم حفظ إعدادات الأقسام بنجاح.'
+  } catch (err) {
+    const mapped = mapFetchError(err)
+    saveAlertType.value = 'error'
+    saveAlert.value = mapped.message
+  } finally {
+    sectionsSaving.value = false
+  }
+}
 
 async function load() {
   loading.value = true
@@ -113,7 +224,10 @@ async function onSubmit(payload: UpdateStorePayload) {
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  load()
+  loadSections()
+})
 </script>
 
 <style scoped>

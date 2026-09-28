@@ -191,7 +191,7 @@ const initials = computed(() => {
     .toUpperCase()
 })
 
-const navItems: Array<{ label: string; to: string; icon: string; permission: AdminPermission }> = [
+const navItems: Array<{ label: string; to: string; icon: string; permission?: AdminPermission }> = [
   { label: 'نظرة عامة', to: '/admin', icon: 'mdi-view-dashboard-outline', permission: 'reports.manage' },
   { label: 'إدارة المتاجر', to: '/admin/stores', icon: 'mdi-store-cog-outline', permission: 'stores.view' },
   { label: 'بانرات المنصة', to: '/admin/banners', icon: 'mdi-image-multiple-outline', permission: 'home_sections.view' },
@@ -202,9 +202,10 @@ const navItems: Array<{ label: string; to: string; icon: string; permission: Adm
   { label: 'مفاتيح الميزات', to: '/admin/feature-flags', icon: 'mdi-flag-outline', permission: 'feature_flags.view' },
   { label: 'الصفحات القانونية', to: '/admin/legal-pages', icon: 'mdi-file-document-edit-outline', permission: 'legal_pages.view' },
   { label: 'سجل التدقيق', to: '/admin/audit-log', icon: 'mdi-history', permission: 'audit.view' },
+  { label: 'دليل المستخدم', to: '/guide', icon: 'mdi-help-circle-outline' },
 ]
 
-const allowedItems = computed(() => navItems.filter((item) => can(item.permission)))
+const allowedItems = computed(() => navItems.filter((item) => !item.permission || can(item.permission)))
 
 function isActive(to: string) {
   return route.path === to

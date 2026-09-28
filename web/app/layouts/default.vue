@@ -224,6 +224,9 @@
                 <NuxtLink v-for="item in navItems" :key="item.label" :to="item.to" :prefetch="false" class="drawer-link">
             {{ item.label }}
           </NuxtLink>
+          <NuxtLink to="/guide" :prefetch="false" class="drawer-link">
+            دليل الاستخدام
+          </NuxtLink>
         </nav>
 
         <VDivider class="my-2" />
@@ -231,10 +234,13 @@
         <nav class="d-flex flex-column ga-1">
           <ClientOnly>
             <template v-if="authStore.isAuthenticated">
-              <template v-if="isAdmin">
+                <template v-if="isAdmin">
                 <div class="text-subtitle-1 font-weight-bold mb-1 mt-2">الإدارة</div>
                 <NuxtLink v-for="item in adminAllowedItems" :key="item.to" :to="item.to" :prefetch="false" class="drawer-link">
                   {{ item.label }}
+                </NuxtLink>
+                <NuxtLink to="/guide" :prefetch="false" class="drawer-link">
+                  دليل الاستخدام
                 </NuxtLink>
                 <VDivider class="my-3" />
               </template>
@@ -242,6 +248,7 @@
               <NuxtLink to="/account/orders" :prefetch="false" class="drawer-link">طلباتي</NuxtLink>
               <NuxtLink to="/account/addresses" :prefetch="false" class="drawer-link">دفتر العناوين</NuxtLink>
               <NuxtLink to="/account/settings" :prefetch="false" class="drawer-link">الإعدادات</NuxtLink>
+              <NuxtLink to="/guide" :prefetch="false" class="drawer-link">دليل الاستخدام</NuxtLink>
               <button type="button" class="drawer-link drawer-action" @click="logout">تسجيل الخروج</button>
             </template>
             <template v-else>
@@ -304,8 +311,8 @@ const adminNavItems: Array<{ label: string; to: string; icon: string; permission
   { label: 'الإعدادات', to: '/admin/settings', icon: 'mdi-cog-outline', permission: 'settings.view' },
   { label: 'مفاتيح الميزات', to: '/admin/feature-flags', icon: 'mdi-flag-outline', permission: 'feature_flags.view' },
   { label: 'الصفحات القانونية', to: '/admin/legal-pages', icon: 'mdi-file-document-edit-outline', permission: 'legal_pages.view' },
-  { label: 'سجل التدقيق', to: '/admin/audit-log', icon: 'mdi-history', permission: 'audit.view' },
-]
+    { label: 'سجل التدقيق', to: '/admin/audit-log', icon: 'mdi-history', permission: 'audit.view' },
+  ]
 
 const adminAllowedItems = computed(() =>
   adminNavItems.filter((item) => canPermission(authStore.user?.role, item.permission)),
