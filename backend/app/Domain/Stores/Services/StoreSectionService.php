@@ -7,7 +7,6 @@ use App\Domain\Catalog\Services\BestSellerService;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\StoreSectionSetting;
-use App\Support\Commerce\ProductStatus;
 use App\Support\Commerce\StoreStatus;
 use Illuminate\Database\Eloquent\Collection;
 
