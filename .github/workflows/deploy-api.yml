@@ -37,6 +37,7 @@ jobs:
             --exclude='./node_modules' \
             --exclude='./tests' \
             --exclude='./.scribe' \
+            --exclude='./config/scribe.php' \
             --exclude='./storage/logs/*' \
             .
           sha256sum backend/composer.lock | cut -d' ' -f1 > composer.lock.sha
@@ -92,6 +93,9 @@ jobs:
 
             tar -xzf "$DROP/api.tar.gz" -C "$APP_PATH"
             cd "$APP_PATH"
+            # Scribe is a dev dependency (absent with --no-dev) and its config file
+            # imports Scribe classes, so loading it breaks every artisan command.
+            rm -f config/scribe.php
 
             # Composer only when the lock file changed since the last deploy.
             NEW_LOCK=$(cat "$DROP/composer.lock.sha")
