@@ -39,13 +39,15 @@ const props = withDefaults(
     banners: HomeBanner[]
     /** true عندما يكون البانر داخل حاوية بالفعل (الـHero) لتفادي حاوية متداخلة. */
     contained?: boolean
+    /** ارتفاع اختياري بالبكسل؛ إن لم يُمرَّر يُستخدم الارتفاع الافتراضي حسب حجم الشاشة. */
+    height?: number
   }>(),
   { contained: false },
 )
 
 const { smAndDown } = useDisplay()
 
-const carouselHeight = computed(() => (smAndDown.value ? 220 : 380))
+const carouselHeight = computed(() => props.height ?? (smAndDown.value ? 220 : 380))
 
 const firstBanner = computed<HomeBanner>(() => props.banners[0] as HomeBanner)
 </script>

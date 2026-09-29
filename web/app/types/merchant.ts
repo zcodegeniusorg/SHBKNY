@@ -1,4 +1,5 @@
 import type { HomeBanner, HomeBrand, HomePromoStrip } from '~/types/home'
+import type { Product } from '~/types/products'
 
 export type StoreStatus = 'pending' | 'active' | 'suspended' | 'rejected'
 
@@ -92,4 +93,6 @@ export interface StoreDetail extends MerchantStore {
   /** شرائط ترويج المتجر النشطة في نافذتها الزمنية (لا تشمل شرائط المنصة). */
   promo_strips?: HomePromoStrip[]
   brands?: HomeBrand[]
+  /** أقسام المتجر الظاهرة فقط، مرتبة (StoreSectionService::sectionsFor). */
+  sections?: Array<{ type: string; title: string; products: Product[] }>
 }

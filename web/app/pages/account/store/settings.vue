@@ -142,7 +142,8 @@ const SECTION_TYPES = [
   { type: 'new_arrivals', title: 'وصل حديثًا', description: 'أحدث منتجات المتجر.' },
 ] as const
 
-const sectionSettings = ref<Array<{ type: string; title: string; description: string; is_visible: boolean; order: number }>>(
+// order يصبح '' حين يُمسح الحقل (v-model.number) — لذلك النوع يشمله.
+const sectionSettings = ref<Array<{ type: string; title: string; description: string; is_visible: boolean; order: number | '' }>>(
   SECTION_TYPES.map((section, index) => ({
     type: section.type,
     title: section.title,

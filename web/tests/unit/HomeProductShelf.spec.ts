@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { mountWithVuetify } from '../helpers/mount'
 import HomeProductShelf from '../../app/components/feature/HomeProductShelf.vue'
 import HomeWideBanner from '../../app/components/feature/HomeWideBanner.vue'
+import BannerSlider from '../../app/components/feature/BannerSlider.vue'
 import BannerSlide from '../../app/components/feature/BannerSlide.vue'
 import BannerSlideMedia from '../../app/components/feature/BannerSlideMedia.vue'
 import ProductCard from '../../app/components/feature/ProductCard.vue'
@@ -72,9 +73,9 @@ describe('HomeProductShelf', () => {
 describe('HomeWideBanner', () => {
   function mountWide(props: { height?: number } = {}) {
     return mountWithVuetify(HomeWideBanner, {
-      props: { banner: banner(), ...(props.height !== undefined ? { height: props.height } : {}) },
+      props: { banners: [banner()], ...(props.height !== undefined ? { height: props.height } : {}) },
       global: {
-        components: { BannerSlide, BannerSlideMedia },
+        components: { BannerSlider, BannerSlide, BannerSlideMedia },
         stubs: { NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } },
       },
     })

@@ -36,7 +36,7 @@
 import { api } from '~/utils/http'
 import type { RelatedProductEnvelope } from '~/types/products'
 
-const props = defineProps<{ productId: number }>()
+const props = defineProps<{ productId: string }>()
 
 const { data, status, error, refresh } = await useAsyncData(
   `product-related-${props.productId}`,
