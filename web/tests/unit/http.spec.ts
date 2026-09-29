@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('ofetch', () => ({
   $fetch: vi.fn(() => Promise.resolve({ data: {} })),
@@ -46,5 +46,39 @@ describe('http api() header merging', () => {
     expect(options.headers).not.toMatchObject({
       Authorization: expect.anything(),
     })
+  })
+})
+
+describe('http api() base URL', () => {
+  beforeEach(() => {
+    mockedFetch.mockClear()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('takes the API base and cookie mode from the runtime config', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({
+      public: { apiBase: 'https://api.example.test', spaCookie: true },
+    }))
+
+    await api('/api/v1/home')
+
+    const [path, options] = lastCall()
+    expect(path).toBe('/api/v1/home')
+    expect(options.baseURL).toBe('https://api.example.test')
+    expect(options.credentials).toBe('include')
+  })
+
+  it('omits credentials when cookie mode is off', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({
+      public: { apiBase: 'https://api.example.test', spaCookie: false },
+    }))
+
+    await api('/api/v1/home')
+
+    const [, options] = lastCall()
+    expect(options.credentials).toBe('omit')
   })
 })
