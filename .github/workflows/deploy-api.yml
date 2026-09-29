@@ -97,7 +97,10 @@ jobs:
             NEW_LOCK=$(cat "$DROP/composer.lock.sha")
             OLD_LOCK=$(cat .deployed-composer-lock.sha 2>/dev/null || true)
             if [ ! -d vendor ] || [ "$NEW_LOCK" != "$OLD_LOCK" ]; then
-              composer install --no-dev --optimize-autoloader --no-interaction
+              # The server's php.ini disables proc_open, so Composer cannot run its
+              # scripts; run the one that matters (post-autoload-dump) ourselves.
+              composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+              php artisan package:discover --ansi
               echo "$NEW_LOCK" > .deployed-composer-lock.sha
             else
               echo "Composer lock unchanged - skipping install"
@@ -112,7 +115,8 @@ jobs:
             php artisan config:cache   || warn "config:cache failed"
             php artisan route:cache    || warn "route:cache failed"
             php artisan view:cache     || warn "view:cache failed"
-            [ -L public/storage ] || php artisan storage:link || warn "storage:link failed"
+            # PHP's symlink() is disabled too, so `artisan storage:link` cannot work.
+            [ -L public/storage ] || ln -s ../storage/app/public public/storage || warn "linking public/storage failed"
             php artisan queue:restart  || warn "queue:restart failed"
             chmod -R 775 storage bootstrap/cache || warn "chmod storage/bootstrap cache failed"
 
