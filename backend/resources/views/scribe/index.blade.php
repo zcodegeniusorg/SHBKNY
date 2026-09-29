@@ -3479,7 +3479,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             \"content\": \"architecto\",
             \"version\": 22,
             \"is_active\": false,
-            \"is_mandatory\": true
+            \"is_mandatory\": false
         }
     ]
 }"
@@ -3504,7 +3504,7 @@ let body = {
             "content": "architecto",
             "version": 22,
             "is_active": false,
-            "is_mandatory": true
+            "is_mandatory": false
         }
     ]
 };
@@ -3707,7 +3707,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
                     </div>
                                     </details>
         </div>
@@ -6115,12 +6115,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --data "{
     \"slug\": \"b\",
     \"title\": \"n\",
-    \"type\": \"best_sellers\",
+    \"type\": \"recommended\",
     \"order\": 7,
     \"is_visible\": false,
     \"items\": [
         {
-            \"type\": \"category\",
+            \"type\": \"product\",
             \"entity_id\": 16,
             \"order\": 22
         }
@@ -6142,12 +6142,12 @@ const headers = {
 let body = {
     "slug": "b",
     "title": "n",
-    "type": "best_sellers",
+    "type": "recommended",
     "order": 7,
     "is_visible": false,
     "items": [
         {
-            "type": "category",
+            "type": "product",
             "entity_id": 16,
             "order": 22
         }
@@ -6312,10 +6312,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="PUTapi-v1-admin-home-sections--section_id-"
-               value="best_sellers"
+               value="recommended"
                data-component="body">
     <br>
-<p>Example: <code>best_sellers</code></p>
+<p>Example: <code>recommended</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>categories</code></li> <li><code>featured_stores</code></li> <li><code>popular_products</code></li> <li><code>new_products</code></li> <li><code>best_sellers</code></li> <li><code>recommended</code></li> <li><code>offers</code></li> <li><code>features</code></li></ul>
         </div>
@@ -6382,10 +6382,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="items.0.type"                data-endpoint="PUTapi-v1-admin-home-sections--section_id-"
-               value="category"
+               value="product"
                data-component="body">
     <br>
-<p>Example: <code>category</code></p>
+<p>Example: <code>product</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>product</code></li> <li><code>store</code></li> <li><code>category</code></li> <li><code>custom</code></li></ul>
                     </div>
@@ -6766,8 +6766,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=architecto"\
     --form "is_active="\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpABEA.tmp" \
-    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpABEB.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpE568.tmp" \
+    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpE578.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -6916,7 +6916,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الشاشات الكبيرة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpABEA.tmp</code></p>
+<p>صورة الشاشات الكبيرة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE568.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -6928,7 +6928,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الموبايل (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpABEB.tmp</code></p>
+<p>صورة الموبايل (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE578.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -6999,8 +6999,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=architecto"\
     --form "is_active="\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpAC0D.tmp" \
-    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpAC1E.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpE5AA.tmp" \
+    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpE5AB.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -7174,7 +7174,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>استبدال صورة الشاشات الكبيرة. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpAC0D.tmp</code></p>
+<p>استبدال صورة الشاشات الكبيرة. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE5AA.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -7186,7 +7186,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>استبدال صورة الموبايل. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpAC1E.tmp</code></p>
+<p>استبدال صورة الموبايل. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE5AB.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -12765,7 +12765,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "meta_description=i"\
     --form "sort_order=8"\
     --form "is_active="\
-    --form "image=@C:\Users\ESSAM\AppData\Local\Temp\phpACBC.tmp" </code></pre></div>
+    --form "image=@C:\Users\ESSAM\AppData\Local\Temp\phpE6F5.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -12949,7 +12949,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة التصنيف (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpACBC.tmp</code></p>
+<p>صورة التصنيف (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE6F5.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_path</code></b>&nbsp;&nbsp;
@@ -13060,8 +13060,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "meta_title=n"\
     --form "meta_description=i"\
     --form "sort_order=8"\
-    --form "is_active="\
-    --form "image=@C:\Users\ESSAM\AppData\Local\Temp\phpACDC.tmp" </code></pre></div>
+    --form "is_active=1"\
+    --form "image=@C:\Users\ESSAM\AppData\Local\Temp\phpE725.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13084,7 +13084,7 @@ body.append('description', 'Et fugiat sunt nihil accusantium.');
 body.append('meta_title', 'n');
 body.append('meta_description', 'i');
 body.append('sort_order', '8');
-body.append('is_active', '');
+body.append('is_active', '1');
 body.append('image', document.querySelector('input[name="image"]').files[0]);
 
 fetch(url, {
@@ -13240,7 +13240,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpACDC.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE725.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_path</code></b>&nbsp;&nbsp;
@@ -13322,7 +13322,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
         </form>
 
@@ -13469,8 +13469,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "name=b"\
     --form "slug=n"\
     --form "category_id=16"\
-    --form "is_active="\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpAD0D.tmp" </code></pre></div>
+    --form "is_active=1"\
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpE766.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13487,7 +13487,7 @@ const body = new FormData();
 body.append('name', 'b');
 body.append('slug', 'n');
 body.append('category_id', '16');
-body.append('is_active', '');
+body.append('is_active', '1');
 body.append('logo', document.querySelector('input[name="logo"]').files[0]);
 
 fetch(url, {
@@ -13624,7 +13624,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpAD0D.tmp</code></p>
+<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE766.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
@@ -13658,7 +13658,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
         </form>
 
@@ -13680,10 +13680,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --form "name=b"\
     --form "slug=n"\
-    --form "logo_remove=1"\
+    --form "logo_remove="\
     --form "category_id=16"\
     --form "is_active=1"\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpAD1E.tmp" </code></pre></div>
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpE796.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13699,7 +13699,7 @@ const headers = {
 const body = new FormData();
 body.append('name', 'b');
 body.append('slug', 'n');
-body.append('logo_remove', '1');
+body.append('logo_remove', '');
 body.append('category_id', '16');
 body.append('is_active', '1');
 body.append('logo', document.querySelector('input[name="logo"]').files[0]);
@@ -13833,7 +13833,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpAD1E.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE796.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>logo_remove</code></b>&nbsp;&nbsp;
@@ -13855,7 +13855,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
@@ -14232,7 +14232,27 @@ fetch(url, {
     &quot;data&quot;: {
         &quot;id&quot;: 1,
         &quot;status&quot;: &quot;pending_payment&quot;,
-        &quot;items&quot;: []
+        &quot;items&quot;: [],
+        &quot;status_history&quot;: [
+            {
+                &quot;id&quot;: 1,
+                &quot;sub_order_id&quot;: 1,
+                &quot;from_status&quot;: null,
+                &quot;to_status&quot;: &quot;pending_payment&quot;,
+                &quot;actor&quot;: &quot;system&quot;,
+                &quot;note&quot;: null,
+                &quot;created_at&quot;: &quot;2026-09-29T10:00:00+00:00&quot;
+            },
+            {
+                &quot;id&quot;: 2,
+                &quot;sub_order_id&quot;: 1,
+                &quot;from_status&quot;: &quot;pending_payment&quot;,
+                &quot;to_status&quot;: &quot;paid&quot;,
+                &quot;actor&quot;: &quot;merchant&quot;,
+                &quot;note&quot;: &quot;تم استلام الدفعة&quot;,
+                &quot;created_at&quot;: &quot;2026-09-29T10:05:00+00:00&quot;
+            }
+        ]
     },
     &quot;meta&quot;: {},
     &quot;errors&quot;: []
@@ -14340,7 +14360,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="16"
                data-component="url">
     <br>
-<p>معرف الطلب الفرعي. Example: <code>16</code></p>
+<p>معرف الطلب الفرعي.</p>
+<p>يتضمن <code>status_history</code> لهذا الطلب الفرعي فقط (من الأقدم): الفاعل يظهر كدور فقط (customer|merchant|admin|system). Example: <code>16</code></p>
             </div>
                     </form>
 
@@ -15340,7 +15361,36 @@ fetch(url, {
         &quot;id&quot;: 1,
         &quot;order_number&quot;: &quot;SHK-00000001&quot;,
         &quot;items&quot;: [],
-        &quot;sub_orders&quot;: []
+        &quot;sub_orders&quot;: [],
+        &quot;status_history&quot;: [
+            {
+                &quot;id&quot;: 1,
+                &quot;sub_order_id&quot;: 1,
+                &quot;from_status&quot;: null,
+                &quot;to_status&quot;: &quot;pending_payment&quot;,
+                &quot;actor&quot;: &quot;system&quot;,
+                &quot;note&quot;: null,
+                &quot;created_at&quot;: &quot;2026-09-29T10:00:00+00:00&quot;
+            },
+            {
+                &quot;id&quot;: 2,
+                &quot;sub_order_id&quot;: null,
+                &quot;from_status&quot;: null,
+                &quot;to_status&quot;: &quot;pending_payment&quot;,
+                &quot;actor&quot;: &quot;system&quot;,
+                &quot;note&quot;: null,
+                &quot;created_at&quot;: &quot;2026-09-29T10:00:00+00:00&quot;
+            },
+            {
+                &quot;id&quot;: 3,
+                &quot;sub_order_id&quot;: 1,
+                &quot;from_status&quot;: &quot;pending_payment&quot;,
+                &quot;to_status&quot;: &quot;paid&quot;,
+                &quot;actor&quot;: &quot;merchant&quot;,
+                &quot;note&quot;: &quot;تم استلام الدفعة&quot;,
+                &quot;created_at&quot;: &quot;2026-09-29T10:05:00+00:00&quot;
+            }
+        ]
     },
     &quot;meta&quot;: {},
     &quot;errors&quot;: []
@@ -15448,11 +15498,46 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="16"
                data-component="url">
     <br>
-<p>معرف الطلب. Example: <code>16</code></p>
+<p>معرف الطلب.</p>
+<p>يتضمن <code>status_history</code> (سجل الحالة مرتبًا من الأقدم): الفاعل يظهر كدور فقط (customer|merchant|admin|system). Example: <code>16</code></p>
             </div>
                     </form>
 
-                    <h2 id="orders-POSTapi-v1-account-orders--order_id--cancel">إلغاء طلب معلّق من العميل (كل الطلبات الفرعية النشطة يجب أن تكون pending_payment).</h2>
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style=" margin-left: 14px; clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>status_history</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 28px; clear: unset;">
+                        <b style="line-height: 2;"><code>sub_order_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>معرف الطلب الفرعي، وnull لسجل الطلب الأب.</p>
+                    </div>
+                                    </details>
+        </div>
+                                        </details>
+        </div>
+                        <h2 id="orders-POSTapi-v1-account-orders--order_id--cancel">إلغاء طلب معلّق من العميل (كل الطلبات الفرعية النشطة يجب أن تكون pending_payment).</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -16974,10 +17059,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "variants[][stock_alert]=76"\
     --form "variants[][is_active]="\
     --form "videos[][url]=http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html"\
-    --form "main_image=@C:\Users\ESSAM\AppData\Local\Temp\phpA85B.tmp" \
-    --form "images[]=@C:\Users\ESSAM\AppData\Local\Temp\phpA85C.tmp" \
-    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpA86D.tmp" \
-    --form "videos[][thumbnail]=@C:\Users\ESSAM\AppData\Local\Temp\phpA86E.tmp" </code></pre></div>
+    --form "main_image=@C:\Users\ESSAM\AppData\Local\Temp\phpDEEB.tmp" \
+    --form "images[]=@C:\Users\ESSAM\AppData\Local\Temp\phpDEEC.tmp" \
+    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpDEED.tmp" \
+    --form "videos[][thumbnail]=@C:\Users\ESSAM\AppData\Local\Temp\phpDEEE.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -17432,7 +17517,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA85B.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDEEB.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -17560,7 +17645,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA86D.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDEED.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -17610,7 +17695,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA86E.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDEEE.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -17833,12 +17918,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "variants[][price_prev]=17"\
     --form "variants[][stock]=8"\
     --form "variants[][stock_alert]=76"\
-    --form "variants[][is_active]="\
+    --form "variants[][is_active]=1"\
     --form "videos[][url]=http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html"\
-    --form "main_image=@C:\Users\ESSAM\AppData\Local\Temp\phpA89E.tmp" \
-    --form "images[]=@C:\Users\ESSAM\AppData\Local\Temp\phpA89F.tmp" \
-    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpA8A0.tmp" \
-    --form "videos[][thumbnail]=@C:\Users\ESSAM\AppData\Local\Temp\phpA8A1.tmp" </code></pre></div>
+    --form "main_image=@C:\Users\ESSAM\AppData\Local\Temp\phpDF4D.tmp" \
+    --form "images[]=@C:\Users\ESSAM\AppData\Local\Temp\phpDF4E.tmp" \
+    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpDF5E.tmp" \
+    --form "videos[][thumbnail]=@C:\Users\ESSAM\AppData\Local\Temp\phpDF5F.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -17880,7 +17965,7 @@ body.append('variants[][price]', '16');
 body.append('variants[][price_prev]', '17');
 body.append('variants[][stock]', '8');
 body.append('variants[][stock_alert]', '76');
-body.append('variants[][is_active]', '');
+body.append('variants[][is_active]', '1');
 body.append('videos[][url]', 'http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html');
 body.append('main_image', document.querySelector('input[name="main_image"]').files[0]);
 body.append('images[]', document.querySelector('input[name="images[]"]').files[0]);
@@ -18319,7 +18404,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA89E.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDF4D.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -18447,7 +18532,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>image</code></b>&nbsp;&nbsp;
@@ -18459,7 +18544,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA8A0.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDF5E.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -18509,7 +18594,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA8A1.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDF5F.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -19549,7 +19634,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "variants[][stock]=8"\
     --form "variants[][stock_alert]=76"\
     --form "variants[][is_active]=1"\
-    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpA8E0.tmp" </code></pre></div>
+    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpDFCE.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -19860,7 +19945,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA8E0.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDFCE.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -19891,8 +19976,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --data "{
     \"q\": \"b\",
-    \"type\": \"brands\",
-    \"sort\": \"relevance\",
+    \"type\": \"all\",
+    \"sort\": \"price_desc\",
     \"min_price\": 39,
     \"max_price\": 84,
     \"brand_id\": 66,
@@ -19927,8 +20012,8 @@ const headers = {
 
 let body = {
     "q": "b",
-    "type": "brands",
-    "sort": "relevance",
+    "type": "all",
+    "sort": "price_desc",
     "min_price": 39,
     "max_price": 84,
     "brand_id": 66,
@@ -20177,10 +20262,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="GETapi-v1-search"
-               value="brands"
+               value="all"
                data-component="body">
     <br>
-<p>Example: <code>brands</code></p>
+<p>Example: <code>all</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>all</code></li> <li><code>products</code></li> <li><code>stores</code></li> <li><code>categories</code></li> <li><code>brands</code></li></ul>
         </div>
@@ -20191,10 +20276,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="sort"                data-endpoint="GETapi-v1-search"
-               value="relevance"
+               value="price_desc"
                data-component="body">
     <br>
-<p>Example: <code>relevance</code></p>
+<p>Example: <code>price_desc</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>relevance</code></li> <li><code>price_asc</code></li> <li><code>price_desc</code></li> <li><code>newest</code></li></ul>
         </div>
@@ -20829,8 +20914,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=architecto"\
     --form "is_active="\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpA922.tmp" \
-    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpA923.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpE02F.tmp" \
+    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpE03F.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20979,7 +21064,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الشاشات الكبيرة. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA922.tmp</code></p>
+<p>صورة الشاشات الكبيرة. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE02F.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -20991,7 +21076,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الموبايل. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA923.tmp</code></p>
+<p>صورة الموبايل. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE03F.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -21211,8 +21296,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=g"\
     --form "is_active=1"\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpA933.tmp" \
-    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpA934.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpE05F.tmp" \
+    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpE060.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21386,7 +21471,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA933.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE05F.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -21398,7 +21483,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA934.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE060.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -21917,7 +22002,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "name=architecto"\
     --form "category_id=16"\
     --form "is_active="\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpA9B3.tmp" </code></pre></div>
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpE14D.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -22051,7 +22136,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA9B3.tmp</code></p>
+<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE14D.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
@@ -22256,8 +22341,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --form "name=b"\
     --form "category_id=16"\
-    --form "is_active="\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpA9C4.tmp" </code></pre></div>
+    --form "is_active=1"\
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpE16D.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -22273,7 +22358,7 @@ const headers = {
 const body = new FormData();
 body.append('name', 'b');
 body.append('category_id', '16');
-body.append('is_active', '');
+body.append('is_active', '1');
 body.append('logo', document.querySelector('input[name="logo"]').files[0]);
 
 fetch(url, {
@@ -22416,7 +22501,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA9C4.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE16D.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
@@ -22450,7 +22535,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
         </form>
 
@@ -24558,7 +24643,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "warranty_policy=w"\
     --form "commercial_registration=p"\
     --form "categories[]=16"\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpA7EC.tmp" </code></pre></div>
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpDDEF.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -24766,7 +24851,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA7EC.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDDEF.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>cover_path</code></b>&nbsp;&nbsp;
@@ -24961,7 +25046,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "slug=architecto"\
     --form "description=Eius et animi quos velit et."\
     --form "logo_remove=1"\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpA7FD.tmp" </code></pre></div>
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpDE1F.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -25156,7 +25241,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA7FD.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDE1F.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>logo_remove</code></b>&nbsp;&nbsp;
@@ -26258,7 +26343,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     "http://localhost:8000/api/v1/profile/avatar" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --form "avatar=@C:\Users\ESSAM\AppData\Local\Temp\phpA6E0.tmp" </code></pre></div>
+    --form "avatar=@C:\Users\ESSAM\AppData\Local\Temp\phpDC09.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -26387,7 +26472,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة (jpeg|png|webp، حتى 2MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA6E0.tmp</code></p>
+<p>صورة (jpeg|png|webp، حتى 2MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDC09.tmp</code></p>
         </div>
         </form>
 
@@ -27010,7 +27095,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"label\": \"office\",
+    \"label\": \"other\",
     \"name\": \"b\",
     \"phone\": \"ngzmiyvdljnikhwa\",
     \"address_line1\": \"y\",
@@ -27021,7 +27106,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"postal_code\": \"wpwlvqwrsitcpscq\",
     \"latitude\": -89,
     \"longitude\": -179,
-    \"is_default\": true
+    \"is_default\": false
 }"
 </code></pre></div>
 
@@ -27037,7 +27122,7 @@ const headers = {
 };
 
 let body = {
-    "label": "office",
+    "label": "other",
     "name": "b",
     "phone": "ngzmiyvdljnikhwa",
     "address_line1": "y",
@@ -27048,7 +27133,7 @@ let body = {
     "postal_code": "wpwlvqwrsitcpscq",
     "latitude": -89,
     "longitude": -179,
-    "is_default": true
+    "is_default": false
 };
 
 fetch(url, {
@@ -27165,10 +27250,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="label"                data-endpoint="PUTapi-v1-profile-addresses--id-"
-               value="office"
+               value="other"
                data-component="body">
     <br>
-<p>Example: <code>office</code></p>
+<p>Example: <code>other</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>home</code></li> <li><code>office</code></li> <li><code>other</code></li></ul>
         </div>
@@ -27312,7 +27397,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
         </form>
 

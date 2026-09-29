@@ -1957,7 +1957,7 @@ export interface paths {
                          */
                         title?: string;
                         /**
-                         * @example best_sellers
+                         * @example recommended
                          * @enum {string}
                          */
                         type?: "categories" | "featured_stores" | "popular_products" | "new_products" | "best_sellers" | "recommended" | "offers" | "features";
@@ -1973,7 +1973,7 @@ export interface paths {
                         /** @example null */
                         items?: {
                             /**
-                             * @example category
+                             * @example product
                              * @enum {string}
                              */
                             type: "product" | "store" | "category" | "custom";
@@ -4177,6 +4177,8 @@ export interface paths {
                 sub_order_id: number;
                 /**
                  * @description معرف الطلب الفرعي.
+                 *
+                 *     يتضمن `status_history` لهذا الطلب الفرعي فقط (من الأقدم): الفاعل يظهر كدور فقط (customer|merchant|admin|system).
                  * @example 16
                  */
                 sub_order: number;
@@ -4196,6 +4198,8 @@ export interface paths {
                     sub_order_id: number;
                     /**
                      * @description معرف الطلب الفرعي.
+                     *
+                     *     يتضمن `status_history` لهذا الطلب الفرعي فقط (من الأقدم): الفاعل يظهر كدور فقط (customer|merchant|admin|system).
                      * @example 16
                      */
                     sub_order: number;
@@ -4218,6 +4222,44 @@ export interface paths {
                                 status?: string;
                                 /** @example [] */
                                 items?: unknown[];
+                                /**
+                                 * @example [
+                                 *       {
+                                 *         "id": 1,
+                                 *         "sub_order_id": 1,
+                                 *         "from_status": null,
+                                 *         "to_status": "pending_payment",
+                                 *         "actor": "system",
+                                 *         "note": null,
+                                 *         "created_at": "2026-09-29T10:00:00+00:00"
+                                 *       },
+                                 *       {
+                                 *         "id": 2,
+                                 *         "sub_order_id": 1,
+                                 *         "from_status": "pending_payment",
+                                 *         "to_status": "paid",
+                                 *         "actor": "merchant",
+                                 *         "note": "تم استلام الدفعة",
+                                 *         "created_at": "2026-09-29T10:05:00+00:00"
+                                 *       }
+                                 *     ]
+                                 */
+                                status_history?: {
+                                    /** @example 1 */
+                                    id?: number;
+                                    /** @example 1 */
+                                    sub_order_id?: number;
+                                    /** @example null */
+                                    from_status?: string | null;
+                                    /** @example pending_payment */
+                                    to_status?: string;
+                                    /** @example system */
+                                    actor?: string;
+                                    /** @example null */
+                                    note?: string | null;
+                                    /** @example 2026-09-29T10:00:00+00:00 */
+                                    created_at?: string;
+                                }[];
                             };
                             meta?: Record<string, never>;
                             /** @example [] */
@@ -4592,6 +4634,8 @@ export interface paths {
                 id: number;
                 /**
                  * @description معرف الطلب.
+                 *
+                 *     يتضمن `status_history` (سجل الحالة مرتبًا من الأقدم): الفاعل يظهر كدور فقط (customer|merchant|admin|system).
                  * @example 16
                  */
                 order: number;
@@ -4611,6 +4655,8 @@ export interface paths {
                     id: number;
                     /**
                      * @description معرف الطلب.
+                     *
+                     *     يتضمن `status_history` (سجل الحالة مرتبًا من الأقدم): الفاعل يظهر كدور فقط (customer|merchant|admin|system).
                      * @example 16
                      */
                     order: number;
@@ -4635,6 +4681,56 @@ export interface paths {
                                 items?: unknown[];
                                 /** @example [] */
                                 sub_orders?: unknown[];
+                                /**
+                                 * @example [
+                                 *       {
+                                 *         "id": 1,
+                                 *         "sub_order_id": 1,
+                                 *         "from_status": null,
+                                 *         "to_status": "pending_payment",
+                                 *         "actor": "system",
+                                 *         "note": null,
+                                 *         "created_at": "2026-09-29T10:00:00+00:00"
+                                 *       },
+                                 *       {
+                                 *         "id": 2,
+                                 *         "sub_order_id": null,
+                                 *         "from_status": null,
+                                 *         "to_status": "pending_payment",
+                                 *         "actor": "system",
+                                 *         "note": null,
+                                 *         "created_at": "2026-09-29T10:00:00+00:00"
+                                 *       },
+                                 *       {
+                                 *         "id": 3,
+                                 *         "sub_order_id": 1,
+                                 *         "from_status": "pending_payment",
+                                 *         "to_status": "paid",
+                                 *         "actor": "merchant",
+                                 *         "note": "تم استلام الدفعة",
+                                 *         "created_at": "2026-09-29T10:05:00+00:00"
+                                 *       }
+                                 *     ]
+                                 */
+                                status_history?: {
+                                    /** @example 1 */
+                                    id?: number;
+                                    /**
+                                     * @description معرف الطلب الفرعي، وnull لسجل الطلب الأب.
+                                     * @example 1
+                                     */
+                                    sub_order_id: number | null;
+                                    /** @example null */
+                                    from_status?: string | null;
+                                    /** @example pending_payment */
+                                    to_status?: string;
+                                    /** @example system */
+                                    actor?: string;
+                                    /** @example null */
+                                    note?: string | null;
+                                    /** @example 2026-09-29T10:00:00+00:00 */
+                                    created_at?: string;
+                                }[];
                             };
                             meta?: Record<string, never>;
                             /** @example [] */
@@ -5519,7 +5615,7 @@ export interface paths {
                              * @example 76
                              */
                             stock_alert?: number;
-                            /** @example false */
+                            /** @example true */
                             is_active?: boolean;
                             /**
                              * Format: binary
@@ -6499,7 +6595,7 @@ export interface paths {
                          * @example 16
                          */
                         category_id?: number;
-                        /** @example false */
+                        /** @example true */
                         is_active?: boolean;
                     };
                 };
@@ -7984,7 +8080,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         /**
-                         * @example office
+                         * @example other
                          * @enum {string}
                          */
                         label: "home" | "office" | "other";
@@ -8038,7 +8134,7 @@ export interface paths {
                          * @example -179
                          */
                         longitude?: number | null;
-                        /** @example true */
+                        /** @example false */
                         is_default?: boolean;
                     };
                 };
@@ -8377,7 +8473,7 @@ export interface operations {
                          * @example false
                          */
                         is_active: boolean;
-                        /** @example true */
+                        /** @example false */
                         is_mandatory?: boolean;
                     }[];
                 };
@@ -8585,7 +8681,7 @@ export interface operations {
                      * @example 16
                      */
                     category_id: number;
-                    /** @example false */
+                    /** @example true */
                     is_active?: boolean;
                 };
             };
@@ -9323,7 +9419,7 @@ export interface operations {
                      * @example 8
                      */
                     sort_order?: number;
-                    /** @example false */
+                    /** @example true */
                     is_active?: boolean;
                 };
             };
@@ -9377,7 +9473,7 @@ export interface operations {
                      * @description Must be an image. Must not be greater than 5120 kilobytes.
                      */
                     logo?: string | null;
-                    /** @example true */
+                    /** @example false */
                     logo_remove?: boolean;
                     /**
                      * @description Must match an existing stored value.
@@ -10636,12 +10732,12 @@ export interface operations {
                      */
                     q: string;
                     /**
-                     * @example brands
+                     * @example all
                      * @enum {string}
                      */
                     type?: "all" | "products" | "stores" | "categories" | "brands";
                     /**
-                     * @example relevance
+                     * @example price_desc
                      * @enum {string}
                      */
                     sort?: "relevance" | "price_asc" | "price_desc" | "newest";

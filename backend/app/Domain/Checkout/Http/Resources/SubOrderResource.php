@@ -35,6 +35,12 @@ class SubOrderResource extends JsonResource
             'total' => Money::toMajor((int) $this->total_minor),
             'total_minor' => (int) $this->total_minor,
             'notes' => $this->notes,
+            /* سجل هذا الطلب الفرعي فقط — يتطلب تحميل order وstore.members لاشتقاق دور الفاعل. */
+            'status_history' => $this->whenLoaded('statusHistory', fn () => OrderStatusHistoryResource::entries(
+                $this->statusHistory,
+                $this->order?->user_id,
+                [$this->resource],
+            )),
             /* بيانات التوصيل للتاجر (تظهر عند تحميل علاقة order فقط — [3.2 تكميل]) */
             'order_public_id' => $this->whenLoaded('order', fn () => $this->order->public_id),
             'customer' => $this->whenLoaded('order', fn () => [

@@ -135,6 +135,11 @@
           />
         </div>
       </BaseCard>
+
+      <BaseCard v-if="sub.status_history?.length" class="pa-5 mb-4">
+        <h2 class="text-subtitle-1 font-weight-bold text-ink mb-3">سجل حالة الطلب</h2>
+        <OrderStatusTimeline :entries="sub.status_history" />
+      </BaseCard>
     </template>
   </div>
 </template>
@@ -215,6 +220,8 @@ async function transition(next: OrderStatus): Promise<void> {
     alertType.value = 'success'
     alert.value = `تم تحديث الحالة إلى «${orderStatusLabel(next)}».`
     note.value = ''
+    /* استجابة الانتقال لا تحمل السجل — نُعيد جلب التفاصيل ليظهر الانتقال الجديد في الخط الزمني. */
+    void load()
   } catch (e) {
     const err = e as { code?: string; message?: string }
     alertType.value = 'error'

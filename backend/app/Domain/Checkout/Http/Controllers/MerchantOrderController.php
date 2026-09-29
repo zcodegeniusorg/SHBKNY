@@ -58,14 +58,16 @@ class MerchantOrderController extends Controller
      *
      * @urlParam sub_order int required معرف الطلب الفرعي.
      *
-     * @response 200 scenario="تم" {"data":{"id":1,"status":"pending_payment","items":[]},"meta":{},"errors":[]}
+     * يتضمن `status_history` لهذا الطلب الفرعي فقط (من الأقدم): الفاعل يظهر كدور فقط (customer|merchant|admin|system).
+     *
+     * @response 200 scenario="تم" {"data":{"id":1,"status":"pending_payment","items":[],"status_history":[{"id":1,"sub_order_id":1,"from_status":null,"to_status":"pending_payment","actor":"system","note":null,"created_at":"2026-09-29T10:00:00+00:00"},{"id":2,"sub_order_id":1,"from_status":"pending_payment","to_status":"paid","actor":"merchant","note":"تم استلام الدفعة","created_at":"2026-09-29T10:05:00+00:00"}]},"meta":{},"errors":[]}
      * @response 403 scenario="طلب من متجر آخر"
      */
     public function show(Request $request, SubOrder $subOrder): JsonResponse
     {
         $this->authorize('manage', $subOrder);
 
-        return ApiResponse::success(new SubOrderResource($subOrder->load(['store', 'items', 'order'])));
+        return ApiResponse::success(new SubOrderResource($subOrder->load(['store.members', 'items', 'order', 'statusHistory'])));
     }
 
     /**

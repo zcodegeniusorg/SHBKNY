@@ -349,7 +349,7 @@ endpoints:
         name: type
         description: ''
         required: false
-        example: best_sellers
+        example: recommended
         type: string
         enumValues:
           - categories
@@ -412,7 +412,7 @@ endpoints:
         name: 'items[].type'
         description: ''
         required: true
-        example: category
+        example: product
         type: string
         enumValues:
           - product
@@ -458,12 +458,12 @@ endpoints:
     cleanBodyParameters:
       slug: b
       title: 'n'
-      type: best_sellers
+      type: recommended
       order: 7
       is_visible: false
       items:
         -
-          type: category
+          type: product
           entity_id: 16
           order: 22
     fileParameters: []

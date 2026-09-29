@@ -32,6 +32,12 @@ class OrderResource extends JsonResource
             'shipping_address' => $this->shipping_address,
             'notes' => $this->notes,
             'sub_orders' => SubOrderResource::collection($this->whenLoaded('subOrders')),
+            /* السجل الكامل (صفوف الأب + كل الطلبات الفرعية) — يتطلب تحميل subOrders.store.members لاشتقاق دور التاجر. */
+            'status_history' => $this->whenLoaded('statusHistory', fn () => OrderStatusHistoryResource::entries(
+                $this->statusHistory,
+                $this->user_id,
+                $this->subOrders,
+            )),
             'items' => $this->whenLoaded('items', fn () => $this->items
                 ->map(fn (OrderItem $item) => [
                     'id' => $item->id,

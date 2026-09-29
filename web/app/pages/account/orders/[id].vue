@@ -157,6 +157,11 @@
           <span class="text-h6 font-weight-bold text-primary">{{ displayPrice(order.total, order.currency) }}</span>
         </div>
       </BaseCard>
+
+      <BaseCard v-if="order.status_history?.length" class="pa-5 mt-4">
+        <h2 class="text-subtitle-1 font-weight-bold text-ink mb-3">سجل حالة الطلب</h2>
+        <OrderStatusTimeline :entries="order.status_history" :store-names="storeNames" />
+      </BaseCard>
     </template>
   </div>
 </template>
@@ -180,6 +185,16 @@ const router = useRouter()
 const ordersStore = useOrdersStore()
 
 const order = computed(() => ordersStore.customerDetail)
+
+const storeNames = computed<Record<number, string>>(() => {
+  const names: Record<number, string> = {}
+  for (const sub of order.value?.sub_orders ?? []) {
+    if (sub.store) {
+      names[sub.id] = sub.store.name
+    }
+  }
+  return names
+})
 
 const actionLoading = ref(false)
 const disputeDialog = ref(false)

@@ -1230,7 +1230,7 @@ endpoints:
         name: 'legal_pages[].is_mandatory'
         description: ''
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1244,7 +1244,7 @@ endpoints:
           content: architecto
           version: 22
           is_active: false
-          is_mandatory: true
+          is_mandatory: false
     fileParameters: []
     responses:
       -

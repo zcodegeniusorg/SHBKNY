@@ -18,6 +18,7 @@ use App\Support\Commerce\OrderStatusMachine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Knuckles\Scribe\Attributes\ResponseField;
 
 class OrderController extends Controller
 {
@@ -81,14 +82,21 @@ class OrderController extends Controller
      *
      * @urlParam order int required معرف الطلب.
      *
-     * @response 200 scenario="تم" {"data":{"id":1,"order_number":"SHK-00000001","items":[],"sub_orders":[]},"meta":{},"errors":[]}
+     * يتضمن `status_history` (سجل الحالة مرتبًا من الأقدم): الفاعل يظهر كدور فقط (customer|merchant|admin|system).
+     *
+     * @response 200 scenario="تم" {"data":{"id":1,"order_number":"SHK-00000001","items":[],"sub_orders":[],"status_history":[{"id":1,"sub_order_id":1,"from_status":null,"to_status":"pending_payment","actor":"system","note":null,"created_at":"2026-09-29T10:00:00+00:00"},{"id":2,"sub_order_id":null,"from_status":null,"to_status":"pending_payment","actor":"system","note":null,"created_at":"2026-09-29T10:00:00+00:00"},{"id":3,"sub_order_id":1,"from_status":"pending_payment","to_status":"paid","actor":"merchant","note":"تم استلام الدفعة","created_at":"2026-09-29T10:05:00+00:00"}]},"meta":{},"errors":[]}
      * @response 403 scenario="طلب يخص مستخدمًا آخر"
      */
+    #[ResponseField('data.status_history.sub_order_id', 'integer', 'معرف الطلب الفرعي، وnull لسجل الطلب الأب.', nullable: true)]
     public function show(Request $request, Order $order): JsonResponse
     {
         $this->authorize('view', $order);
 
-        return ApiResponse::success(new OrderResource($order->load('subOrders.items')));
+        return ApiResponse::success(new OrderResource($order->load([
+            'subOrders.items',
+            'subOrders.store.members',
+            'statusHistory',
+        ])));
     }
 
     /**

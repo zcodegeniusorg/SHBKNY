@@ -18,6 +18,20 @@ export type PaymentStatus = 'unpaid' | 'paid' | 'failed' | 'refunded' | 'partial
 
 export type PaymentMethod = 'card' | 'cod' | 'wallet'
 
+/** دور الفاعل فقط — لا يُكشف أي معرّف أو اسم شخص. */
+export type OrderStatusActor = 'customer' | 'merchant' | 'admin' | 'system'
+
+export interface OrderStatusHistoryEntry {
+  id: number
+  /** null لسجل الطلب الأب. */
+  sub_order_id: number | null
+  from_status: OrderStatus | null
+  to_status: OrderStatus
+  actor: OrderStatusActor
+  note: string | null
+  created_at: string
+}
+
 export interface SubOrderStoreBrief {
   public_id: string
   id: number
@@ -73,6 +87,7 @@ export interface SubOrder {
   customer?: { name: string | null; phone: string | null } | null
   shipping_address?: Record<string, unknown> | null
   items?: OrderItemView[]
+  status_history?: OrderStatusHistoryEntry[]
   created_at: string | null
   updated_at: string | null
 }
@@ -97,6 +112,7 @@ export interface Order {
   notes: string | null
   sub_orders?: SubOrder[]
   items?: OrderItemBrief[] | null
+  status_history?: OrderStatusHistoryEntry[]
   created_at: string | null
   updated_at: string | null
 }
