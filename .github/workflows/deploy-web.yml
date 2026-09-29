@@ -1,0 +1,79 @@
+name: Deploy Web
+
+# Nuxt storefront → Hostinger Web App (shbkny.app-super.com).
+# web/ imports ../packages/design-tokens, so it cannot be built from web/ alone on
+# Hostinger. CI builds it here and pushes the self-contained .output/ to the
+# `deploy-web` branch; the Hostinger Web App is connected to that branch and
+# redeploys on every push to it. Setup: docs/deploy.md
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & Publish Web
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build
+        working-directory: web
+        env:
+          # Build-time defaults only; the Web App's environment variables override
+          # them at runtime (NUXT_PUBLIC_* are read when the server starts).
+          NUXT_PUBLIC_API_BASE: https://api-shbkny.app-super.com
+          NUXT_PUBLIC_SITE_URL: https://shbkny.app-super.com
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble deploy tree
+        run: |
+          mkdir deploy
+          cp -r web/.output deploy/.output
+          cat > deploy/package.json <<'JSON'
+          {
+            "name": "shbkny-web",
+            "private": true,
+            "type": "module",
+            "engines": { "node": "22.x" },
+            "scripts": {
+              "build": "echo 'prebuilt by GitHub Actions - nothing to build'",
+              "start": "node .output/server/index.mjs"
+            }
+          }
+          JSON
+          echo "Built from ${{ github.event.workflow_run.head_sha || github.sha }}" > deploy/BUILD_INFO
+
+      - name: Push to deploy-web branch
+        working-directory: deploy
+        run: |
+          git init -q -b deploy-web
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # -f: .output/server/node_modules is part of the build and must be shipped.
+          git add -f .
+          git commit -q -m "web build ${{ github.event.workflow_run.head_sha || github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" deploy-web
