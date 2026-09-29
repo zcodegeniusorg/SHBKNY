@@ -1,5 +1,7 @@
 # خطة التنفيذ البرمجية الكاملة — منصة SHBKNY (PLAN.md)
 
+> **⚠️ مجمّد منذ 2026-09-29 — حالة العمل انتقلت إلى [GitHub Issues](https://github.com/zcodegeniusorg/SHBKNY/issues) والبورد [SHBKNY — المهام](https://github.com/orgs/zcodegeniusorg/projects/1).** هذا الملف يبقى مرجعًا لمواصفات النطاقات فقط؛ علامات `[x]`/`[ ]` وفقرات «As-Built» أدناه تاريخية وقد لا تطابق الكود. لا يُحدَّث فيه وضع الإنجاز.
+
 > **المراجع:** `REQUIREMENTS.md` (المتطلبات الشاملة — الأقسام 1-134) + `last plan.md` (المعايير الهندسية الملزمة).
 > **الهدف:** خطة "من الألف إلى الياء" قابلة للتنفيذ المباشر لبناء المنصة كاملة (Backend + Web)، تغطي المتطلبات 100%، وكل نطاق يلتزم بالمعايير دون استثناء.
 > **التقنيات:** Laravel 13 / PHP 8.3+ / MySQL 8+ / Redis / Meilisearch / Sanctum / Spatie Roles-Permissions / Scout / Scribe / Pest + Larastan + Pint / Nuxt 4 + Vue 3 + Vuetify 4 + Pinia + Vitest + ESLint / Playwright / GitHub Actions.
