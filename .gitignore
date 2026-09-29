@@ -21,3 +21,6 @@ web/test-report.json
 .idea/
 Thumbs.db
 .DS_Store
+
+# Local environment
+web/.env
