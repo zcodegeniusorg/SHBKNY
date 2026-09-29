@@ -588,6 +588,12 @@ affiliate_click, follow, unfollow, favorite, review.</a>
                                                                                 <li class="tocify-item level-2" data-unique="stores-PUTapi-v1-account-store--id-">
                                 <a href="#stores-PUTapi-v1-account-store--id-">تعديل متجر المستخدم الحالي.</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="stores-GETapi-v1-account-store--store_id--sections">
+                                <a href="#stores-GETapi-v1-account-store--store_id--sections">إعدادات أقسام صفحة متجر المستخدم الحالي (كل الأنواع بحالة الإظهار والترتيب).</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="stores-PUTapi-v1-account-store--store_id--sections">
+                                <a href="#stores-PUTapi-v1-account-store--store_id--sections">تحكم التاجر بأقسام صفحة متجره (إظهار/إخفاء/ترتيب).</a>
+                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="stores-POSTapi-v1-stores--slug--follow">
                                 <a href="#stores-POSTapi-v1-stores--slug--follow">متابعة متجر. يتطلب تسجيل دخول.</a>
                             </li>
@@ -645,7 +651,7 @@ affiliate_click, follow, unfollow, favorite, review.</a>
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: September 27, 2026</li>
+        <li>Last updated: September 29, 2026</li>
     </ul>
 </div>
 
@@ -6109,9 +6115,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --data "{
     \"slug\": \"b\",
     \"title\": \"n\",
-    \"type\": \"recommended\",
+    \"type\": \"best_sellers\",
     \"order\": 7,
-    \"is_visible\": true,
+    \"is_visible\": false,
     \"items\": [
         {
             \"type\": \"category\",
@@ -6136,9 +6142,9 @@ const headers = {
 let body = {
     "slug": "b",
     "title": "n",
-    "type": "recommended",
+    "type": "best_sellers",
     "order": 7,
-    "is_visible": true,
+    "is_visible": false,
     "items": [
         {
             "type": "category",
@@ -6306,10 +6312,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="PUTapi-v1-admin-home-sections--section_id-"
-               value="recommended"
+               value="best_sellers"
                data-component="body">
     <br>
-<p>Example: <code>recommended</code></p>
+<p>Example: <code>best_sellers</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>categories</code></li> <li><code>featured_stores</code></li> <li><code>popular_products</code></li> <li><code>new_products</code></li> <li><code>best_sellers</code></li> <li><code>recommended</code></li> <li><code>offers</code></li> <li><code>features</code></li></ul>
         </div>
@@ -6345,7 +6351,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>content</code></b>&nbsp;&nbsp;
@@ -6760,8 +6766,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=architecto"\
     --form "is_active="\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\dell\AppData\Local\Temp\php288E.tmp" \
-    --form "image_mobile=@C:\Users\dell\AppData\Local\Temp\php288F.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpABEA.tmp" \
+    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpABEB.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -6910,7 +6916,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الشاشات الكبيرة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php288E.tmp</code></p>
+<p>صورة الشاشات الكبيرة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpABEA.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -6922,7 +6928,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الموبايل (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php288F.tmp</code></p>
+<p>صورة الموبايل (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpABEB.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -6993,8 +6999,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=architecto"\
     --form "is_active="\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\dell\AppData\Local\Temp\php28B2.tmp" \
-    --form "image_mobile=@C:\Users\dell\AppData\Local\Temp\php28B3.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpAC0D.tmp" \
+    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpAC1E.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -7168,7 +7174,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>استبدال صورة الشاشات الكبيرة. Example: <code>C:\Users\dell\AppData\Local\Temp\php28B2.tmp</code></p>
+<p>استبدال صورة الشاشات الكبيرة. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpAC0D.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -7180,7 +7186,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>استبدال صورة الموبايل. Example: <code>C:\Users\dell\AppData\Local\Temp\php28B3.tmp</code></p>
+<p>استبدال صورة الموبايل. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpAC1E.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -12759,7 +12765,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "meta_description=i"\
     --form "sort_order=8"\
     --form "is_active="\
-    --form "image=@C:\Users\dell\AppData\Local\Temp\php2961.tmp" </code></pre></div>
+    --form "image=@C:\Users\ESSAM\AppData\Local\Temp\phpACBC.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -12943,7 +12949,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة التصنيف (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php2961.tmp</code></p>
+<p>صورة التصنيف (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpACBC.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_path</code></b>&nbsp;&nbsp;
@@ -13055,7 +13061,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "meta_description=i"\
     --form "sort_order=8"\
     --form "is_active="\
-    --form "image=@C:\Users\dell\AppData\Local\Temp\php2981.tmp" </code></pre></div>
+    --form "image=@C:\Users\ESSAM\AppData\Local\Temp\phpACDC.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13234,7 +13240,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php2981.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpACDC.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_path</code></b>&nbsp;&nbsp;
@@ -13463,8 +13469,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "name=b"\
     --form "slug=n"\
     --form "category_id=16"\
-    --form "is_active=1"\
-    --form "logo=@C:\Users\dell\AppData\Local\Temp\php29B2.tmp" </code></pre></div>
+    --form "is_active="\
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpAD0D.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13481,7 +13487,7 @@ const body = new FormData();
 body.append('name', 'b');
 body.append('slug', 'n');
 body.append('category_id', '16');
-body.append('is_active', '1');
+body.append('is_active', '');
 body.append('logo', document.querySelector('input[name="logo"]').files[0]);
 
 fetch(url, {
@@ -13618,7 +13624,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php29B2.tmp</code></p>
+<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpAD0D.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
@@ -13652,7 +13658,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
         </form>
 
@@ -13677,7 +13683,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "logo_remove=1"\
     --form "category_id=16"\
     --form "is_active=1"\
-    --form "logo=@C:\Users\dell\AppData\Local\Temp\php29C2.tmp" </code></pre></div>
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpAD1E.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13827,7 +13833,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php29C2.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpAD1E.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>logo_remove</code></b>&nbsp;&nbsp;
@@ -16209,7 +16215,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="architecto"
                data-component="query">
     <br>
-<p>id|latest|price-asc|price-desc. Example: <code>architecto</code></p>
+<p>id|latest|price-asc|price-desc|best-sellers. Example: <code>architecto</code></p>
             </div>
                                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
@@ -16966,12 +16972,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "variants[][price_prev]=17"\
     --form "variants[][stock]=8"\
     --form "variants[][stock_alert]=76"\
-    --form "variants[][is_active]=1"\
+    --form "variants[][is_active]="\
     --form "videos[][url]=http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html"\
-    --form "main_image=@C:\Users\dell\AppData\Local\Temp\php251F.tmp" \
-    --form "images[]=@C:\Users\dell\AppData\Local\Temp\php2520.tmp" \
-    --form "variants[][image]=@C:\Users\dell\AppData\Local\Temp\php2531.tmp" \
-    --form "videos[][thumbnail]=@C:\Users\dell\AppData\Local\Temp\php2532.tmp" </code></pre></div>
+    --form "main_image=@C:\Users\ESSAM\AppData\Local\Temp\phpA85B.tmp" \
+    --form "images[]=@C:\Users\ESSAM\AppData\Local\Temp\phpA85C.tmp" \
+    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpA86D.tmp" \
+    --form "videos[][thumbnail]=@C:\Users\ESSAM\AppData\Local\Temp\phpA86E.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -17012,7 +17018,7 @@ body.append('variants[][price]', '16');
 body.append('variants[][price_prev]', '17');
 body.append('variants[][stock]', '8');
 body.append('variants[][stock_alert]', '76');
-body.append('variants[][is_active]', '1');
+body.append('variants[][is_active]', '');
 body.append('videos[][url]', 'http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html');
 body.append('main_image', document.querySelector('input[name="main_image"]').files[0]);
 body.append('images[]', document.querySelector('input[name="images[]"]').files[0]);
@@ -17426,7 +17432,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php251F.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA85B.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -17542,7 +17548,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>image</code></b>&nbsp;&nbsp;
@@ -17554,7 +17560,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php2531.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA86D.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -17604,7 +17610,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php2532.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA86E.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -17827,12 +17833,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "variants[][price_prev]=17"\
     --form "variants[][stock]=8"\
     --form "variants[][stock_alert]=76"\
-    --form "variants[][is_active]=1"\
+    --form "variants[][is_active]="\
     --form "videos[][url]=http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html"\
-    --form "main_image=@C:\Users\dell\AppData\Local\Temp\php2571.tmp" \
-    --form "images[]=@C:\Users\dell\AppData\Local\Temp\php2572.tmp" \
-    --form "variants[][image]=@C:\Users\dell\AppData\Local\Temp\php2573.tmp" \
-    --form "videos[][thumbnail]=@C:\Users\dell\AppData\Local\Temp\php2574.tmp" </code></pre></div>
+    --form "main_image=@C:\Users\ESSAM\AppData\Local\Temp\phpA89E.tmp" \
+    --form "images[]=@C:\Users\ESSAM\AppData\Local\Temp\phpA89F.tmp" \
+    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpA8A0.tmp" \
+    --form "videos[][thumbnail]=@C:\Users\ESSAM\AppData\Local\Temp\phpA8A1.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -17874,7 +17880,7 @@ body.append('variants[][price]', '16');
 body.append('variants[][price_prev]', '17');
 body.append('variants[][stock]', '8');
 body.append('variants[][stock_alert]', '76');
-body.append('variants[][is_active]', '1');
+body.append('variants[][is_active]', '');
 body.append('videos[][url]', 'http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html');
 body.append('main_image', document.querySelector('input[name="main_image"]').files[0]);
 body.append('images[]', document.querySelector('input[name="images[]"]').files[0]);
@@ -18313,7 +18319,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php2571.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA89E.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -18441,7 +18447,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>image</code></b>&nbsp;&nbsp;
@@ -18453,7 +18459,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php2573.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA8A0.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -18503,7 +18509,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php2574.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA8A1.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -19543,7 +19549,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "variants[][stock]=8"\
     --form "variants[][stock_alert]=76"\
     --form "variants[][is_active]=1"\
-    --form "variants[][image]=@C:\Users\dell\AppData\Local\Temp\php25C3.tmp" </code></pre></div>
+    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpA8E0.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -19854,7 +19860,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php25C3.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA8E0.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -19885,8 +19891,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --data "{
     \"q\": \"b\",
-    \"type\": \"stores\",
-    \"sort\": \"price_asc\",
+    \"type\": \"brands\",
+    \"sort\": \"relevance\",
     \"min_price\": 39,
     \"max_price\": 84,
     \"brand_id\": 66,
@@ -19921,8 +19927,8 @@ const headers = {
 
 let body = {
     "q": "b",
-    "type": "stores",
-    "sort": "price_asc",
+    "type": "brands",
+    "sort": "relevance",
     "min_price": 39,
     "max_price": 84,
     "brand_id": 66,
@@ -20171,10 +20177,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="GETapi-v1-search"
-               value="stores"
+               value="brands"
                data-component="body">
     <br>
-<p>Example: <code>stores</code></p>
+<p>Example: <code>brands</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>all</code></li> <li><code>products</code></li> <li><code>stores</code></li> <li><code>categories</code></li> <li><code>brands</code></li></ul>
         </div>
@@ -20185,10 +20191,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="sort"                data-endpoint="GETapi-v1-search"
-               value="price_asc"
+               value="relevance"
                data-component="body">
     <br>
-<p>Example: <code>price_asc</code></p>
+<p>Example: <code>relevance</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>relevance</code></li> <li><code>price_asc</code></li> <li><code>price_desc</code></li> <li><code>newest</code></li></ul>
         </div>
@@ -20823,8 +20829,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=architecto"\
     --form "is_active="\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\dell\AppData\Local\Temp\php25F5.tmp" \
-    --form "image_mobile=@C:\Users\dell\AppData\Local\Temp\php25F6.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpA922.tmp" \
+    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpA923.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20973,7 +20979,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الشاشات الكبيرة. Example: <code>C:\Users\dell\AppData\Local\Temp\php25F5.tmp</code></p>
+<p>صورة الشاشات الكبيرة. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA922.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -20985,7 +20991,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الموبايل. Example: <code>C:\Users\dell\AppData\Local\Temp\php25F6.tmp</code></p>
+<p>صورة الموبايل. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA923.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -21205,8 +21211,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=g"\
     --form "is_active=1"\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\dell\AppData\Local\Temp\php2607.tmp" \
-    --form "image_mobile=@C:\Users\dell\AppData\Local\Temp\php2608.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpA933.tmp" \
+    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpA934.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21380,7 +21386,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php2607.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA933.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -21392,7 +21398,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php2608.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA934.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -21911,7 +21917,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "name=architecto"\
     --form "category_id=16"\
     --form "is_active="\
-    --form "logo=@C:\Users\dell\AppData\Local\Temp\php2696.tmp" </code></pre></div>
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpA9B3.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -22045,7 +22051,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php2696.tmp</code></p>
+<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA9B3.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
@@ -22250,8 +22256,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --form "name=b"\
     --form "category_id=16"\
-    --form "is_active=1"\
-    --form "logo=@C:\Users\dell\AppData\Local\Temp\php26A7.tmp" </code></pre></div>
+    --form "is_active="\
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpA9C4.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -22267,7 +22273,7 @@ const headers = {
 const body = new FormData();
 body.append('name', 'b');
 body.append('category_id', '16');
-body.append('is_active', '1');
+body.append('is_active', '');
 body.append('logo', document.querySelector('input[name="logo"]').files[0]);
 
 fetch(url, {
@@ -22410,7 +22416,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php26A7.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA9C4.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
@@ -22444,7 +22450,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
         </form>
 
@@ -24552,7 +24558,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "warranty_policy=w"\
     --form "commercial_registration=p"\
     --form "categories[]=16"\
-    --form "logo=@C:\Users\dell\AppData\Local\Temp\php24B0.tmp" </code></pre></div>
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpA7EC.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -24760,7 +24766,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php24B0.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA7EC.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>cover_path</code></b>&nbsp;&nbsp;
@@ -24954,8 +24960,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "name=architecto"\
     --form "slug=architecto"\
     --form "description=Eius et animi quos velit et."\
-    --form "logo_remove="\
-    --form "logo=@C:\Users\dell\AppData\Local\Temp\php24C0.tmp" </code></pre></div>
+    --form "logo_remove=1"\
+    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpA7FD.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -24972,7 +24978,7 @@ const body = new FormData();
 body.append('name', 'architecto');
 body.append('slug', 'architecto');
 body.append('description', 'Eius et animi quos velit et.');
-body.append('logo_remove', '');
+body.append('logo_remove', '1');
 body.append('logo', document.querySelector('input[name="logo"]').files[0]);
 
 fetch(url, {
@@ -25150,7 +25156,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php24C0.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA7FD.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>logo_remove</code></b>&nbsp;&nbsp;
@@ -25172,7 +25178,415 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
+        </div>
+        </form>
+
+                    <h2 id="stores-GETapi-v1-account-store--store_id--sections">إعدادات أقسام صفحة متجر المستخدم الحالي (كل الأنواع بحالة الإظهار والترتيب).</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-account-store--store_id--sections">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/account/store/1/sections" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/store/1/sections"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-account-store--store_id--sections">
+            <blockquote>
+            <p>Example response (200, تم):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;section_type&quot;: &quot;best_sellers&quot;,
+            &quot;is_visible&quot;: true,
+            &quot;order&quot;: 0
+        },
+        {
+            &quot;section_type&quot;: &quot;offers&quot;,
+            &quot;is_visible&quot;: false,
+            &quot;order&quot;: 1
+        },
+        {
+            &quot;section_type&quot;: &quot;new_arrivals&quot;,
+            &quot;is_visible&quot;: true,
+            &quot;order&quot;: 2
+        }
+    ],
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: []
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, ليس مالك المتجر):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;"></code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-account-store--store_id--sections" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-account-store--store_id--sections"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-account-store--store_id--sections"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-account-store--store_id--sections" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-account-store--store_id--sections">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-account-store--store_id--sections" data-method="GET"
+      data-path="api/v1/account/store/{store_id}/sections"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-account-store--store_id--sections', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-account-store--store_id--sections"
+                    onclick="tryItOut('GETapi-v1-account-store--store_id--sections');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-account-store--store_id--sections"
+                    onclick="cancelTryOut('GETapi-v1-account-store--store_id--sections');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-account-store--store_id--sections"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/account/store/{store_id}/sections</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-account-store--store_id--sections"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-account-store--store_id--sections"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>store_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="store_id"                data-endpoint="GETapi-v1-account-store--store_id--sections"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the store. Example: <code>1</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>store</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="store"                data-endpoint="GETapi-v1-account-store--store_id--sections"
+               value="16"
+               data-component="url">
+    <br>
+<p>معرف المتجر. Example: <code>16</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="stores-PUTapi-v1-account-store--store_id--sections">تحكم التاجر بأقسام صفحة متجره (إظهار/إخفاء/ترتيب).</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-account-store--store_id--sections">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://localhost:8000/api/v1/account/store/1/sections" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"sections\": [
+        \"architecto\"
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/store/1/sections"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "sections": [
+        "architecto"
+    ]
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-account-store--store_id--sections">
+            <blockquote>
+            <p>Example response (200, تم):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;...&quot;,
+        &quot;sections&quot;: []
+    },
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: []
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, ليس مالك المتجر):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;"></code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, نوع قسم غير صالح):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;"></code>
+ </pre>
+    </span>
+<span id="execution-results-PUTapi-v1-account-store--store_id--sections" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-account-store--store_id--sections"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-account-store--store_id--sections"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-account-store--store_id--sections" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-account-store--store_id--sections">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-account-store--store_id--sections" data-method="PUT"
+      data-path="api/v1/account/store/{store_id}/sections"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-account-store--store_id--sections', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-account-store--store_id--sections"
+                    onclick="tryItOut('PUTapi-v1-account-store--store_id--sections');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-account-store--store_id--sections"
+                    onclick="cancelTryOut('PUTapi-v1-account-store--store_id--sections');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-account-store--store_id--sections"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/account/store/{store_id}/sections</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-account-store--store_id--sections"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-account-store--store_id--sections"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>store_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="store_id"                data-endpoint="PUTapi-v1-account-store--store_id--sections"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the store. Example: <code>1</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>store</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="store"                data-endpoint="PUTapi-v1-account-store--store_id--sections"
+               value="16"
+               data-component="url">
+    <br>
+<p>معرف المتجر. Example: <code>16</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>sections</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+<p>قائمة الإعدادات.</p>
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>section_type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sections.0.section_type"                data-endpoint="PUTapi-v1-account-store--store_id--sections"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>نوع القسم: best_sellers|offers|new_arrivals. Example: <code>architecto</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>is_visible</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-v1-account-store--store_id--sections" style="display: none">
+            <input type="radio" name="sections.0.is_visible"
+                   value="true"
+                   data-endpoint="PUTapi-v1-account-store--store_id--sections"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-account-store--store_id--sections" style="display: none">
+            <input type="radio" name="sections.0.is_visible"
+                   value="false"
+                   data-endpoint="PUTapi-v1-account-store--store_id--sections"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>إظهار القسم. Example: <code>false</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>order</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sections.0.order"                data-endpoint="PUTapi-v1-account-store--store_id--sections"
+               value="16"
+               data-component="body">
+    <br>
+<p>ترتيب العرض. Example: <code>16</code></p>
+                    </div>
+                                    </details>
         </div>
         </form>
 
@@ -25844,7 +26258,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     "http://localhost:8000/api/v1/profile/avatar" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --form "avatar=@C:\Users\dell\AppData\Local\Temp\php23E3.tmp" </code></pre></div>
+    --form "avatar=@C:\Users\ESSAM\AppData\Local\Temp\phpA6E0.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -25973,7 +26387,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة (jpeg|png|webp، حتى 2MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php23E3.tmp</code></p>
+<p>صورة (jpeg|png|webp، حتى 2MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpA6E0.tmp</code></p>
         </div>
         </form>
 
@@ -26596,7 +27010,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"label\": \"home\",
+    \"label\": \"office\",
     \"name\": \"b\",
     \"phone\": \"ngzmiyvdljnikhwa\",
     \"address_line1\": \"y\",
@@ -26607,7 +27021,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"postal_code\": \"wpwlvqwrsitcpscq\",
     \"latitude\": -89,
     \"longitude\": -179,
-    \"is_default\": false
+    \"is_default\": true
 }"
 </code></pre></div>
 
@@ -26623,7 +27037,7 @@ const headers = {
 };
 
 let body = {
-    "label": "home",
+    "label": "office",
     "name": "b",
     "phone": "ngzmiyvdljnikhwa",
     "address_line1": "y",
@@ -26634,7 +27048,7 @@ let body = {
     "postal_code": "wpwlvqwrsitcpscq",
     "latitude": -89,
     "longitude": -179,
-    "is_default": false
+    "is_default": true
 };
 
 fetch(url, {
@@ -26751,10 +27165,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="label"                data-endpoint="PUTapi-v1-profile-addresses--id-"
-               value="home"
+               value="office"
                data-component="body">
     <br>
-<p>Example: <code>home</code></p>
+<p>Example: <code>office</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>home</code></li> <li><code>office</code></li> <li><code>other</code></li></ul>
         </div>
@@ -26898,7 +27312,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
         </form>
 

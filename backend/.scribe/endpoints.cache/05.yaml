@@ -154,7 +154,7 @@ endpoints:
         name: type
         description: ''
         required: false
-        example: stores
+        example: brands
         type: string
         enumValues:
           - all
@@ -170,7 +170,7 @@ endpoints:
         name: sort
         description: ''
         required: false
-        example: price_asc
+        example: relevance
         type: string
         enumValues:
           - relevance
@@ -226,8 +226,8 @@ endpoints:
         deprecated: false
     cleanBodyParameters:
       q: b
-      type: stores
-      sort: price_asc
+      type: brands
+      sort: relevance
       min_price: 39
       max_price: 84
       brand_id: 66

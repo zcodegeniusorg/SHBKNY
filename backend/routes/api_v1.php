@@ -119,6 +119,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('account/store', [MyStoreController::class, 'show'])->name('account.store.show');
     Route::post('account/store', [MyStoreController::class, 'store'])->name('account.store.create');
     Route::put('account/store/{store}', [MyStoreController::class, 'update'])->name('account.store.update');
+    Route::get('account/store/{store}/sections', [MyStoreController::class, 'sections'])->name('account.store.sections.show');
     Route::put('account/store/{store}/sections', [MyStoreController::class, 'updateSections'])->name('account.store.sections.update');
 
     // Store follow/unfollow

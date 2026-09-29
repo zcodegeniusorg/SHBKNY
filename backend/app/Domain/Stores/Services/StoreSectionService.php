@@ -61,6 +61,42 @@ final class StoreSectionService
     }
 
     /**
+     * إعدادات الأقسام الكاملة لمتجر (للتاجر) — كل الأنواع بحالة الإظهار والترتيب.
+     *
+     * تطابق دلالة `visibleTypes()`: بلا إعدادات محفوظة تكون كل الأقسام ظاهرة
+     * بترتيبها الافتراضي، وبعد حفظ أي إعداد يُخفى النوع غير المدرج.
+     *
+     * @return list<array{section_type: string, is_visible: bool, order: int}>
+     */
+    public function settingsFor(Store $store): array
+    {
+        $settings = StoreSectionSetting::query()
+            ->where('store_id', $store->id)
+            ->get(['section_type', 'is_visible', 'order'])
+            ->keyBy('section_type');
+
+        $hasSettings = $settings->isNotEmpty();
+
+        return array_map(
+            function (string $type, int $index) use ($settings, $hasSettings): array {
+                $setting = $settings->get($type);
+
+                return [
+                    'section_type' => $type,
+                    'is_visible' => $setting instanceof StoreSectionSetting
+                        ? (bool) $setting->is_visible
+                        : ! $hasSettings,
+                    'order' => $setting instanceof StoreSectionSetting
+                        ? (int) $setting->order
+                        : $index,
+                ];
+            },
+            self::SECTION_TYPES,
+            array_keys(self::SECTION_TYPES),
+        );
+    }
+
+    /**
      * أنواع الأقسام الظاهرة لمتجر مرتبة حسب إعداد التاجر.
      *
      * عند عدم وجود إعدادات (متجر جديد) تُعرض الأقسام الافتراضية كلها.

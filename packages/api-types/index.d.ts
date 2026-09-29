@@ -1957,7 +1957,7 @@ export interface paths {
                          */
                         title?: string;
                         /**
-                         * @example categories
+                         * @example best_sellers
                          * @enum {string}
                          */
                         type?: "categories" | "featured_stores" | "popular_products" | "new_products" | "best_sellers" | "recommended" | "offers" | "features";
@@ -1966,14 +1966,14 @@ export interface paths {
                          * @example 7
                          */
                         order?: number;
-                        /** @example true */
+                        /** @example false */
                         is_visible?: boolean;
                         /** @example null */
                         content?: Record<string, never>;
                         /** @example null */
                         items?: {
                             /**
-                             * @example store
+                             * @example category
                              * @enum {string}
                              */
                             type: "product" | "store" | "category" | "custom";
@@ -3548,7 +3548,7 @@ export interface paths {
             path: {
                 /**
                  * @description The ID of the item.
-                 * @example 16
+                 * @example 3
                  */
                 id: number;
                 /**
@@ -3568,7 +3568,7 @@ export interface paths {
                 path: {
                     /**
                      * @description The ID of the item.
-                     * @example 16
+                     * @example 3
                      */
                     id: number;
                     /**
@@ -3641,7 +3641,7 @@ export interface paths {
                 path: {
                     /**
                      * @description The ID of the item.
-                     * @example 16
+                     * @example 3
                      */
                     id: number;
                     /**
@@ -4787,7 +4787,7 @@ export interface paths {
                      */
                     max_price?: string;
                     /**
-                     * @description id|latest|price-asc|price-desc.
+                     * @description id|latest|price-asc|price-desc|best-sellers.
                      * @example architecto
                      */
                     sort?: string;
@@ -5519,7 +5519,7 @@ export interface paths {
                              * @example 76
                              */
                             stock_alert?: number;
-                            /** @example true */
+                            /** @example false */
                             is_active?: boolean;
                             /**
                              * Format: binary
@@ -6206,7 +6206,7 @@ export interface paths {
                          * @example g
                          */
                         link?: string | null;
-                        /** @example false */
+                        /** @example true */
                         is_active?: boolean;
                         /**
                          * @description Must be at least 0. Must not be greater than 9999.
@@ -6499,7 +6499,7 @@ export interface paths {
                          * @example 16
                          */
                         category_id?: number;
-                        /** @example true */
+                        /** @example false */
                         is_active?: boolean;
                     };
                 };
@@ -7266,6 +7266,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/account/store/{store_id}/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the store.
+                 * @example 1
+                 */
+                store_id: number;
+                /**
+                 * @description معرف المتجر.
+                 * @example 16
+                 */
+                store: number;
+            };
+            cookie?: never;
+        };
+        /** إعدادات أقسام صفحة متجر المستخدم الحالي (كل الأنواع بحالة الإظهار والترتيب). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /**
+                     * @description The ID of the store.
+                     * @example 1
+                     */
+                    store_id: number;
+                    /**
+                     * @description معرف المتجر.
+                     * @example 16
+                     */
+                    store: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description تم */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @example [
+                             *       {
+                             *         "section_type": "best_sellers",
+                             *         "is_visible": true,
+                             *         "order": 0
+                             *       },
+                             *       {
+                             *         "section_type": "offers",
+                             *         "is_visible": false,
+                             *         "order": 1
+                             *       },
+                             *       {
+                             *         "section_type": "new_arrivals",
+                             *         "is_visible": true,
+                             *         "order": 2
+                             *       }
+                             *     ]
+                             */
+                            data?: {
+                                /** @example best_sellers */
+                                section_type?: string;
+                                /** @example true */
+                                is_visible?: boolean;
+                                /** @example 0 */
+                                order?: number;
+                            }[];
+                            meta?: Record<string, never>;
+                            /** @example [] */
+                            errors?: unknown[];
+                        };
+                    };
+                };
+                /** @description ليس مالك المتجر */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": string;
+                    };
+                };
+            };
+        };
+        /** تحكم التاجر بأقسام صفحة متجره (إظهار/إخفاء/ترتيب). */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /**
+                     * @description The ID of the store.
+                     * @example 1
+                     */
+                    store_id: number;
+                    /**
+                     * @description معرف المتجر.
+                     * @example 16
+                     */
+                    store: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description قائمة الإعدادات.
+                         * @example [
+                         *       "architecto"
+                         *     ]
+                         */
+                        sections?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description تم */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data?: {
+                                /** @example 1 */
+                                id?: number;
+                                /** @example ... */
+                                name?: string;
+                                /** @example [] */
+                                sections?: unknown[];
+                            };
+                            meta?: Record<string, never>;
+                            /** @example [] */
+                            errors?: unknown[];
+                        };
+                    };
+                };
+                /** @description ليس مالك المتجر */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": string;
+                    };
+                };
+                /** @description نوع قسم غير صالح */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": string;
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stores/{slug}/follow": {
         parameters: {
             query?: never;
@@ -7813,7 +7984,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         /**
-                         * @example home
+                         * @example office
                          * @enum {string}
                          */
                         label: "home" | "office" | "other";
@@ -8298,7 +8469,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
+                "multipart/form-data": {
                     /**
                      * @description Must not be greater than 120 characters.
                      * @example b
@@ -8319,6 +8490,11 @@ export interface operations {
                      * @example z
                      */
                     icon?: string | null;
+                    /**
+                     * Format: binary
+                     * @description صورة التصنيف (jpeg|png|webp|gif حتى 5MB).
+                     */
+                    image?: string | null;
                     /**
                      * @description Must not be greater than 255 characters.
                      * @example m
@@ -8349,7 +8525,35 @@ export interface operations {
                 };
             };
         };
-        responses: never;
+        responses: {
+            /** @description تم */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            /** @example 3 */
+                            id?: number;
+                            /** @example ... */
+                            name?: string;
+                            /** @example ... */
+                            slug?: string;
+                            /** @example categories/.../img.png */
+                            image_path?: string;
+                            /** @example http://localhost:8000/storage/categories/.../img.png */
+                            image_url?: string;
+                            /** @example false */
+                            is_active?: boolean;
+                        };
+                        meta?: Record<string, never>;
+                        /** @example [] */
+                        errors?: unknown[];
+                    };
+                };
+            };
+        };
     };
     postApiV1AdminBrands: {
         parameters: {
@@ -8360,7 +8564,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
+                "multipart/form-data": {
                     /**
                      * @description Must not be greater than 120 characters.
                      * @example b
@@ -8372,21 +8576,49 @@ export interface operations {
                      */
                     slug: string;
                     /**
-                     * @description Must not be greater than 255 characters.
-                     * @example g
+                     * Format: binary
+                     * @description شعار العلامة (jpeg|png|webp|gif حتى 5MB).
                      */
-                    logo_path?: string | null;
+                    logo?: string | null;
                     /**
                      * @description Must match an existing stored value.
                      * @example 16
                      */
                     category_id: number;
-                    /** @example true */
+                    /** @example false */
                     is_active?: boolean;
                 };
             };
         };
-        responses: never;
+        responses: {
+            /** @description تم */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            /** @example 3 */
+                            id?: number;
+                            /** @example ... */
+                            name?: string;
+                            /** @example ... */
+                            slug?: string;
+                            /** @example brands/.../img.png */
+                            logo_path?: string;
+                            /** @example http://localhost:8000/storage/brands/.../img.png */
+                            logo_url?: string;
+                            /** @example false */
+                            is_active?: boolean;
+                        };
+                        meta?: Record<string, never>;
+                        /** @example [] */
+                        errors?: unknown[];
+                    };
+                };
+            };
+        };
     };
     isActivefalse: {
         parameters: {
@@ -9040,7 +9272,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": {
+                "multipart/form-data": {
                     /**
                      * @description Must not be greater than 120 characters.
                      * @example b
@@ -9061,6 +9293,11 @@ export interface operations {
                      * @example z
                      */
                     icon?: string | null;
+                    /**
+                     * Format: binary
+                     * @description Must be an image. Must not be greater than 5120 kilobytes.
+                     */
+                    image?: string | null;
                     /**
                      * @description Must not be greater than 255 characters.
                      * @example m
@@ -9086,7 +9323,7 @@ export interface operations {
                      * @example 8
                      */
                     sort_order?: number;
-                    /** @example true */
+                    /** @example false */
                     is_active?: boolean;
                 };
             };
@@ -9124,7 +9361,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": {
+                "multipart/form-data": {
                     /**
                      * @description Must not be greater than 120 characters.
                      * @example b
@@ -9136,16 +9373,18 @@ export interface operations {
                      */
                     slug?: string;
                     /**
-                     * @description Must not be greater than 255 characters.
-                     * @example g
+                     * Format: binary
+                     * @description Must be an image. Must not be greater than 5120 kilobytes.
                      */
-                    logo_path?: string | null;
+                    logo?: string | null;
+                    /** @example true */
+                    logo_remove?: boolean;
                     /**
                      * @description Must match an existing stored value.
                      * @example 16
                      */
                     category_id?: number;
-                    /** @example false */
+                    /** @example true */
                     is_active?: boolean;
                 };
             };
@@ -10240,7 +10479,7 @@ export interface operations {
                          * @example 76
                          */
                         stock_alert?: number;
-                        /** @example false */
+                        /** @example true */
                         is_active?: boolean;
                         /**
                          * Format: binary

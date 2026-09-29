@@ -538,7 +538,7 @@ endpoints:
         name: label
         description: ''
         required: true
-        example: home
+        example: office
         type: string
         enumValues:
           - home
@@ -662,14 +662,14 @@ endpoints:
         name: is_default
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      label: home
+      label: office
       name: b
       phone: ngzmiyvdljnikhwa
       address_line1: 'y'
@@ -680,7 +680,7 @@ endpoints:
       postal_code: wpwlvqwrsitcpscq
       latitude: -89
       longitude: -179
-      is_default: false
+      is_default: true
     fileParameters: []
     responses: []
     responseFields: []

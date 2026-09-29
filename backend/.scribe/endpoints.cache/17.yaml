@@ -349,7 +349,7 @@ endpoints:
         name: type
         description: ''
         required: false
-        example: recommended
+        example: best_sellers
         type: string
         enumValues:
           - categories
@@ -379,7 +379,7 @@ endpoints:
         name: is_visible
         description: ''
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -458,9 +458,9 @@ endpoints:
     cleanBodyParameters:
       slug: b
       title: 'n'
-      type: recommended
+      type: best_sellers
       order: 7
-      is_visible: true
+      is_visible: false
       items:
         -
           type: category

@@ -626,7 +626,7 @@ endpoints:
         name: logo_remove
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -636,7 +636,7 @@ endpoints:
       name: architecto
       slug: architecto
       description: 'Eius et animi quos velit et.'
-      logo_remove: false
+      logo_remove: true
     fileParameters:
       logo: null
     responses:
@@ -652,6 +652,193 @@ endpoints:
         content: ''
         headers: []
         description: 'ليس مالك المتجر'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/account/store/{store_id}/sections'
+    metadata:
+      custom: []
+      groupName: Stores
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'إعدادات أقسام صفحة متجر المستخدم الحالي (كل الأنواع بحالة الإظهار والترتيب).'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      store_id:
+        custom: []
+        name: store_id
+        description: 'The ID of the store.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      store:
+        custom: []
+        name: store
+        description: 'معرف المتجر.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      store_id: 1
+      store: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":[{"section_type":"best_sellers","is_visible":true,"order":0},{"section_type":"offers","is_visible":false,"order":1},{"section_type":"new_arrivals","is_visible":true,"order":2}],"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+      -
+        custom: []
+        status: 403
+        content: ''
+        headers: []
+        description: 'ليس مالك المتجر'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/account/store/{store_id}/sections'
+    metadata:
+      custom: []
+      groupName: Stores
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'تحكم التاجر بأقسام صفحة متجره (إظهار/إخفاء/ترتيب).'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      store_id:
+        custom: []
+        name: store_id
+        description: 'The ID of the store.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      store:
+        custom: []
+        name: store
+        description: 'معرف المتجر.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      store_id: 1
+      store: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      sections:
+        custom: []
+        name: sections
+        description: 'قائمة الإعدادات.'
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'sections[].section_type':
+        custom: []
+        name: 'sections[].section_type'
+        description: 'نوع القسم: best_sellers|offers|new_arrivals.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'sections[].is_visible':
+        custom: []
+        name: 'sections[].is_visible'
+        description: 'إظهار القسم.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'sections[].order':
+        custom: []
+        name: 'sections[].order'
+        description: 'ترتيب العرض.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      sections:
+        - architecto
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"id":1,"name":"...","sections":[]},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+      -
+        custom: []
+        status: 403
+        content: ''
+        headers: []
+        description: 'ليس مالك المتجر'
+      -
+        custom: []
+        status: 422
+        content: ''
+        headers: []
+        description: 'نوع قسم غير صالح'
     responseFields: []
     auth: []
     controller: null

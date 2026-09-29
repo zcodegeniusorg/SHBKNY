@@ -503,7 +503,7 @@ endpoints:
         name: is_active
         description: ''
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -513,7 +513,7 @@ endpoints:
       name: b
       slug: 'n'
       category_id: 16
-      is_active: true
+      is_active: false
     fileParameters:
       logo: null
     responses:

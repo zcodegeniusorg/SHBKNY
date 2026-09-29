@@ -2299,7 +2299,7 @@ paths:
                 is_active:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
               required:
                 - name
                 - slug
@@ -2707,7 +2707,7 @@ paths:
                 type:
                   type: string
                   description: ''
-                  example: recommended
+                  example: best_sellers
                   enum:
                     - categories
                     - featured_stores
@@ -2724,7 +2724,7 @@ paths:
                 is_visible:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
                 content:
                   type: object
                   description: ''
@@ -6453,12 +6453,12 @@ paths:
         -
           in: query
           name: sort
-          description: id|latest|price-asc|price-desc.
+          description: id|latest|price-asc|price-desc|best-sellers.
           example: architecto
           required: false
           schema:
             type: string
-            description: id|latest|price-asc|price-desc.
+            description: id|latest|price-asc|price-desc|best-sellers.
             example: architecto
         -
           in: query
@@ -7440,7 +7440,7 @@ paths:
                       is_active:
                         type: boolean
                         description: ''
-                        example: true
+                        example: false
                       image:
                         type: string
                         format: binary
@@ -7880,7 +7880,7 @@ paths:
                       is_active:
                         type: boolean
                         description: ''
-                        example: true
+                        example: false
                       image:
                         type: string
                         format: binary
@@ -8960,7 +8960,7 @@ paths:
                 type:
                   type: string
                   description: ''
-                  example: stores
+                  example: brands
                   enum:
                     - all
                     - products
@@ -8970,7 +8970,7 @@ paths:
                 sort:
                   type: string
                   description: ''
-                  example: price_asc
+                  example: relevance
                   enum:
                     - relevance
                     - price_asc
@@ -9663,7 +9663,7 @@ paths:
                 is_active:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
     delete:
       summary: 'حذف علامة تجارية من متجره.'
       operationId: ''
@@ -10877,11 +10877,168 @@ paths:
                 logo_remove:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
     parameters:
       -
         in: path
         name: id
+        description: 'The ID of the store.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: store
+        description: 'معرف المتجر.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/account/store/{store_id}/sections':
+    get:
+      summary: 'إعدادات أقسام صفحة متجر المستخدم الحالي (كل الأنواع بحالة الإظهار والترتيب).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      section_type: best_sellers
+                      is_visible: true
+                      order: 0
+                    -
+                      section_type: offers
+                      is_visible: false
+                      order: 1
+                    -
+                      section_type: new_arrivals
+                      is_visible: true
+                      order: 2
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        section_type: best_sellers
+                        is_visible: true
+                        order: 0
+                      -
+                        section_type: offers
+                        is_visible: false
+                        order: 1
+                      -
+                        section_type: new_arrivals
+                        is_visible: true
+                        order: 2
+                    items:
+                      type: object
+                      properties:
+                        section_type:
+                          type: string
+                          example: best_sellers
+                        is_visible:
+                          type: boolean
+                          example: true
+                        order:
+                          type: integer
+                          example: 0
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        403:
+          description: 'ليس مالك المتجر'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Stores
+    put:
+      summary: 'تحكم التاجر بأقسام صفحة متجره (إظهار/إخفاء/ترتيب).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    name: ...
+                    sections: []
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: ...
+                      sections:
+                        type: array
+                        example: []
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        403:
+          description: 'ليس مالك المتجر'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+        422:
+          description: 'نوع قسم غير صالح'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Stores
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sections:
+                  type: array
+                  description: 'قائمة الإعدادات.'
+                  example:
+                    - architecto
+                  items:
+                    type: string
+    parameters:
+      -
+        in: path
+        name: store_id
         description: 'The ID of the store.'
         example: 1
         required: true
@@ -11426,7 +11583,7 @@ paths:
                 label:
                   type: string
                   description: ''
-                  example: home
+                  example: office
                   enum:
                     - home
                     - office
@@ -11480,7 +11637,7 @@ paths:
                 is_default:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
               required:
                 - label
                 - name

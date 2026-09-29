@@ -156,12 +156,12 @@ const sectionSettings = ref<Array<{ type: string; title: string; description: st
 async function loadSections() {
   if (!merchantState.store) return
   try {
-    const res = await api<{ data: { sections: Array<{ type: string; is_visible: boolean; order: number }> } }>(
-      `/api/v1/stores/${merchantState.store.slug}`,
+    const res = await api<{ data: Array<{ section_type: string; is_visible: boolean; order: number }> }>(
+      `/api/v1/account/store/${merchantState.store.id}/sections`,
     )
-    const serverSections: Array<{ type: string; is_visible: boolean; order: number }> = res.data.sections ?? []
+    const serverSections = res.data ?? []
     sectionSettings.value = sectionSettings.value.map((section) => {
-      const match = serverSections.find((s) => s.type === section.type)
+      const match = serverSections.find((s) => s.section_type === section.type)
       return match ? { ...section, is_visible: match.is_visible, order: match.order } : section
     })
   } catch {

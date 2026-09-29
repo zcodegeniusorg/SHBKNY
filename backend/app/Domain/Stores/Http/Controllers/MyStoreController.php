@@ -121,6 +121,25 @@ class MyStoreController extends Controller
     /**
      * @group Stores
      *
+     * إعدادات أقسام صفحة متجر المستخدم الحالي (كل الأنواع بحالة الإظهار والترتيب).
+     *
+     * @authenticated
+     *
+     * @urlParam store int required معرف المتجر.
+     *
+     * @response 200 scenario="تم" {"data":[{"section_type":"best_sellers","is_visible":true,"order":0},{"section_type":"offers","is_visible":false,"order":1},{"section_type":"new_arrivals","is_visible":true,"order":2}],"meta":{},"errors":[]}
+     * @response 403 scenario="ليس مالك المتجر"
+     */
+    public function sections(Store $store): JsonResponse
+    {
+        $this->authorize('update', $store);
+
+        return ApiResponse::success(app(StoreSectionService::class)->settingsFor($store));
+    }
+
+    /**
+     * @group Stores
+     *
      * تحكم التاجر بأقسام صفحة متجره (إظهار/إخفاء/ترتيب).
      *
      * @authenticated
