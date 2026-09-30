@@ -181,3 +181,12 @@ test('search rebuild command runs without error', function () {
         ->expectsOutput('Search indexes rebuilt.')
         ->assertExitCode(0);
 });
+
+test('search works with the database scout driver used in production', function () {
+    config(['scout.driver' => 'database']);
+    $store = makeSearchableStore('phone store', 'phones-store');
+    makeSearchableProduct($store, 'smart phone X100', 'x100', 1500);
+
+    $this->getJson('/api/v1/search?q=phone')->assertOk()
+        ->assertJsonPath('data.products.items.0.slug', 'x100');
+});
