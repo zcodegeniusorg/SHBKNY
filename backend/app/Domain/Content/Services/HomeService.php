@@ -3,6 +3,7 @@
 namespace App\Domain\Content\Services;
 
 use App\Domain\Catalog\Services\BestSellerService;
+use App\Domain\Catalog\Services\CategoryStorage;
 use App\Domain\Products\Services\ProductImageStorage;
 use App\Domain\Stores\Services\StoreStorage;
 use App\Models\Category;
@@ -206,6 +207,7 @@ final class HomeService
             'slug' => $category->slug,
             'name' => $category->name,
             'icon' => $category->icon,
+            'image_url' => app(CategoryStorage::class)->url($category->image_path),
         ];
     }
 

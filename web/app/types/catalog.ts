@@ -62,6 +62,7 @@ export interface SearchProductItem {
   name: string
   slug: string
   price: number
+  currency?: string | null
   main_image: string | null
   store_name: string | null
   brand_name: string | null

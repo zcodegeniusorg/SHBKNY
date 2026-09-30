@@ -42,6 +42,7 @@ export interface HomeCategoryRef {
   slug: string
   name: string
   icon: string | null
+  image_url?: string | null
 }
 
 export interface HomeCustomItemContent {
