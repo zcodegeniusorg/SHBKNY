@@ -47,7 +47,7 @@
       <div class="text-body-2 d-flex flex-wrap align-center justify-space-between ga-2">
         <span>© {{ year }} شبكني SHBKNY — جميع الحقوق محفوظة.</span>
         <div class="d-flex align-center ga-4">
-          <BaseBadge label="EGP 🇪🇬" color="primary-emphasis" text-color="on-primary" variant="tonal" />
+          <BaseBadge label="KWD 🇰🇼" color="primary-emphasis" text-color="on-primary" variant="tonal" />
           <BaseBadge label="عربي" color="primary-emphasis" text-color="on-primary" variant="tonal" />
         </div>
       </div>

@@ -1,0 +1,139 @@
+name: Deploy API
+
+# Laravel API → Hostinger (api-shbkny.app-super.com), over SSH.
+# Runs only after CI succeeds on main, or by hand from the Actions tab.
+# Runs `migrate --force` on every deploy (owner's decision, 2026-09-29).
+# One-time server setup and the required secrets: docs/deploy.md
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy API
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Package backend
+        run: |
+          tar -czf api.tar.gz -C backend \
+            --exclude='./.env' \
+            --exclude='./.env.*' \
+            --exclude='./vendor' \
+            --exclude='./node_modules' \
+            --exclude='./tests' \
+            --exclude='./.scribe' \
+            --exclude='./config/scribe.php' \
+            --exclude='./storage/logs/*' \
+            .
+          sha256sum backend/composer.lock | cut -d' ' -f1 > composer.lock.sha
+
+      - name: Upload to server
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 65002
+          source: "api.tar.gz,composer.lock.sha"
+          target: "/tmp/shbkny-api-deploy"
+          overwrite: true
+
+      - name: Deploy on server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 65002
+          command_timeout: 10m
+          script: |
+            set -e
+            APP_PATH="${{ secrets.SHBKNY_API_PATH }}"
+            DROP=/tmp/shbkny-api-deploy
+
+            # ---- Pre-flight: refuse before touching the running app ----------------
+            [ -n "$APP_PATH" ] || { echo "::error::SHBKNY_API_PATH secret is empty"; exit 1; }
+            [ -f "$APP_PATH/.env" ] || { echo "::error::$APP_PATH/.env is missing - create it first (docs/deploy.md)"; exit 1; }
+            # The server runs MariaDB. With DB_CONNECTION=mariadb the driver name is
+            # 'mariadb', and every migration guarded by `=== 'mysql'` (CHECK constraints
+            # on money and stock, the cart unique-index swap) is skipped silently.
+            grep -qE '^DB_CONNECTION=mysql\s*$' "$APP_PATH/.env" \
+              || { echo "::error::.env must set DB_CONNECTION=mysql (see docs/deploy.md)"; exit 1; }
+
+            FIRST_DEPLOY=0
+            [ -f "$APP_PATH/artisan" ] || FIRST_DEPLOY=1
+
+            if [ "$FIRST_DEPLOY" -eq 0 ]; then
+              (cd "$APP_PATH" && php artisan down --retry=60) || true
+            fi
+
+            # ---- From here the app may be DOWN --------------------------------------
+            # Unguarded steps leave it down on failure on purpose (half-deployed code is
+            # worse than a maintenance page); the trap prints how to recover without php.
+            trap 'echo "::error::Deploy aborted while the app is in MAINTENANCE MODE."; echo "::error::Recover: rm -f $APP_PATH/storage/framework/down $APP_PATH/storage/framework/maintenance.php"' ERR
+
+            DEGRADED=0
+            warn()  { echo "::warning::$1"; DEGRADED=1; }
+            fatal() { echo "::error::$1"; return 1; }
+
+            tar -xzf "$DROP/api.tar.gz" -C "$APP_PATH"
+            cd "$APP_PATH"
+            # Scribe is a dev dependency (absent with --no-dev) and its config file
+            # imports Scribe classes, so loading it breaks every artisan command.
+            rm -f config/scribe.php
+
+            # Composer only when the lock file changed since the last deploy.
+            NEW_LOCK=$(cat "$DROP/composer.lock.sha")
+            OLD_LOCK=$(cat .deployed-composer-lock.sha 2>/dev/null || true)
+            if [ ! -d vendor ] || [ "$NEW_LOCK" != "$OLD_LOCK" ]; then
+              # The server's php.ini disables proc_open, so Composer cannot run its
+              # scripts; run the one that matters (post-autoload-dump) ourselves.
+              composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+              php artisan package:discover --ansi
+              echo "$NEW_LOCK" > .deployed-composer-lock.sha
+            else
+              echo "Composer lock unchanged - skipping install"
+            fi
+            rm -rf "$DROP"
+
+            # Unguarded on purpose: code that needs a schema change must not go live
+            # without it, so a failed migration leaves the app in maintenance mode.
+            php artisan migrate --force
+
+            php artisan optimize:clear || warn "optimize:clear failed"
+            php artisan config:cache   || warn "config:cache failed"
+            php artisan route:cache    || warn "route:cache failed"
+            php artisan view:cache     || warn "view:cache failed"
+            # PHP's symlink() is disabled too, so `artisan storage:link` cannot work.
+            [ -L public/storage ] || ln -s ../storage/app/public public/storage || warn "linking public/storage failed"
+            php artisan queue:restart  || warn "queue:restart failed"
+            chmod -R 775 storage bootstrap/cache || warn "chmod storage/bootstrap cache failed"
+
+            # Prove the deployed code boots before lifting maintenance.
+            [ -w storage ] && [ -w bootstrap/cache ] || fatal "storage or bootstrap/cache is not writable"
+            php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();' \
+              || fatal "the deployed code cannot boot"
+
+            php artisan up
+            trap - ERR
+            echo "API deployed."
+
+            if [ "$DEGRADED" -ne 0 ]; then
+              echo "::error::The API is UP, but some steps failed - see the warnings above."
+              exit 1
+            fi

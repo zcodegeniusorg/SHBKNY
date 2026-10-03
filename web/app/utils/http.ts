@@ -3,8 +3,27 @@ import type { ApiErrorBody } from '~/types/auth'
 import { clearStoredAuth, readStoredToken } from '~/utils/auth-storage'
 import { useLoadingStore } from '~/stores/loading'
 
-const API_BASE = import.meta.env.NUXT_PUBLIC_API_BASE ?? 'http://localhost:8000'
-const SPA_COOKIE = import.meta.env.NUXT_PUBLIC_SPA_COOKIE === 'true'
+/**
+ * Public runtime config, read on every call. `import.meta.env` never carries NUXT_PUBLIC_*
+ * (Vite only exposes VITE_*), so reading it here made every production build call
+ * http://localhost:8000. On the server, useRuntimeConfig() throws once the Nuxt context is
+ * lost (after an await inside a store action); the same variables are then read from the
+ * process environment, which is where the runtime config gets them from in the first place.
+ */
+function publicConfig(): { apiBase: string; spaCookie: boolean } {
+  try {
+    const config = useRuntimeConfig().public
+    return { apiBase: config.apiBase, spaCookie: config.spaCookie === true }
+  } catch (error) {
+    if (import.meta.server) {
+      return {
+        apiBase: process.env.NUXT_PUBLIC_API_BASE ?? 'http://localhost:8000',
+        spaCookie: process.env.NUXT_PUBLIC_SPA_COOKIE === 'true',
+      }
+    }
+    throw error
+  }
+}
 
 /**
  * إرسال الكوكيز مستقل عن نموذج المصادقة.
@@ -88,8 +107,8 @@ function authHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
-function cookieAuthHeaders(): Record<string, string> {
-  if (!SPA_COOKIE || typeof document === 'undefined') {
+function cookieAuthHeaders(spaCookie: boolean): Record<string, string> {
+  if (!spaCookie || typeof document === 'undefined') {
     return {}
   }
 
@@ -116,11 +135,11 @@ export async function api<T>(path: string, options: FetchOptions<'json'> = {}): 
    * أن يُعيد كسر الإسناد ويحوّل `POST /account/orders` لطلب بلا كوكي بصمت.
    */
   return $fetch<T>(path, {
-    baseURL: API_BASE,
+    baseURL: apiBase,
     headers: {
       Accept: 'application/json',
       ...authHeaders(),
-      ...cookieAuthHeaders(),
+      ...cookieAuthHeaders(spaCookie),
       ...(optionHeaders ?? {}),
     },
     onRequest() {
@@ -142,12 +161,13 @@ export async function api<T>(path: string, options: FetchOptions<'json'> = {}): 
 }
 
 export async function fetchCsrfCookie(): Promise<void> {
-  if (!SPA_COOKIE) {
+  const { apiBase, spaCookie } = publicConfig()
+  if (!spaCookie) {
     return
   }
 
   await $fetch<void>('/sanctum/csrf-cookie', {
-    baseURL: API_BASE,
+    baseURL: apiBase,
     credentials: 'include',
   })
 }

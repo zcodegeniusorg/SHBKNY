@@ -467,4 +467,4 @@ function onAvatarError(e: Event) {
 .promoter-avatar-wrap:hover { transform: scale(1.15); z-index: 1; }
 .promoter-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .promoter-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; color: var(--shk-color-slate-500); }
-</style>
+</style>

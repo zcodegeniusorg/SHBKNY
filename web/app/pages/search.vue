@@ -11,7 +11,7 @@
             </div>
             <h1 class="search-hero-title mb-3">نتائج البحث عن «{{ q }}»</h1>
             <p class="search-hero-sub mb-6">
-              {{ pending ? 'جارٍ البحث...' : totalCount === 0 ? 'لم نعثر على ما يطابق بحثك — جرّب كلمات أخرى أو أقل تحديدًا.' : `عثرنا على <strong class="search-hero-strong">${totalCount}</strong> نتيجة موزعة على الأقسام التالية` }}
+              {{ pending ? 'جارٍ البحث...' : error ? errorMessage : totalCount === 0 ? 'لم نعثر على ما يطابق بحثك — جرّب كلمات أخرى أو أقل تحديدًا.' : `عثرنا على <strong class="search-hero-strong">${totalCount}</strong> نتيجة موزعة على الأقسام التالية` }}
             </p>
             <div class="search-refine d-flex flex-wrap ga-2">
               <BaseTextField
@@ -88,7 +88,7 @@
                       <div class="result-meta">
                         <div class="result-name text-subtitle-2 font-weight-semibold text-on-surface text-truncate">{{ item.name }}</div>
                         <div class="result-sub text-caption text-slate-600">{{ group.subtitle(item) }}</div>
-                        <div v-if="group.key === 'products' && item.price" class="result-price">{{ item.price }} ج.م</div>
+                        <div v-if="group.key === 'products' && item.price != null" class="result-price">{{ displayPrice(item.price, item.currency ?? 'KWD') }}</div>
                       </div>
                       <VIcon icon="mdi-chevron-left" size="18" class="result-arrow" />
                     </div>
@@ -138,7 +138,7 @@
                     <div class="result-meta">
                       <div class="result-name text-subtitle-2 font-weight-semibold text-on-surface text-truncate">{{ item.name }}</div>
                       <div class="result-sub text-caption text-slate-600 text-truncate">{{ subtitleFor(activeType, item) }}</div>
-                      <div v-if="activeType === 'products'" class="result-price">{{ item.price }} ج.م</div>
+                      <div v-if="activeType === 'products' && item.price != null" class="result-price">{{ displayPrice(item.price, item.currency ?? 'KWD') }}</div>
                     </div>
                     <VIcon icon="mdi-chevron-left" size="18" class="result-arrow" />
                   </div>
@@ -173,6 +173,7 @@ import { useSearch } from '~/composables/useSearch'
 import { useAnalytics } from '~/composables/useAnalytics'
 import { mapFetchError } from '~/utils/http'
 import { absoluteUrl } from '~/utils/seo'
+import { displayPrice } from '~/utils/money'
 import type { AnalyticsPayload } from '~/types/analytics'
 
 const route = useRoute()
@@ -218,6 +219,7 @@ type AnyItem = {
   slug: string
   public_id?: string
   price?: number
+  currency?: string | null
   store_name?: string | null
   description?: string | null
   parent_name?: string | null

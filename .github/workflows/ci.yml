@@ -10,6 +10,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  guard:
+    name: Repository guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # The pre-2026-09-28 history leaked credentials and a database dump. It
+      # has its own root commit, so merging it back shows up as a second root.
+      - name: Single history root
+        run: |
+          roots=$(git rev-list --max-parents=0 HEAD)
+          if [ "$(echo "$roots" | wc -l)" -ne 1 ]; then
+            echo "::error::Unrelated history was merged in (roots: $(echo $roots)). Re-clone the repository instead of merging an old copy."
+            exit 1
+          fi
+
+      - name: No forbidden files tracked
+        run: |
+          found=$(git ls-files | grep -E '(^|/)\.env$|\.sql$|\.sqlite3?$|(^|/)\.nuxt/|(^|/)\.output/|^backend/shbkny$|test-report\.json$|\.pem$|\.key$' || true)
+          if [ -n "$found" ]; then
+            echo "::error::Files that must never be committed are tracked:"
+            echo "$found"
+            exit 1
+          fi
+
   backend:
     name: Backend (Laravel)
     runs-on: ubuntu-latest

@@ -57,9 +57,10 @@
         :key="tile.key"
         v-bind="tile.link ? { href: tile.link, 'aria-label': tile.title } : {}"
         class="hero-tile"
-        :class="{ 'hero-tile--link': tile.link }"
+        :class="{ 'hero-tile--link': tile.link, 'hero-tile--image': tile.image }"
       >
         <VImg v-if="tile.image" :src="tile.image" :alt="tile.title" cover class="hero-tile-media" />
+        <div v-if="tile.image" class="hero-tile-scrim" />
         <div class="hero-tile-body">
           <VIcon :icon="tile.icon" size="22" class="hero-tile-icon" />
           <div class="hero-tile-title">{{ tile.title }}</div>
@@ -188,6 +189,7 @@ function categoryLink(item: { slug: string }): string {
 }
 
 .hero-tile {
+  text-decoration: none;
   position: relative;
   display: flex;
   align-items: center;
@@ -225,6 +227,17 @@ function categoryLink(item: { slug: string }): string {
   flex-direction: column;
   gap: 0.25rem;
   width: 100%;
+}
+
+.hero-tile-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 20, 36, 0.4), rgba(0, 20, 36, 0.85));
+  pointer-events: none;
+}
+
+.hero-tile--image .hero-tile-body {
+  color: #fff;
 }
 
 .hero-tile-icon {

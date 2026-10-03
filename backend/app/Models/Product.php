@@ -164,6 +164,17 @@ class Product extends Model
 
     public function toSearchableArray(): array
     {
+        // The database engine (production) turns every key into a `LIKE` on a real column.
+        if (config('scout.driver') === 'database') {
+            return [
+                'name' => $this->name,
+                'slug' => $this->slug,
+                'short_description' => $this->short_description,
+                'full_description' => $this->full_description,
+                'sku' => $this->sku,
+            ];
+        }
+
         return [
             'id' => $this->id,
             'public_id' => $this->public_id,

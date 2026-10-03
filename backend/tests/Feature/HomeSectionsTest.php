@@ -20,6 +20,20 @@ use Tests\Support\ApiContract;
 
 uses(RefreshDatabase::class);
 
+test('home categories include image URLs and a null image fallback', function () {
+    Storage::fake('public');
+    Category::create(['name' => 'With image', 'slug' => 'with-image', 'is_active' => true, 'image_path' => 'categories/example.png']);
+    Category::create(['name' => 'Without image', 'slug' => 'without-image', 'is_active' => true]);
+    HomeSection::create(['slug' => 'categories', 'title' => 'Categories', 'type' => 'categories', 'order' => 1, 'is_visible' => true]);
+
+    $response = $this->getJson('/api/v1/home')->assertOk()
+        ->assertJsonStructure(['data' => [['items' => [['category' => ['image_url']]]]]]);
+    $categories = collect($response->json('data.0.items'))->pluck('category')->keyBy('slug');
+
+    expect($categories['with-image']['image_url'])->toBe(Storage::disk('public')->url('categories/example.png'))
+        ->and($categories['without-image']['image_url'])->toBeNull();
+});
+
 function homeAdmin(): User
 {
     $admin = User::factory()->create();

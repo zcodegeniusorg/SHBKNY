@@ -351,7 +351,7 @@ const { lgAndUp } = useDisplay()
 const drawer = ref(false)
 const query = ref('')
 const favCount = ref(0)
-const notifCount = ref(3)
+const notifCount = 0
 
 const isDesktopNav = computed(() => lgAndUp.value)
 const isAdmin = computed(() => isAdminRole(authStore.user?.role))

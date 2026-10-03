@@ -11,7 +11,8 @@
         <NuxtLink :to="`/categories/${item.slug}`" class="text-decoration-none d-block h-100">
           <div class="home-cat-card">
             <div class="home-cat-icon">
-              <VIcon :icon="item.icon ?? 'mdi-shape-outline'" size="24" />
+              <VImg v-if="item.image_url" :src="assetUrl(item.image_url)" :alt="item.name" cover width="48" height="48" />
+              <VIcon v-else :icon="item.icon ?? 'mdi-shape-outline'" size="24" />
             </div>
             <div class="home-cat-name">{{ item.name }}</div>
           </div>
@@ -22,9 +23,13 @@
 </template>
 
 <script setup lang="ts">
+import type { HomeCategoryRef } from '~/types/home'
+
+const assetUrl = useAssetUrl()
+
 withDefaults(
   defineProps<{
-    categories: Array<{ id: number; name: string; slug: string; icon?: string | null }>
+    categories: Array<Pick<HomeCategoryRef, 'id' | 'name' | 'slug'> & Partial<Pick<HomeCategoryRef, 'icon' | 'image_url'>>>
     title?: string
     subtitle?: string
   }>(),
@@ -74,6 +79,7 @@ withDefaults(
 }
 
 .home-cat-icon {
+  overflow: hidden;
   width: 48px;
   height: 48px;
   border-radius: var(--shk-radius-xl);
