@@ -127,6 +127,7 @@ export async function api<T>(path: string, options: FetchOptions<'json'> = {}): 
   }
 
   const tokenUsed = readStoredToken()
+  const { apiBase, spaCookie } = publicConfig()
   const { headers: optionHeaders, credentials: _ignoredCredentials, ...restOptions } = options
 
   /*
