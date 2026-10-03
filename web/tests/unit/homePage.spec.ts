@@ -223,4 +223,12 @@ describe('home page (SSR smoke)', () => {
     expect(html).toContain('home-hero-fallback')
     expect(html).not.toContain('home-cat-strip')
   })
+
+  it('never covers the page with a loading overlay when arriving through navigation', async () => {
+    /* The `useNuxtApp` stub reports `isHydrating: false`, i.e. a client-side navigation,
+       which must never show the full-page overlay. */
+    const html = await renderPage({ sections: [], banners: [] })
+
+    expect(html).not.toContain('shk-page-overlay')
+  })
 })

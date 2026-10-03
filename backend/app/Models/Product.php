@@ -7,6 +7,7 @@ use App\Support\Cache\CacheTags;
 use App\Support\Commerce\Money;
 use App\Support\Commerce\ProductStatus;
 use App\Support\Commerce\StoreScope;
+use App\Support\Influencers\InfluencerStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -84,6 +85,18 @@ class Product extends Model
     public function videos(): HasMany
     {
         return $this->hasMany(ProductVideo::class)->orderBy('order')->orderBy('id');
+    }
+
+    /**
+     * المشاهير الذين أنشأوا روابط تتبع لهذا المنتج.
+     * نستخدم whereHas بدل hasManyThrough لتجنب تعارض StoreScope.
+     */
+    public function promoters(): HasMany
+    {
+        // نرجع TrackingLinks الخاصة بهذا المنتج مع eager load للـ influencer
+        return $this->hasMany(TrackingLink::class, 'product_id')
+            ->whereHas('influencer', fn (Builder $q) => $q->where('status', InfluencerStatus::Active->value))
+            ->with('influencer');
     }
 
     public function isActive(): bool

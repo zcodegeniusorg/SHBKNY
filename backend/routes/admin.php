@@ -11,6 +11,7 @@ use App\Domain\Catalog\Http\Controllers\AdminCategoryController;
 use App\Domain\Content\Http\Controllers\AdminBannerController;
 use App\Domain\Content\Http\Controllers\AdminHomeSectionController;
 use App\Domain\Content\Http\Controllers\AdminPromoStripController;
+use App\Domain\Influencers\Http\Controllers\AdminInfluencerController;
 use App\Domain\Moderation\Http\Controllers\AdminReportController;
 use App\Domain\Stores\Http\Controllers\AdminStoreController;
 use App\Domain\Users\Http\Controllers\PermissionController;
@@ -41,6 +42,9 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::get('users/{user}', [AdminUserController::class, 'show'])
         ->middleware('permission:users.view,sanctum')
         ->name('admin.users.show');
+    Route::post('users', [AdminUserController::class, 'store'])
+        ->middleware('permission:users.manage,sanctum')
+        ->name('admin.users.store');
     Route::put('users/{user}', [AdminUserController::class, 'update'])
         ->middleware('permission:users.manage,sanctum')
         ->name('admin.users.update');
@@ -170,4 +174,34 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::post('stores/{store}/duplicate', [AdminStoreController::class, 'duplicate'])
         ->middleware('permission:stores.manage,sanctum')
         ->name('admin.stores.duplicate');
+
+    /* ---------------------------------------------------------------------
+     * Platform influencer curation (scope 5.1 — section 48).
+     * `index` بلا scopeVisible: الأدمن يرى المخفيّ والموقوف.
+     * ------------------------------------------------------------------- */
+    Route::get('influencers', [AdminInfluencerController::class, 'index'])
+        ->middleware('permission:influencers.view,sanctum')
+        ->name('admin.influencers.index');
+    Route::post('influencers', [AdminInfluencerController::class, 'store'])
+        ->middleware('permission:influencers.manage,sanctum')
+        ->name('admin.influencers.store');
+    Route::get('influencers/users/search', [AdminInfluencerController::class, 'searchUsers'])
+        ->middleware('permission:influencers.manage,sanctum')
+        ->name('admin.influencers.users.search');
+    Route::post('influencers/users', [AdminInfluencerController::class, 'createUser'])
+        ->middleware('permission:influencers.manage,sanctum')
+        ->name('admin.influencers.users.create');
+    Route::get('influencers/{influencer:public_id}', [AdminInfluencerController::class, 'show'])
+        ->middleware('permission:influencers.view,sanctum')
+        ->name('admin.influencers.show');
+    /* تعديل حقول الملف — بيانات العرض، لا قرار عرض (`curate` أدناه). */
+    Route::put('influencers/{influencer:public_id}', [AdminInfluencerController::class, 'update'])
+        ->middleware('permission:influencers.manage,sanctum')
+        ->name('admin.influencers.update');
+    Route::patch('influencers/{influencer:public_id}', [AdminInfluencerController::class, 'curate'])
+        ->middleware('permission:influencers.manage,sanctum')
+        ->name('admin.influencers.curate');
+    Route::post('influencers/{influencer:public_id}/review', [AdminInfluencerController::class, 'review'])
+        ->middleware('permission:influencers.manage,sanctum')
+        ->name('admin.influencers.review');
 });

@@ -33,6 +33,19 @@ return [
 
     'max_age' => 0,
 
-    'supports_credentials' => (bool) env('SPA_COOKIE_AUTH', false),
+    /*
+     * `supports_credentials` مستقل عن `SPA_COOKIE_AUTH` عن قصد.
+     *
+     * `SPA_COOKIE_AUTH` يقرر **نموذج المصادقة** (cookie-based Sanctum عبر
+     * `EnsureFrontendRequestsAreStateful`) لا **إرسال الكوكيز** أصلاً. وقد
+     * كان مربوطاً به فظهر خلل صامت: كوكي الإسناد `shbkny_inf_ref` لا يُرسل
+     * إطلاقاً في وضع Bearer الافتراضي، فلا تُنشأ عمولة من أي طلب أتمّه
+     * متصفح حقيقي بعد نقر رابط تتبّع —-cycle 5.4 مكسورة بصمت.
+     *
+     * تفعيل `supports_credentials` لا يفرض مصادقة الكوكي: الطلب يبقى
+     * `Authorization: Bearer` ما لم يُفعّل `EnsureFrontendRequestsAreStateful`.
+     * ومصدر الاستبداد هنا محدود بـ`allowed_origins` المسمّح.
+     */
+    'supports_credentials' => true,
 
 ];

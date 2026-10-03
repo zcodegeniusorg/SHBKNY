@@ -66,6 +66,7 @@ globals.useHead ??= () => undefined
 globals.useSeoMeta ??= () => undefined
 globals.useState ??= (_key: string, init?: () => unknown) => ref(init ? init() : undefined)
 globals.navigateTo ??= () => Promise.resolve()
+globals.useNuxtApp ??= () => ({ isHydrating: false })
 globals.useAsyncData ??= async () => ({
   data: ref(null),
   pending: ref(false),

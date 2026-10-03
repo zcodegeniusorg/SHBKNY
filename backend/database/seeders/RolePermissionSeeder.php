@@ -39,6 +39,9 @@ final class RolePermissionSeeder extends Seeder
             'stores.manage',
             'catalog.view',
             'catalog.manage',
+            /* نطاق 5.1: curation المشاهير على مستوى المنصة + الفئات [43/48]. */
+            'influencers.view',
+            'influencers.manage',
         ];
 
         foreach ($all as $permission) {
@@ -55,19 +58,27 @@ final class RolePermissionSeeder extends Seeder
             'moderation' => [
                 'users.view', 'users.manage', 'moderation.manage', 'reports.manage',
                 'audit.view', 'roles.view', 'permissions.view', 'stores.view', 'stores.manage',
+                'influencers.view',
             ],
             'marketing' => [
                 'users.view', 'settings.view', 'feature_flags.view', 'home_sections.view',
                 'audit.view', 'roles.view', 'permissions.view',
+                'influencers.view', 'influencers.manage',
             ],
             'store_management' => [
                 'users.view', 'settings.view', 'feature_flags.view', 'legal_pages.view',
                 'home_sections.view',
                 'audit.view', 'roles.view', 'permissions.view', 'stores.view', 'stores.manage',
                 'catalog.view', 'catalog.manage',
+                /* التاجر يقيّم ويختار المشاهير — لكن داخل متجره فقط [2.1/50]. */
+                'influencers.view',
             ],
             'customer' => [],
+            /* التاجر يشتريون ب Tier لا بصلاحية: منح `influencers.manage` لأي
+             * متجر يجعله يتجاوز StoreScope ويري كل المنصة — وهذا ممنوع [2.1]. */
             'store' => [],
+            /* دور المشهور: ملفه هو صلاحيته. إدارة الملف تمرّ بملكية `user_id`. */
+            'influencer' => [],
         ];
 
         foreach ($matrix as $role => $permissions) {

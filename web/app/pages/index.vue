@@ -1,5 +1,8 @@
 <template>
   <div class="shk-home">
+    <!-- لودنج يغطي الصفحة بالكامل حتى يصل ردّ الـAPI وتظهر البانرات -->
+    <LoadingOverlay :loading="showBannerLoader" label="جارٍ تحميل الصفحة الرئيسية…" />
+
     <!-- شرائط الترويج الديناميكية من /api/v1/home — أول عنصر في الصفحة -->
     <PromoStripBar :strips="homeStore.promoStrips" />
 
@@ -46,6 +49,12 @@
       :subtitle="sectionSubtitleOf(featuredStoresSection)"
       :to="sectionMoreLink('featured_stores')"
     />
+
+    <!-- الحملات التسويقية (فرص المشاهير) -->
+    <HomeCampaignsRow />
+
+    <!-- قائمة المشاهير (تم إضافتها لتتصدر وتظهر للجميع) -->
+    <HomeInfluencersRow />
 
     <!-- بانر عريض بين الأقسام -->
     <HomeWideBanner :banners="wideBanners" :height="wideBannerHeight" />
@@ -184,6 +193,15 @@ useHead({
 
 const homeStore = useHomeStore()
 const { pending, error, refresh } = await useAsyncData('home', () => homeStore.fetchHome(), { lazy: true })
+
+/**
+ * اللودنج للزيارة الأولى (تحميل الصفحة) فقط، ولا يظهر أبدًا أثناء التنقل بين الصفحات.
+ * يُلتقط كقيمة عادية وقت الإعداد لأن `isHydrating` يصبح `false` بعد انتهاء الترطيب.
+ */
+const isFirstVisit = useNuxtApp().isHydrating
+
+/** البانرات تصل مع `/api/v1/home` في `meta.banners`، والمكوّن يعرض نفسه فقط بعد تجاوز عتبة التأخير. */
+const showBannerLoader = computed(() => isFirstVisit && (pending.value || homeStore.loading))
 
 const sections = computed(() => homeStore.sections)
 

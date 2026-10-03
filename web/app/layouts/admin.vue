@@ -87,42 +87,49 @@
       location="start"
       class="admin-drawer"
     >
-      <div class="sidebar-brand d-flex align-center ga-2 px-4 py-5">
-        <div class="brand-badge d-flex align-center justify-center">
-          <VIcon icon="mdi-hexagon-multiple" size="24" class="text-on-primary" />
+      <!-- المحتوى كـflex-column حتى تأخذ القائمة ما تبقّى وتتمرّر -->
+      <div class="drawer-inner">
+        <!-- Header -->
+        <div class="sidebar-brand d-flex align-center ga-2 px-4 py-5">
+          <div class="brand-badge d-flex align-center justify-center">
+            <VIcon icon="mdi-hexagon-multiple" size="24" class="text-on-primary" />
+          </div>
+          <NuxtLink to="/admin" :prefetch="false" class="text-decoration-none">
+            <div class="text-white font-weight-bold brand-name">SHBKNY</div>
+            <div class="brand-caption">لوحة الإدارة</div>
+          </NuxtLink>
         </div>
-        <NuxtLink to="/admin" :prefetch="false" class="text-decoration-none">
-          <div class="text-white font-weight-bold brand-name">SHBKNY</div>
-          <div class="brand-caption">لوحة الإدارة</div>
-        </NuxtLink>
-      </div>
 
-      <div class="sidebar-section-label">القائمة الرئيسية</div>
+        <!-- Nav (scrollable) -->
+        <div class="nav-scroll-area">
+          <div class="sidebar-section-label">القائمة الرئيسية</div>
+          <ClientOnly>
+            <VList density="comfortable" class="px-2">
+              <VListItem
+                v-for="item in allowedItems"
+                :key="item.to"
+                :to="item.to"
+                :active="isActive(item.to)"
+                active-class="admin-nav-active"
+                rounded="lg"
+                class="admin-nav-item"
+              >
+                <template #prepend>
+                  <VIcon :icon="item.icon" size="20" class="nav-icon" />
+                </template>
+                <VListItemTitle class="font-weight-medium nav-title">{{ item.label }}</VListItemTitle>
+              </VListItem>
+            </VList>
+          </ClientOnly>
+        </div>
 
-      <ClientOnly>
-        <VList density="comfortable" class="px-2">
-          <VListItem
-            v-for="item in allowedItems"
-            :key="item.to"
-            :to="item.to"
-            :active="isActive(item.to)"
-            active-class="admin-nav-active"
-            rounded="lg"
-            class="admin-nav-item"
-          >
-            <template #prepend>
-              <VIcon :icon="item.icon" size="20" class="nav-icon" />
-            </template>
-            <VListItemTitle class="font-weight-medium nav-title">{{ item.label }}</VListItemTitle>
-          </VListItem>
-        </VList>
-      </ClientOnly>
-
-      <div class="sidebar-footer">
-        <NuxtLink to="/" :prefetch="false" class="footer-store-link d-flex align-center ga-2">
-          <VIcon icon="mdi-storefront-outline" size="18" />
-          <span>العودة إلى المتجر</span>
-        </NuxtLink>
+        <!-- Footer -->
+        <div class="sidebar-footer">
+          <NuxtLink to="/" :prefetch="false" class="footer-store-link d-flex align-center ga-2">
+            <VIcon icon="mdi-storefront-outline" size="18" />
+            <span>العودة إلى المتجر</span>
+          </NuxtLink>
+        </div>
       </div>
     </VNavigationDrawer>
 
@@ -194,6 +201,7 @@ const initials = computed(() => {
 const navItems: Array<{ label: string; to: string; icon: string; permission?: AdminPermission }> = [
   { label: 'نظرة عامة', to: '/admin', icon: 'mdi-view-dashboard-outline', permission: 'reports.manage' },
   { label: 'إدارة المتاجر', to: '/admin/stores', icon: 'mdi-store-cog-outline', permission: 'stores.view' },
+  { label: 'إدارة المشاهير', to: '/admin/influencers', icon: 'mdi-account-star-outline', permission: 'influencers.view' },
   { label: 'بانرات المنصة', to: '/admin/banners', icon: 'mdi-image-multiple-outline', permission: 'home_sections.view' },
   { label: 'شرائط الترويج', to: '/admin/promo-strips', icon: 'mdi-message-badge-outline', permission: 'home_sections.view' },
   { label: 'العلامات التجارية', to: '/admin/brands', icon: 'mdi-tag-heart-outline', permission: 'catalog.view' },
@@ -292,9 +300,39 @@ async function logout() {
   background: var(--shk-gradient-admin) !important;
 }
 
+/* flex column يملأ الـdrawer بالكامل */
+.drawer-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
 .sidebar-brand {
   border-bottom: 1px solid rgba(255, 255, 255, 0.10);
   padding-bottom: 1.125rem;
+  flex-shrink: 0;
+}
+
+/* منطقة التمرير: تأخذ ما تبقّى بين الـheader والـfooter */
+.nav-scroll-area {
+  flex: 1 1 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Custom scrollbar شفافة لتناسب خلفية الـdrawer */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.18) transparent;
+}
+
+.nav-scroll-area::-webkit-scrollbar {
+  width: 4px;
+}
+.nav-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nav-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.18);
+  border-radius: 2px;
 }
 
 .brand-badge {
@@ -365,9 +403,7 @@ async function logout() {
 }
 
 .sidebar-footer {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
+  flex-shrink: 0;
   padding: 1rem 1.25rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(0, 0, 0, 0.12);

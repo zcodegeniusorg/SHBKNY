@@ -1,4 +1,5 @@
 import type { HomeBanner, HomeBrand, HomePromoStrip } from '~/types/home'
+import type { InfluencerCardRef } from '~/types/influencer'
 import type { Product } from '~/types/products'
 
 export type StoreStatus = 'pending' | 'active' | 'suspended' | 'rejected'
@@ -49,6 +50,7 @@ export interface StoreCardData {
   products_count?: number | null
   followers_count?: number | null
   rating?: number | null
+  promoters?: InfluencerCardRef[]
 }
 
 export interface StoreApplicationPayload {

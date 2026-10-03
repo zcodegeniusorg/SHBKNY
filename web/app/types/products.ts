@@ -1,5 +1,6 @@
 import type { ApiEnvelope } from '~/types/auth'
 import type { PaginationMeta } from '~/types/account'
+import type { InfluencerCardRef } from '~/types/influencer'
 
 export interface ProductStoreBrief {
   public_id: string
@@ -94,6 +95,14 @@ export interface Product {
   variants?: ProductVariant[]
   images?: ProductImage[]
   videos?: ProductVideo[]
+  /**
+   * منظّمو المنتج من `ProductResource::promoters`.
+   *
+   * كان معرّفاً بثلاثة حقول فقط بينما الخادم يرسل تسعة ⇒ `InfluencerCard`
+   * كان سيعرض «0 متابع» و«—» لمنظّم أرقامه واضحة. النوع يطابق الـResource
+   * الآن عبر `InfluencerCardRef` الموحّد.
+   */
+  promoters?: InfluencerCardRef[]
   is_verified: boolean
   created_at: string | null
   updated_at: string | null

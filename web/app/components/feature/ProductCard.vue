@@ -78,6 +78,36 @@
             </span>
           </div>
 
+          <!-- المشاهير المروجين (مساحة محجوزة لتوحيد طول الكروت) -->
+          <div class="product-promoters d-flex align-center mt-3 pt-3 border-t" style="min-height: 45px;">
+            <template v-if="product.promoters && product.promoters.length > 0">
+              <span class="text-caption text-slate-500 me-2" style="font-size: 10px !important;">ينصح به:</span>
+              <div class="d-flex align-center flex-wrap ga-1">
+                <div
+                  v-for="(promoter, idx) in product.promoters.slice(0, 3)"
+                  :key="idx"
+                  class="promoter-avatar-wrap"
+                  :title="promoter.display_name"
+                  @click.prevent.stop="$router.push(`/${promoter.username}`)"
+                >
+                  <img
+                    v-if="promoterAvatar(promoter)"
+                    :src="promoterAvatar(promoter)"
+                    class="promoter-avatar-img"
+                    :alt="promoter.display_name"
+                    @error="onAvatarError"
+                  />
+                  <span v-else class="promoter-avatar-fallback">
+                    <VIcon size="12">mdi-account</VIcon>
+                  </span>
+                </div>
+                <div v-if="product.promoters.length > 3" class="text-caption text-primary ms-1" style="font-size: 10px !important;">
+                  +{{ product.promoters.length - 3 }}
+                </div>
+              </div>
+            </template>
+          </div>
+
           <!-- زر التفاصيل — يفتح صفحة المنتج -->
           <button
             class="product-details-btn"
@@ -94,6 +124,7 @@
 </template>
 
 <script setup lang="ts">
+import type { InfluencerCardRef } from '~/types/influencer'
 import type { Product } from '~/types/products'
 import { displayPrice } from '~/utils/money'
 
@@ -131,6 +162,23 @@ const productHref = computed(() =>
 function goToProduct(): void {
   if (!props.product.public_id) return
   void router.push(`/products/${props.product.public_id}`)
+}
+
+/*
+ * `promoter.avatar` coming from the API is a relative path like
+ * `/storage/avatars/x.jpg`; `main_image` above goes through `assetUrl()` but
+ * this one was passed raw, so the browser resolved it against the Nuxt origin
+ * (port 3000) and the "ينصح به" chip showed a broken/incorrect image.
+ */
+function promoterAvatar(promoter: InfluencerCardRef): string | undefined {
+  return assetUrl(promoter.avatar) || undefined
+}
+
+function onAvatarError(e: Event) {
+  const img = e.target as HTMLImageElement
+  img.style.display = 'none'
+  const fallback = img.nextElementSibling as HTMLElement | null
+  if (fallback) fallback.style.display = 'inline-flex'
 }
 </script>
 
@@ -399,4 +447,24 @@ function goToProduct(): void {
   outline: 2px solid var(--shk-color-accent);
   outline-offset: 3px;
 }
-</style>
+
+/* ─── Promoter Avatar ─── */
+.promoter-avatar-wrap {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid rgba(0, 36, 60, 0.12);
+  background: var(--shk-color-gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.promoter-avatar-wrap:hover { transform: scale(1.15); z-index: 1; }
+.promoter-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.promoter-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; color: var(--shk-color-slate-500); }
+</style>

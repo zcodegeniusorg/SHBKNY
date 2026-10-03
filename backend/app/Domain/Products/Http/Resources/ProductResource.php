@@ -5,6 +5,7 @@ namespace App\Domain\Products\Http\Resources;
 use App\Domain\Products\Services\ProductImageStorage;
 use App\Models\Product;
 use App\Support\Commerce\Money;
+use App\Support\Influencers\PromoterCard;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -104,6 +105,12 @@ class ProductResource extends JsonResource
                 'thumbnail' => $video->thumbnail_path !== null ? $imageStorage->url($video->thumbnail_path) : null,
                 'order' => (int) $video->order,
             ])
+            ),
+            'promoters' => $this->whenLoaded('promoters', fn () => $this->promoters
+                    ->filter(fn ($link) => $link->influencer !== null)
+                    ->unique('influencer_id')
+                    ->values()
+                    ->map(fn ($link) => PromoterCard::make($link))
             ),
             'is_verified' => false, // التوثيق يظهر في 7.3 — لا قيم وهمية [121]
             'created_at' => $this->created_at?->toIso8601String(),

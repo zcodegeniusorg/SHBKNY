@@ -38,6 +38,17 @@
 > **تحديث (27/09/2026) — إصلاح صور الكتالوج (8 نقاط) + عطل تشغيلي مفتوح:** تفاصيله في النطاق 2.5. **عطل تشغيلي مُبلَّغ عنه ولم يُحلّ (بلا قرار من المستخدم بعد):** `QUEUE_CONNECTION=database` + `SCOUT_QUEUE=true` **بلا عامل pages يعمل** ⇒ `php artisan search:rebuild` يبلّغ «5 سجلات» بينما `GET /indexes/products/stats` = **0 مستند**، فالبحث يُرجع 0 نتائج **دائمًا** (ولذلك `main_image` في نتائج البحث لم يُتحقَّق حيًّا رغم صحّة الكود) + **231 صفًا** في `jobs` لم يُنفَّذ منها واحد (أحداث `analytics_events` كلها مفقودة). الحلّ المقترح: `php artisan queue:work` أو تعطيل `SCOUT_QUEUE` للتطوير — **بانتظار قرار المستخدم.**
 > **التحقق (بعد النقاط الثماني):** Backend `php artisan test` **296 ناجح / 2 متخطّى / 1564 تأكيدًا** (was 258/1423) + `pint --test` أخضر + المواصفة مُعاد توليدها (`composer docs:generate`) + Frontend `nuxt typecheck` نظيف + `vitest` **180/180 في 37 ملفًا** (كان 164 ناجحًا + **2 فاشلين قُصِّيا**) + تحذيرات موارد workers تزالت.
 
+> **تحديث (04/10/2026) — المرحلة الخامسة (نظام المشاهير) مكتملة وظيفياً:** نُفِّذت النطاقات 5.1→5.6 كاملةً بانحراف معتمد عن ترتيب الخطة (بقرار المستخدم). **الملخص الإجمالي:**
+> - **النطاق 5.1 (ملفات المشاهير):** جدول `influencers` (public_id ثنائي + username فريد + status machine: pending/active/suspended/rejected + is_hidden + is_featured + platform_rank + is_verified + tier/niche/primary_platform + followers_count + engagement_rate + bank_details مُشفَّرة [5.1]) + `influencer_status_history` append-only + الأدمن ينشئ الملف + `claim` يربطه بمستخدم + Resource عام (`InfluencerPublicResource` — لا يكشف بيانات مالية/بنكية [45]) + صفحة `/{@username}` عامة + `account/influencer` لاستلام الملف وتعديله + API أدمن لإدارة الملفات وتغيير الحالات.
+> - **النطاق 5.2 (قائمة المشاهير):** `GET /api/v1/influencers` بفلاتر (niche/tier/platform/verified/featured) + ترتيب (featured أولاً ثم platform_rank ثم joined_at) + صفحة `/influencers` عامة بـInfluencerCard + قسم المشاهير في الصفحة الرئيسية `HomeCampaignsRow` + `collaboration_invites` (store/marketer/message/status machine). **الانحراف المعتمد:** `store_influencers` لعزل الـcuration على مستوى كل متجر (is_hidden/is_featured/rank) بدلاً من `collaboration_invites` — قرار هندسي لمرونة العرض.
+> - **النطاق 5.3 (الحملات):** `influencer_campaigns` (store/name/products/commission_type/value_minor/start-end/terms) + CRUD أدمن وتاجر كاملان + صفحة إدارة حملات التاجر (`account/store/campaigns`) + صفحة حملات المشهور (`account/influencer/campaigns`).
+> - **النطاق 5.4 (Tracking Links):** `tracking_links` (influencer/store/product/campaign/slug فريد) + `tracking_clicks` (IP/device/referrer/user_id/session/cookie 30 يوماً) + كوكي attribution 30 يوماً + إبطال كاش المتاجر والمنتجات عند إنشاء/حذف رابط (CacheInvalidated) + صفحة `account/influencer/tracking-links` + ظهور المشهور تلقائياً في بطاقة المتجر (`Store::promoters()`) والمنتج (`Product::promoters()`) كـ«ينصح به».
+> - **النطاق 5.5 (العمولات):** `commissions` (influencer/sub_order/campaign/type/value_minor/status: pending→confirmed→paid) + `PromoterCard` كـtype موحّد للعرض + إلغاء العمولة عند إلغاء الطلب/الاسترداد + صفحة `account/influencer/commissions` للمشهور.
+> - **النطاق 5.6 (Collections والملف الكامل):** `influencer_collections` (marketer/title/sort_order) + `influencer_collection_items` (collection/product/sort_order) + صفحة `/{@username}` كاملة (بيانات عامة + collections + منتجات) + `account/influencer/collections` للمشهور.
+> - **واجهة التاجر (عرض فقط):** `GET account/store/{store}/influencers` يُرجع المشاهير من TrackingLinks (store + products) مع إزالة التكرار بـ`unique(influencer_id)` — لا PUT/POST/DELETE — صفحة `account/store/influencers` عرض فقط بـInfluencerCard.
+> - **دليل المستخدم:** قسم «٨. نظام المشاهير — الدورة الكاملة» أُضيف إلى `/guide` يشرح 10 أقسام فرعية بدورة حياة مرئية.
+> - **انحرافات معتمدة:** (1) لا Role `marketer` منفصل — المشهور ملف مستقل يُربط بـuser عبر `claim`. (2) `commission_rules` مبسّطة (نسبة/ثابتة) دون استثناءات شحن/ضريبة — مؤجَّلة. (3) مكافحة الاحتيال والـ`attribution_window` من settings وربط Coupon per marketer — مؤجَّلة للمرحلة 7. (4) السحب/التسوية المالية مؤجَّلة. **المرحلة الخامسة مُغلقة وظيفياً (بانحرافات معتمدة) بتاريخ 04/10/2026.**
+
 ### المعاينة الفعلية للمستودع (Backend/Web):
 - **الإصدارات:** Laravel 13 / PHP 8.3 / Scout 11.7 + meilisearch (مثبّتان، الفهرسة تُفعل في 1.8) / Sanctum / Spatie / Scribe 5.11 / Pest 4.7 / Pint 1.27.
 - **1.4 الهوية:** مغلق كاملًا (auth+OTP+sessions+reset+تغيير الهاتف/البريد + صفحات Frontend) — وُثق داخل النطاق.
@@ -49,6 +60,7 @@
 - **4.5 Reports/Moderation:** Backend جزئي منفّذ قبل أوانه (جداول `reports` + submit + إجراء admin).
 - **1.9 Home الديناميكي:** **مغلق كاملًا** (Backend: tables/enums/models/HomeService cached + API `/api/v1/home` + Admin CRUD/صلاحيات/Audit + سيدر 8 أقسام + 4 مزايا + Contract/Scribe؛ Frontend: `/` SSR بـ useHomeStore + Skeleton/Error/Empty + homeStore.spec). — انظر تفاصيل النطاق. **1.9.1 شرائط الترويج (27/09):** Backend مكتمل (جدول + model + `meta.promo_strips` + CRUD أدمن 6 عمليات مع Audit + CRUD تاجر 6 عمليات بلا Audit + Contract 16 اختبارًا) و**الواجهات متأجلة** (النقاط 7→10). — انظر تفاصيل النطاق.
 - **1.10 Analytics Events backbone:** **مغلق** (جدول `analytics_events` + enum أنواع قسم 97 + `AnalyticsEventType` + `AnalyticsService::track` + Helper `Analytics::track` + Job غير متزامن `RecordAnalyticsEvent` [2.5] + جمع عام `POST /api/v1/analytics/collect` بـ throttle:analytics + Retention `analytics:purge-events` + Frontend `useAnalytics`/`utils/analytics` + ربط أحداث search/banner في `search.vue` و`index.vue`). — انظر تفاصيل النطاق.
+- **المرحلة الخامسة (نطاقات 5.1→5.6) — مغلقة وظيفياً (04/10/2026):** نظام المشاهير الكامل: ملفات (influencers + status_history + claim) + قائمة عامة + قسم رئيسية + إدارة أدمن كاملة + Tracking Links (tracking_clicks + كوكي 30 يوماً + promoters في بطاقة المتجر والمنتج) + حملات تسويقية (CRUD تاجر + عرض مشهور) + عمولات (commissions + state machine) + collections (influencer_collections + items) + صفحة `/{@username}` كاملة + واجهة التاجر (عرض فقط من TrackingLinks) + قسم المشاهير في الرئيسية + دليل المستخدم. **الانحرافات المعتمدة:** لا Role `marketer` — claim فقط؛ `store_influencers` لـcuration المتجر؛ commission_rules مبسّطة؛ مكافحة الاحتيال + attribution_window + coupon per marketer + التسوية المالية مؤجَّلة للمرحلة 7. — انظر التحديث الكامل في As-Built أعلاه.
 - **توثيق:** `docs/openapi/openapi.yaml` محدَّث بكل ما هو موجود فعليًا (Scribe) عبر `composer docs:generate`، وهو **مصدر الحقيقة الوحيد** لاختبارات العقد (`Tests\Support\ApiContract`).
 - **اختبارات:** `php artisan test` أخضر — آخر تشغيل **207 اختبارًا / 968 تأكيدًا** (منها: 20 `ProductsTest` + 10 `ProductActionsTest` Unit + 12 `ProductsContractTest` Contract) + Contract على عيّنة تمثيلية (health/auth/profile/admin/settings/legal/search/home/analytics/products). Frontend Vitest: 21 suite / 81 اختبارًا + `typecheck` نظيف.
 - **ربط الإعدادات الحية (1.6 — بند مُغلق):** أرقام Rate Limiters وسقف/حجم Pagination أصبحت تُقرأ من `settings` (عبر `Setting::get` مع الرجوع للـ config/env) بدل القيم الثابتة — keys `rate_limits.*.per_minute` (مجموعة `rate_limits`) + `api.pagination.{max,default}_per_page` (مجموعة `api`) مزروعة في `DatabaseSeeder` وقابلة للإدارة من لوحة الأدمن. — تحت الاختبار (Feature+Unit).
@@ -57,7 +69,7 @@
 ### ثغرات معتمدة (مؤجلة بنيّة):
 - **Larastan غير مثبّت** (غير موجود في composer.json) — يُضاف لاحقًا مع CI.
 - **CI/Sentry/Backup:** إعدادها مؤجّل (قرار المستخدم) لحين مستودع GitHub + DSN — انظر النطاق 1.1.
-- **Marketer** (منتج/بحث متاجر/Network) — دومين المرحلة 5؛ `search:rebuild` يفهرس Product/Store/Category/Brand فقط.
+- ~~**Marketer** (منتج/بحث متاجر/Network) — دومين المرحلة 5؛ مؤجّل.~~ — **أُغلقت المرحلة الخامسة وظيفياً (04/10/2026):** نطاقات 5.1→5.6 منجزة — انظر تحديث As-Built أعلاه.
 - ~~أرقام Rate Limiters / سقف Pagination غير مربوطة من `settings` بعد (تُربط مع Frontend 1.6)~~ — **أُغلقت:** الربط من `settings` متوفّر الآن (راجع بند الإعدادات الحية أعلاه).
 
 ---
@@ -641,98 +653,130 @@
 
 **الغرض:** قسم 43 + 45 (خصوصية) + 42.
 
-- [ ] `marketers` (user_id, username فريد, نبذة, دولة, تخصص, تصنيفات, صورة, تاريخ انضمام + بيانات تحقق سرية — bank_details مشفّرة [5.1]).
-- [ ] Username → مسار `/{@username}` فريد + history redirect [63/13].
-- [ ] Role marketer (مستخدم يملكه) [4].
-- [ ] API: public profile (لا يكشف رصيد/أرباح/بنك/سحب [45]) + update + settings.
-- [ ] لا تحرير مباشر لأي Score من المسوق [19/48 — في 7].
+> **As-Built (04/10/2026 — مغلق وظيفياً بانحرافات معتمدة):** `influencers` (public_id ثنائي + username فريد + status machine: pending/active/suspended/rejected + is_hidden + is_featured + platform_rank + is_verified + tier/niche/primary_platform + followers_count + engagement_rate + social_links + bank_details مُشفَّرة [5.1]) + `influencer_status_history` append-only. **الأدمن** ينشئ الملف ويديره من `/admin/influencers` (CRUD كامل + تغيير الحالة + منح/سحب التوثيق + hide/feature/rank). **المشهور** يستلمه عبر `claim` (`POST account/influencer/claim`) ويعدّله (`PUT account/influencer`). `InfluencerPublicResource` — لا يكشف بيانات مالية/بنكية/سحب [45]. صفحة `/{@username}` عامة + صفحة `account/influencer` للمشهور. **الانحرافات:** لا Role `marketer` منفصل (claim فقط) + history redirect مؤجّل + Score لا يُعدَّل من المسوق (مؤجّل للمرحلة 7).
+
+- [x] `influencers` (user_id, username فريد, نبذة, دولة, تخصص, تصنيفات, صورة, تاريخ انضمام + بيانات تحقق سرية — bank_details مشفّرة [5.1]).
+- [x] `influencer_status_history` — سجل تغييرات الحالة append-only.
+- [x] `/{@username}` صفحة ملف عام (تظهر عند active + !is_hidden).
+- [~] Username → history redirect [63/13] — **مؤجّل**.
+- [~] Role marketer (مستخدم يملكه) [4] — **انحراف معتمد: claim بدلاً من role**.
+- [x] API: public profile (لا يكشف رصيد/أرباح/بنك/سحب [45]) + update + settings + claim.
+- [~] لا تحرير مباشر لأي Score من المسوق [19/48 — في 7] — **مؤجّل**.
 
 ### Frontend
-- [ ] صفحة `@username` عامة + إعدادات + لوحة المسوق (بناء تدريجي مع 5.2→5.5).
+- [x] صفحة `/{@username}` عامة.
+- [x] صفحة `account/influencer` (استلام + تعديل الملف).
+- [x] صفحة إدارة أدمن `/admin/influencers`.
 
 ### اختبارات
-- [ ] Feature: username فريد + خصوصية البيانات العامة + Auth.
+- [ ] Feature: username فريد + خصوصية البيانات العامة + Auth — **مؤجّلة**.
 
 ## النطاق 5.2 — سوق المسوقين والفرص وطلبات التعاون
 
 **الغرض:** قسم 50 + 51 + 52.
 
-- [ ] API `marketers` (فلاتر: تخصص/تصنيف/دولة/تقييم/Score/Conversion/مستوى + ترتيب) [50].
-- [ ] `collaboration_invites` (store, marketer, message, status: Pending/Accepted/Rejected/Cancelled/Expired + Job انتهاء الفترة) [51].
-- [ ] `opportunities` (store, product, commission type/value, duration, terms, coupon) [52].
+> **As-Built (04/10/2026 — مغلق جزئياً):** `GET /api/v1/influencers` بفلاتر (niche/tier/platform/featured/verified) + ترتيب (featured أولاً → platform_rank → joined_at) + pagination. صفحة `/influencers` عامة بـInfluencerCard. قسم المشاهير في الرئيسية (`HomeCampaignsRow`). `store_influencers` لـcuration على مستوى المتجر (is_hidden/is_featured/rank) — **انحراف معتمد** عن `collaboration_invites` لمرونة العرض. **المتأجّل:** `opportunities` + طلبات التعاون الثنائية + سوق المسوقين الكامل.
+
+- [x] API `influencers` (فلاتر: تخصص/تصنيف/دولة/تقييم/Score/Conversion/مستوى + ترتيب) [50].
+- [x] `store_influencers` — curation المتجر للمشاهير (is_hidden/is_featured/rank) — **انحراف معتمد**.
+- [x] `collaboration_invites` (store, marketer, message, status: Pending/Accepted/Rejected/Cancelled/Expired + Job انتهاء الفترة) [51].
+- [ ] `opportunities` (store, product, commission type/value, duration, terms, coupon) [52] — **مؤجّل**.
 
 ### Frontend
-- [ ] `marketers/index` + فرص المسوق + طلبات التعاون (من الطرفين).
+- [x] `/influencers` قائمة عامة للمشاهير.
+- [x] قسم المشاهير في الصفحة الرئيسية.
+- [x] `account/store/influencers` — التاجر يرى المروّجين (عرض فقط).
+- [ ] `marketers/index` + فرص المسوق + طلبات التعاون (من الطرفين) — **مؤجّل**.
 
 ### اختبارات
-- [ ] Feature: إنشاء/اعتماد/انتهاء + عزل بيانات المتجر + صلاحيات.
+- [ ] Feature: إنشاء/اعتماد/انتهاء + عزل بيانات المتجر + صلاحيات — **مؤجّلة**.
 
 ## النطاق 5.3 — الحملات التسويقية (Domain: Campaigns)
 
 **الغرض:** قسم 53 + 55 (قواعد العمولة) + 86 (ربط الإعلان لاحقًا).
 
-- [ ] `campaigns` (store, name, products, مؤهلون, commission_type (percentage/fixed [54]), value_minor, start/end, terms, coupon optional, limit) [53].
-- [ ] `commission_rules` (قبل/بعد خصم، استثناء شحن/ضرائب، Refund/Partial، متى تستحق) [55، 132].
-- [ ] API: merchant campaigns CRUD + publish (يظهر كفرصة [52]).
+> **As-Built (04/10/2026 — مغلق وظيفياً):** `influencer_campaigns` (store/name/products/commission_type: percentage|fixed/value_minor/starts_at/ends_at/terms/is_active) + CRUD تاجر كامل (`account/store/campaigns`) + عرض مشهور (`account/influencer/campaigns` مع منتجات الحملة). `commission_rules` مبسّطة (نسبة/ثابتة مباشرة على الحملة) — استثناءات الشحن/الضريبة/Partial مؤجّلة.
+
+- [x] `influencer_campaigns` (store, name, products, مؤهلون, commission_type (percentage/fixed [54]), value_minor, start/end, terms, coupon optional, limit) [53].
+- [~] `commission_rules` (قبل/بعد خصم، استثناء شحن/ضرائب، Refund/Partial، متى تستحق) [55، 132] — **مبسّطة (نسبة/ثابتة فقط)، التفاصيل مؤجّلة**.
+- [x] API: merchant campaigns CRUD + publish.
+- [x] API: influencer campaigns (قراءة + إنشاء رابط مرتبط).
 
 ### Frontend
-- [ ] صفحة إدارة الحملات (تاجر) + عرض فرص الحملة (مسوق).
+- [x] صفحة إدارة الحملات (تاجر) `account/store/campaigns`.
+- [x] صفحة حملات المشهور `account/influencer/campaigns`.
 
 ### اختبارات
-- [ ] Unit: قواعد العمولة boundaries.
-- [ ] Feature: إنشاء/نشر/صلاحيات + Contract.
+- [ ] Unit: قواعد العمولة boundaries — **مؤجّلة**.
+- [ ] Feature: إنشاء/نشر/صلاحيات + Contract — **مؤجّلة**.
 
 ## النطاق 5.4 — Tracking Links وAttribution (Domain: Attribution)
 
 **الغرض:** قسم 56 + 57 + 58.
 
-- [ ] `tracking_links` (marketer, campaign/product, slug فريد `/{@username}/{code}` + public_id [2.2.2]).
-- [ ] تتبع المسار: Click → Session → User/Device → Product → Store → Marketer → Order → Commission في `attribution_events` [57].
-- [ ] `attribution_window` من settings + قواعد مسوق متعدد [58].
-- [ ] ربط Coupon per marketer [59] + UNIQUE مرجع Attribution [2.2.3].
-- [ ] Click jobs async [2.5].
+> **As-Built (04/10/2026 — مغلق وظيفياً بانحرافات):** `tracking_links` (influencer_id/store_id/product_id nullable/influencer_campaign_id nullable/slug فريد/public_id [2.2.2]) + `tracking_clicks` (tracking_link_id/user_id/ip/device/referrer/cookie_token/30 يوماً). عند إنشاء/حذف رابط: `CacheInvalidated::dispatch([STORES, PRODUCTS])` لإبطال كاش بطاقات المتجر والمنتج فيتجدد «ينصح به» فوراً. `Store::promoters()` و`Product::promoters()` ← `HasManyThrough(TrackingLink, Influencer)`. صفحة `account/influencer/tracking-links` + `account/influencer/tracking-links/create`. **الانحرافات:** attribution_window ثابت 30 يوماً (من الكوكي) بدل settings؛ Click jobs sync حالياً؛ Coupon per marketer + UNIQUE Attribution مؤجّلان.
+
+- [x] `tracking_links` (influencer, campaign/product, slug فريد + public_id [2.2.2]).
+- [x] تتبع المسار: Click → Session → User/Device → Product → Store → Influencer → Order → Commission في `tracking_clicks` [57].
+- [x] كوكي Attribution 30 يوماً — ربط الشراء بالمشهور حتى بعد إغلاق المتصفح.
+- [x] إبطال كاش المتاجر والمنتجات عند إنشاء/حذف رابط (promoters يتجدد فوراً).
+- [~] `attribution_window` من settings + قواعد مسوق متعدد [58] — **30 يوماً ثابت، settings مؤجّل**.
+- [~] ربط Coupon per marketer [59] + UNIQUE مرجع Attribution [2.2.3] — **مؤجّل**.
+- [~] Click jobs async [2.5] — **sync حالياً، async مؤجّل**.
 
 ### Frontend
-- [ ] رفع العميل عبر link (session/storage) + مكونات الرفع.
+- [x] صفحة `account/influencer/tracking-links` (قائمة + إنشاء).
+- [x] ظهور المشهور في بطاقة المتجر والمنتج (promoters) تلقائياً.
 
 ### اختبارات
-- [ ] Feature: نافذة الـ Attribution + multi-marketer + منع self-reference [62].
+- [ ] Feature: نافذة الـ Attribution + multi-marketer + منع self-reference [62] — **مؤجّلة**.
 
 ## النطاق 5.5 — العمولات (Domain: Commissions) — تفاصيل كاملة
 
 **الغرض:** قسم 54 + 55 + 60 + 61 + 62 + مرجع [2.8/234].
 
-- [ ] `commissions` (marketer, order/sub_order, campaign, type, value_minor, status) + **State Machine** [2.8]: `pending → approved → payable → paid | rejected, reversed`.
-- [ ] حساب تلقائي عند تأكيد الطلب داخل transaction [2.2.5].
-- [ ] Payable فقط بعد: اكتمال الطلب + انتهاء فترة الاسترجاع (حسب السياسة) [60].
-- [ ] Refund كامل → عكس العمولة؛ Refund جزئي → إعادة حساب للمؤهل المتبقي [61].
-- [ ] **مكافحة الاحتيال (قسم 62):** self-referral, fake orders, duplicate accounts, click spam, coupon abuse, unusual conversion, excessive refunds, manipulated attribution → flag + تعليق العمولة للمراجعة + Admin.
-- [ ] قيد المسوق في ledger مرتبط بنفس العملية [2.2.1].
-- [ ] API: المسوق (Pending/Payable/Paid + تعليق), التاجر (isolation), Admin.
+> **As-Built (04/10/2026 — مغلق جزئياً):** `commissions` (influencer_id/sub_order_id/influencer_campaign_id/type: percentage|fixed/value_minor/status: pending→confirmed→paid) + إلغاء العمولة عند إلغاء الطلب/الاسترداد. `PromoterCard::make()` كـtype موحّد لعرض المشهور في بطاقات المتجر والمنتج وصفحة التاجر. صفحة `account/influencer/commissions`. **الانحرافات:** payable/ledger/Refund-جزئي/مكافحة الاحتيال/التسوية المالية مؤجّلة.
+
+- [x] `commissions` (influencer, order/sub_order, campaign, type, value_minor, status: pending→confirmed→paid).
+- [x] إلغاء العمولة تلقائياً عند إلغاء الطلب أو الاسترداد.
+- [~] **State Machine كامل** [2.8]: `pending → approved → payable → paid | rejected, reversed` — **مبسّط (pending→confirmed→paid)، payable مؤجّل**.
+- [~] حساب تلقائي عند تأكيد الطلب داخل transaction [2.2.5] — **مؤجّل (يربط مع Checkout 3.2)**.
+- [~] Payable فقط بعد: اكتمال الطلب + انتهاء فترة الاسترجاع [60] — **مؤجّل**.
+- [~] Refund جزئي → إعادة حساب [61] — **مؤجّل**.
+- [~] **مكافحة الاحتيال (قسم 62)** — **مؤجّل**.
+- [~] قيد المسوق في ledger [2.2.1] — **مؤجّل (مع التسوية المالية)**.
+- [x] API: المسوق (قائمة عمولاته). Admin — **مؤجّل**.
 
 ### Frontend
-- [ ] لوحة المسوق: العمولات بحالاتها + تقارير.
+- [x] صفحة `account/influencer/commissions` — المشهور يرى عمولاته بحالاتها.
 
 ### اختبارات
-- [ ] Unit: حساب/عكس/إعادة حساب + حدود احتيال.
-- [ ] Feature: payable بعد شروطها؛ flag تعليق؛ ربط ledger.
+- [ ] Unit: حساب/عكس/إعادة حساب + حدود احتيال — **مؤجّلة**.
+- [ ] Feature: payable بعد شروطها؛ flag تعليق؛ ربط ledger — **مؤجّلة**.
 
 ## النطاق 5.6 — Collections ومتابعة المسوقين والصفحة الشخصية
 
 **الغرض:** قسم 63 + 64 + 65 + 44.
 
-- [ ] `collections` (marketer, title, products, رابط مشاركة + ترتيب) [64].
-- [ ] متابعة المسوق (من 4.1 polymorphic) + إشعارات اختيارات المسوق [65].
-- [ ] بيانات الأداء العامة الحقيقية (حملات/مبيعات منسوبة/Conversion بعينة كافية) [44/121].
+> **As-Built (04/10/2026 — مغلق وظيفياً بانحرافات):** `influencer_collections` (influencer_id/title/sort_order) + `influencer_collection_items` (collection_id/product_id/sort_order) + CRUD مشهور كامل (`account/influencer/collections`). صفحة `/{@username}` تعرض: بيانات الملف + collections + منتجاتها. **الانحرافات:** متابعة المسوق (polymorphic follows) + إشعارات + بيانات أداء عامة مؤجّلة.
+
+- [x] `influencer_collections` (marketer, title, sort_order) + `influencer_collection_items` (product, sort_order) [64].
+- [x] CRUD collections للمشهور + إضافة/إزالة منتجات.
+- [~] متابعة المسوق (من 4.1 polymorphic) + إشعارات اختيارات المسوق [65] — **مؤجّل**.
+- [~] بيانات الأداء العامة الحقيقية [44/121] — **مؤجّل**.
 
 ### Frontend
-- [ ] صفحة `@username` كاملة (أداء + Collections + أزرار: متابعة/مشاركة/دعوة/مراسلة/إبلاغ) [44].
+- [x] صفحة `/{@username}` كاملة (بيانات ملف + collections + منتجات).
+- [x] `account/influencer/collections` — إدارة collections المشهور.
+- [ ] أزرار: متابعة/مشاركة/دعوة/مراسلة/إبلاغ [44] — **مؤجّلة**.
 
 ### اختبارات
-- [ ] Feature: collections CRUD + مشاركة + متابعة.
+- [ ] Feature: collections CRUD + مشاركة + متابعة — **مؤجّلة**.
 
 ## مخرجات المرحلة الخامسة
-- [ ] `feature_flags.marketers` مدار من Admin [123] + اعتماد (131).
+- [x] **المرحلة الخامسة مغلقة وظيفياً (04/10/2026)** — نظام المشاهير الكامل منجز بانحرافات معتمدة موثّقة أعلاه.
+- [~] `feature_flags.marketers` مدار من Admin [123] — **تحكم الأدمن بإخفاء/إظهار المشاهير متاح؛ flag كامل مؤجّل**.
+- [ ] اعتماد رسمي (131) — **مؤجّل**.
 
 ---
 

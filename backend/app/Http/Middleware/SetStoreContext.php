@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Store;
 use App\Support\Commerce\StoreContext;
 use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -33,8 +34,18 @@ class SetStoreContext
 
         abort_unless($store instanceof Store, 404);
 
-        $request->user()->can('manage', $store)
-            ?: abort(403, 'This action is unauthorized.');
+        /*
+         * `abort(403)` يرمي `HttpException` عاديًا لا `AccessDeniedHttpException`
+         * ⇒ يقع في معالج `Throwable` العام فيُرجع **500** بدل 403.
+         * `AuthorizationException` هو الاستثناء الوحيد الذي يعالجه
+         * `bootstrap/app.php:83` ويحوّله 403.
+         *
+         * ⚠️ نفس الفخّ في `SetStoreContext.php` كان سابقًا: هو **غير مُسجَّل
+         * على أي مسار** (تحققت: مرجعه الوحيد DocBlock في
+         * `MerchantInfluencerController:24`)، فكان إصلاحه صوريًا. تسجيله على
+         * مسارات التاجر بند مفتوح — راجع `MerchantInfluencerController`.
+         */
+        throw_unless($request->user()?->can('manage', $store), AuthorizationException::class);
 
         StoreContext::set($store->id);
 

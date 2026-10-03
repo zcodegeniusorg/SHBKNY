@@ -61,6 +61,35 @@ class AdminUserController extends Controller
     /**
      * @group Admin
      *
+     * إنشاء مستخدم جديد (للوحات الإدارية فقط).
+     *
+     * @bodyParam name string required اسم المستخدم.
+     * @bodyParam email string required البريد الإلكتروني.
+     * @bodyParam password string required كلمة المرور.
+     *
+     * @response 201 scenario="تم" {"data":{"id":1,"name":"..."},"meta":{},"errors":[]}
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'password' => ['required', 'string', 'min:8'],
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+            'is_active' => true,
+        ]);
+
+        return ApiResponse::success(new AdminUserResource($user), [], 201);
+    }
+
+    /**
+     * @group Admin
+     *
      * تحديث حالة المستخدم وأدواره (للوحات الإدارية فقط).
      *
      * @urlParam user int required معرف المستخدم.

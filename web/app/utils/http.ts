@@ -6,6 +6,21 @@ import { useLoadingStore } from '~/stores/loading'
 const API_BASE = import.meta.env.NUXT_PUBLIC_API_BASE ?? 'http://localhost:8000'
 const SPA_COOKIE = import.meta.env.NUXT_PUBLIC_SPA_COOKIE === 'true'
 
+/**
+ * إرسال الكوكيز مستقل عن نموذج المصادقة.
+ *
+ * كان `credentials: SPA_COOKIE ? 'include' : 'omit'`، فمع الوضع الافتراضي
+ * (Bearer) كان المتصفح **لا يرسل كوكي الإسناد** `shbkny_inf_ref` إطلاقاً مع
+ * `POST /account/orders` ⇒ `PlaceOrderAction::resolveTrackingRef` كان يرجع
+ * `null` ⇒ **مفيش عمولة من أي طلب أتمّه متصفح حقيقي** بعد نقر رابط تتبّع.
+ *
+ * `SPA_COOKIE` يبقى يقرر نموذج المصادقة فقط (Bearer أم Sanctum stateful) —
+ * أرسلنا `credentials: 'include'` دائماً لأن الخادم يعلن
+ * `supports_credentials` (انظر `backend/config/cors.php`) والمصدر محدود
+ * بـ`CORS_ALLOWED_ORIGINS`. إرسال كوكيز لا يفعّل مصادقة كوكي من نفسه.
+ */
+const CREDENTIALS: RequestCredentials = 'include'
+
 const AUTH_PATHS = [
   '/api/v1/auth/login',
   '/api/v1/auth/register',
@@ -93,8 +108,13 @@ export async function api<T>(path: string, options: FetchOptions<'json'> = {}): 
   }
 
   const tokenUsed = readStoredToken()
-  const { headers: optionHeaders, ...restOptions } = options
+  const { headers: optionHeaders, credentials: _ignoredCredentials, ...restOptions } = options
 
+  /*
+   * `credentials` يُثبَّت بعد `...restOptions` عمداً: أي `credentials` يمرّره
+   * المستدعي يُسقَط (مُتحقَّق منه باختبار) حتى لا يستطيع سطر واحد في component
+   * أن يُعيد كسر الإسناد ويحوّل `POST /account/orders` لطلب بلا كوكي بصمت.
+   */
   return $fetch<T>(path, {
     baseURL: API_BASE,
     headers: {
@@ -103,7 +123,6 @@ export async function api<T>(path: string, options: FetchOptions<'json'> = {}): 
       ...cookieAuthHeaders(),
       ...(optionHeaders ?? {}),
     },
-    credentials: SPA_COOKIE ? 'include' : 'omit',
     onRequest() {
       if (loadingStore) loadingStore.startRequest()
     },
@@ -118,6 +137,7 @@ export async function api<T>(path: string, options: FetchOptions<'json'> = {}): 
       if (loadingStore) loadingStore.stopRequest()
     },
     ...restOptions,
+    credentials: CREDENTIALS,
   })
 }
 
@@ -161,4 +181,41 @@ export function mapFetchError(error: unknown): ShkHttpError {
     first?.details ?? {},
     candidate?.response?.status ?? 0,
   )
+}
+
+/**
+ * العنوان القانوني (canonical) من استجابة «أُعيد التوجيه» — 301 ومعها
+ * `{"data":{"redirect_to":"..."}}` بلا ترويسة `Location`.
+ *
+ * لا يتتبّع `ofetch` تحويلاً بلا `Location`، فيرميه كخطأ، و`mapFetchError`
+ * يبتلع `data.redirect_to` لأنه لا يقرأ إلا `errors[0]`. فبدون هذه الدالة
+ * يعرض متجرٌ باسم قديم — أو مشهورٌ باسم قديم — حالة «غير موجود» بدل أن
+ * يوصل الزائر للصفحة الصحيحة.
+ *
+ * الخادم يستعمل هذا الشكل في `PublicInfluencerController::show` (سجل
+ * `username_redirects`) و`StoreController::show/redirect` (سجل
+ * `store_slugs_history`) — وهو نفس العرف في النطاقين.
+ */
+export function canonicalRedirectFrom(error: unknown): string | null {
+  const candidate = error as {
+    response?: { status?: number }
+    data?: { data?: { redirect_to?: unknown } }
+  }
+
+  const status = candidate?.response?.status ?? 0
+  const target = candidate?.data?.data?.redirect_to
+
+  if (typeof target !== 'string' || target === '') {
+    return null
+  }
+
+  /*
+   * نقبل 301 (تغيير دائم) و 308 فقط. أي حالة أخرى — 404 أو 422 مثلاً —
+   * لا يجوز أن تُحوّل المستخدم لمكان آخر، فتسريب المسار يولّد مسارات ميتة.
+   */
+  if (status !== 301 && status !== 308) {
+    return null
+  }
+
+  return target
 }

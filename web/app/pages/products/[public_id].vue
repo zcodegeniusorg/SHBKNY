@@ -248,6 +248,20 @@
           </BaseCard>
         </VCol>
       </VRow>
+      <!-- Recommended By (Promoters) -->
+      <div v-if="product.promoters && product.promoters.length > 0" class="mt-10">
+        <div class="d-flex align-center justify-space-between mb-6">
+          <div>
+            <h2 class="text-h5 font-weight-bold text-ink">ينصح به</h2>
+            <p class="text-slate-600 mt-1">مشاهير يستخدمون ويروجون لهذا المنتج</p>
+          </div>
+        </div>
+        <VRow>
+          <VCol v-for="promoter in product.promoters" :key="promoter.username" cols="12" sm="6" md="4" lg="3">
+            <InfluencerCard :influencer="promoter" />
+          </VCol>
+        </VRow>
+      </div>
 
       <!-- Related (قسم 26) -->
       <div class="mt-10">

@@ -45,15 +45,18 @@ const baseItems: AccountNavItem[] = [
   { label: 'الإعدادات والإشعارات', to: '/account/settings', icon: 'mdi-cog-outline' },
   { label: 'دفتر العناوين', to: '/account/addresses', icon: 'mdi-map-marker-outline' },
   { label: 'تغيير كلمة المرور', to: '/account/change-password', icon: 'mdi-lock-outline' },
+  { label: 'لوحة المشهور', to: '/account/influencer', icon: 'mdi-account-star-outline', dividerBefore: true },
 ]
 
 const merchantItems: AccountNavItem[] = [
   { label: 'متجري', to: '/account/store', icon: 'mdi-store-outline', dividerBefore: true },
   { label: 'طلبات متجري', to: '/account/store/orders', icon: 'mdi-clipboard-text-outline' },
   { label: 'منتجات متجري', to: '/account/store/products', icon: 'mdi-package-variant-closed' },
+  { label: 'مؤثري المتجر', to: '/account/store/influencers', icon: 'mdi-account-star-outline' },
   { label: 'بانرات متجري', to: '/account/store/banners', icon: 'mdi-image-edit-outline' },
   { label: 'شرائط متجري', to: '/account/store/promo-strips', icon: 'mdi-message-badge-outline' },
   { label: 'علامات متجري التجارية', to: '/account/store/brands', icon: 'mdi-tag-heart-outline' },
+  { label: 'حملات المشاهير', to: '/account/store/campaigns', icon: 'mdi-bullhorn-outline' },
 ]
 
 const items = computed(() => (isMerchant.value ? [...baseItems, ...merchantItems] : baseItems))

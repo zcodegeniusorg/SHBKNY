@@ -16,6 +16,8 @@ use App\Support\Commerce\ProductStatus;
 use App\Support\Commerce\StoreStatus;
 use App\Support\Content\HomeSectionItemType;
 use App\Support\Content\HomeSectionType;
+use App\Support\Influencers\PromoterCard;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Collection;
 
 final class HomeService
@@ -114,13 +116,14 @@ final class HomeService
                 ->whereIn('id', $productIds)
                 ->where('status', ProductStatus::Active)
                 ->whereHas('store', fn ($q) => $q->where('status', StoreStatus::Active))
-                ->with(['store', 'images'])
+                ->with(['store', 'images', 'promoters.influencer.user'])
                 ->get()
                 ->keyBy('id'),
             'stores' => Store::query()
                 ->whereIn('id', $storeIds)
                 ->where('status', StoreStatus::Active)
                 ->withCount('products')
+                ->with('promoters.influencer.user')
                 ->get()
                 ->keyBy('id'),
             'categories' => Category::query()
@@ -158,21 +161,36 @@ final class HomeService
      */
     private function product(Product $product): array
     {
+        $promoters = [];
+        if ($product->relationLoaded('promoters')) {
+            $promoters = $product->promoters
+                ->filter(fn ($link) => $link->influencer !== null)
+                ->unique('influencer_id')
+                ->values()
+                ->map(fn ($link) => PromoterCard::make($link))
+                ->all();
+        }
+
         return [
             'id' => $product->id,
             'public_id' => $product->public_id,
             'slug' => $product->slug,
             'name' => $product->name,
             'price' => (float) $product->price,
+            'price_minor' => (int) $product->price_minor,
+            'price_prev_minor' => $product->price_prev_minor !== null ? (int) $product->price_prev_minor : null,
+            'discount_percent' => (int) $product->discount_percent,
+            'currency' => \App\Support\Commerce\Money::code(),
             'stock' => $product->stock,
             'store' => $product->store ? [
-                'id' => $product->store->id,
+                'id'   => $product->store->id,
                 'name' => $product->store->name,
                 'slug' => $product->store->slug,
             ] : null,
             'main_image' => ($path = $product->mainImagePath()) !== null ? $this->imageStorage->url($path) : null,
             'sold_count' => $product->sold_count,
             'views_count' => $product->views_count,
+            'promoters' => $promoters,
         ];
     }
 
@@ -193,7 +211,25 @@ final class HomeService
             'cover_path' => $store->cover_path,
             'logo_url' => $this->storeStorage->url($store->logo_path),
             'cover_url' => $this->storeStorage->url($store->cover_path),
+            'promoters' => $this->storePromoters($store),
         ];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function storePromoters(Store $store): array
+    {
+        if (! $store->relationLoaded('promoters')) {
+            return [];
+        }
+
+        return $store->promoters
+            ->filter(fn ($link) => $link->influencer !== null)
+            ->unique('influencer_id')
+            ->values()
+            ->map(fn ($link) => PromoterCard::make($link))
+            ->all();
     }
 
     /**
@@ -284,6 +320,7 @@ final class HomeService
         return Store::query()
             ->where('status', StoreStatus::Active)
             ->withCount('products')
+            ->with('promoters.influencer.user')
             ->orderByDesc('id')
             ->limit(10)
             ->get()
@@ -306,7 +343,7 @@ final class HomeService
         $query = Product::query()
             ->active()
             ->whereHas('store', fn ($q) => $q->where('status', StoreStatus::Active))
-            ->with(['store', 'images']);
+            ->with(['store', 'images', 'promoters.influencer.user']);
 
         if ($type === HomeSectionType::Offers) {
             $query

@@ -1,4 +1,5 @@
 import type { Product } from '~/types/products'
+import type { InfluencerCardRef } from '~/types/influencer'
 
 /**
  * يبني كائن منتج كاملًا من الاستجابة المبسّطة لمرجع منتج من قوائم
@@ -10,12 +11,16 @@ export function productFromBrief(input: {
   slug: string
   name: string
   price: number | string
+  price_minor?: number
+  price_prev_minor?: number | null
+  discount_percent?: number
   stock: number
   store?: { id: number; name: string; slug: string; public_id?: string } | null
   public_id?: string
   main_image?: string | null
   currency?: string
   created_at?: string | null
+  promoters?: InfluencerCardRef[] | null
 }): Product {
   return {
     public_id: input.public_id ?? '',
@@ -29,10 +34,10 @@ export function productFromBrief(input: {
     sku: null,
     barcode: null,
     price: String(input.price),
-    price_minor: 0,
+    price_minor: input.price_minor ?? 0,
     price_prev: null,
-    price_prev_minor: null,
-    discount_percent: 0,
+    price_prev_minor: input.price_prev_minor ?? null,
+    discount_percent: input.discount_percent ?? 0,
     currency: input.currency ?? 'KWD',
     stock: input.stock,
     available_stock: input.stock,
@@ -55,6 +60,7 @@ export function productFromBrief(input: {
     variants: [],
     images: [],
     videos: [],
+    promoters: input.promoters ?? [],
     is_verified: false,
     created_at: input.created_at ?? null,
     updated_at: null,

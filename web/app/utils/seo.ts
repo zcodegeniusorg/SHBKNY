@@ -146,3 +146,41 @@ export function ldStorePage(store: StoreDetail, siteUrl: string): LdJson {
     isPartOf: { '@type': 'WebSite', name: 'شبكني — SHBKNY', url: absoluteUrl('/', siteUrl) },
   }
 }
+
+/**
+ * ملف مشهور عام — `ProfilePage` غلافاً و`Person` موضوعاً.
+ *
+ * `sameAs` من `social_links` (المصدر الوحيد الصالح للرابط الخارجي). لا
+ * نمرّر `engagement_rate`/`followers_count` في JSON-LD: لا يوجد في
+ * schema.org نوع موثوق لهذه الأرقام، وادّعاءها في البيانات المنظمة يعرض
+ * الصفحة لمُدقّق يبسّط أو ينسخها بلا سند.
+ */
+export function ldInfluencerProfile(
+  influencer: {
+    username: string
+    display_name: string
+    bio?: string | null
+    avatar?: string | null
+    social_links?: Record<string, string> | null
+    country_code?: string | null
+  },
+  siteUrl: string,
+): LdJson {
+  const profileUrl = absoluteUrl(`/${influencer.username}`, siteUrl)
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    mainEntity: {
+      '@type': 'Person',
+      name: influencer.display_name,
+      alternateName: `@${influencer.username}`,
+      description: influencer.bio || undefined,
+      url: profileUrl,
+      image: influencer.avatar ? absoluteUrl(influencer.avatar, siteUrl) : undefined,
+      address: influencer.country_code ? { '@type': 'PostalAddress', addressCountry: influencer.country_code } : undefined,
+      sameAs: influencer.social_links ? Object.values(influencer.social_links) : undefined,
+    },
+    isPartOf: { '@type': 'WebSite', name: 'شبكني — SHBKNY', url: absoluteUrl('/', siteUrl) },
+  }
+}

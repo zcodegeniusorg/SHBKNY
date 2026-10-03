@@ -41,6 +41,11 @@ class SubOrder extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function commissions(): HasMany
+    {
+        return $this->hasMany(Commission::class);
+    }
+
     public function statusHistory(): HasMany
     {
         return $this->hasMany(OrderStatusHistory::class);

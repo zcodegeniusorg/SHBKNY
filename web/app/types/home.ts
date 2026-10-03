@@ -1,4 +1,5 @@
 import type { ApiErrorBody } from '~/types/auth'
+import type { InfluencerCardRef } from '~/types/influencer'
 
 export type HomeSectionType =
   | 'categories'
@@ -12,15 +13,30 @@ export type HomeSectionType =
 
 export type HomeItemType = 'product' | 'store' | 'category' | 'custom'
 
+/**
+ * مرجع المنتج في أقسام الرئيسية — `HomeService::product()`.
+ *
+ * كان سبعة حقول فقط بينما الخادم يرسل خمسة عشر ⇒ `productFromHomeItem` في
+ * `utils/home-items.ts` صار يبني `Product` من `undefined` في `price_minor`
+ * و`discount_percent`، فالسعر والخصم على الرئيسية يعتمدان على `price`
+ * وحده. الحقول هنا تطابق الـService الآن.
+ */
 export interface HomeProductRef {
   id: number
   public_id: string
   slug: string
   name: string
   price: number
+  price_minor: number
+  price_prev_minor: number | null
+  discount_percent: number
+  currency: string
   stock: number
   main_image: string | null
   store: { id: number; name: string; slug: string } | null
+  sold_count?: number | null
+  views_count?: number | null
+  promoters?: InfluencerCardRef[]
 }
 
 export interface HomeStoreRef {

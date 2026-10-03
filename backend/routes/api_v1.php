@@ -13,6 +13,14 @@ use App\Domain\Content\Http\Controllers\MerchantPromoStripController;
 use App\Domain\Identity\Http\Controllers\AuthController;
 use App\Domain\Identity\Http\Controllers\ContactController;
 use App\Domain\Identity\Http\Controllers\PasswordController;
+use App\Domain\Influencers\Http\Controllers\InfluencerAccountController;
+use App\Domain\Influencers\Http\Controllers\InfluencerCampaignController;
+use App\Domain\Influencers\Http\Controllers\MerchantCampaignController;
+use App\Domain\Influencers\Http\Controllers\MerchantInfluencerController;
+use App\Domain\Influencers\Http\Controllers\PublicInfluencerController;
+use App\Domain\Influencers\Http\Controllers\TrackingController;
+use App\Domain\Influencers\Http\Controllers\InfluencerTrackingLinkController;
+use App\Domain\Influencers\Http\Controllers\InfluencerCommissionController;
 use App\Domain\Moderation\Http\Controllers\ReportController;
 use App\Domain\Products\Http\Controllers\ProductController;
 use App\Domain\Products\Http\Controllers\StoreProductController;
@@ -50,6 +58,24 @@ Route::middleware('throttle:public')->group(function () {
     Route::get('products', [ProductController::class, 'index'])->name('products.index');
     Route::get('products/{product:public_id}', [ProductController::class, 'show'])->name('products.show');
     Route::get('products/{product:public_id}/related', [ProductController::class, 'related'])->name('products.related');
+});
+
+/* -------------------------------------------------------------------------
+ * Influencer marketplace (scope 5.1 — sections 44/50/63).
+ *
+ * عامّ بلا مصادقة: قرار صريح. الرابط بالـusername لا بالمعرّف الرقمي،
+ * والاسم القديم يُوجَّه 301 بدل 404 [63/13].
+ * ------------------------------------------------------------------------ */
+
+Route::middleware('throttle:public')->group(function () {
+    Route::get('influencers', [PublicInfluencerController::class, 'index'])->name('influencers.index');
+    Route::get('influencers/{username}', [PublicInfluencerController::class, 'show'])->name('influencers.show');
+    
+    // Public Campaigns
+    Route::get('influencer-campaigns', [\App\Domain\Influencers\Http\Controllers\PublicInfluencerCampaignController::class, 'index'])->name('influencer-campaigns.index');
+    
+    // Tracking
+    Route::get('track/{code}', [TrackingController::class, 'track'])->name('tracking.track');
 });
 
 /* -------------------------------------------------------------------------
@@ -168,6 +194,55 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('account/store/brands/{brand}/duplicate', [MerchantBrandController::class, 'duplicate'])->name('account.store.brands.duplicate');
         Route::delete('account/store/brands/{brand}', [MerchantBrandController::class, 'destroy'])->name('account.store.brands.destroy');
     });
+
+    /* ---------------------------------------------------------------------
+     * Influencer account (scope 5.1) — apply, own profile, claim.
+     * `show` يعيد `null` لا 404: صفحة «كن مشهورًا» تحتاج التمييز.
+     * ------------------------------------------------------------------- */
+    Route::get('account/influencer', [InfluencerAccountController::class, 'show'])->name('account.influencer.show');
+    Route::post('account/influencer', [InfluencerAccountController::class, 'store'])->name('account.influencer.store');
+    Route::get('account/influencer/suggest-username', [InfluencerAccountController::class, 'suggestUsername'])
+        ->name('account.influencer.suggest-username');
+    Route::put('account/influencer/{influencer:public_id}', [InfluencerAccountController::class, 'update'])
+        ->name('account.influencer.update');
+    Route::post('account/influencer/{influencer:public_id}/claim', [InfluencerAccountController::class, 'claim'])
+        ->name('account.influencer.claim');
+
+    /* ---------------------------------------------------------------------
+     * Merchant store-scoped influencer view (scope 5.1 — section 50).
+     * التاجر يرى المشاهير الذين روّجوا لمتجره/منتجاته — عرض فقط، لا تعديل.
+     * المصدر: TrackingLink — نفس ما يظهر في بطاقة المتجر والمنتج.
+     * ------------------------------------------------------------------- */
+    Route::middleware('throttle:store:medium')->group(function () {
+        Route::get('account/store/{store}/influencers', [MerchantInfluencerController::class, 'index'])
+            ->name('account.store.influencers.index');
+            
+        /* Campaigns (Merchant) */
+        Route::get('account/store/{store}/campaigns', [MerchantCampaignController::class, 'index'])
+            ->name('account.store.campaigns.index');
+        Route::post('account/store/{store}/campaigns', [MerchantCampaignController::class, 'store'])
+            ->name('account.store.campaigns.store');
+        Route::get('account/store/{store}/campaigns/{campaign}', [MerchantCampaignController::class, 'show'])
+            ->name('account.store.campaigns.show');
+        Route::put('account/store/{store}/campaigns/{campaign}', [MerchantCampaignController::class, 'update'])
+            ->name('account.store.campaigns.update');
+        Route::post('account/store/{store}/campaigns/{campaign}/publish', [MerchantCampaignController::class, 'publish'])
+            ->name('account.store.campaigns.publish');
+        Route::delete('account/store/{store}/campaigns/{campaign}', [MerchantCampaignController::class, 'destroy'])
+            ->name('account.store.campaigns.destroy');
+    });
+
+    /* Campaigns (Influencer) */
+    Route::get('account/influencer/campaigns', [InfluencerCampaignController::class, 'index'])
+        ->name('account.influencer.campaigns.index');
+    Route::get('account/influencer/campaigns/{campaign}/products', [InfluencerCampaignController::class, 'products'])
+        ->name('account.influencer.campaigns.products');
+    Route::get('account/influencer/tracking-links', [InfluencerTrackingLinkController::class, 'index'])
+        ->name('account.influencer.tracking-links.index');
+    Route::post('account/influencer/tracking-links', [InfluencerTrackingLinkController::class, 'store'])
+        ->name('account.influencer.tracking-links.store');
+    Route::get('account/influencer/commissions', [InfluencerCommissionController::class, 'index'])
+        ->name('account.influencer.commissions.index');
 
     Route::get('account/cart', [CartController::class, 'show'])->name('account.cart.show');
     Route::get('account/cart/count', [CartController::class, 'count'])->name('account.cart.count');

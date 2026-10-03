@@ -54,7 +54,7 @@ class ProductController extends Controller
     {
         $query = Product::query()
             ->active()
-            ->with(['store', 'brand', 'categories', 'images'])
+            ->with(['store', 'brand', 'categories', 'images', 'promoters.influencer.user'])
             ->whereHas('store', fn (Builder $store) => $store->where('status', 'active'));
 
         if (is_numeric($request->query('store_id'))) {
@@ -132,7 +132,7 @@ class ProductController extends Controller
         abort_unless($product->isActive() && $product->store->isActive(), 404);
 
         return ApiResponse::success(new ProductResource($product->loadMissing(
-            ['store', 'brand', 'categories', 'variants', 'images', 'videos'],
+            ['store', 'brand', 'categories', 'variants', 'images', 'videos', 'promoters.influencer.user'],
         )));
     }
 
@@ -175,7 +175,7 @@ class ProductController extends Controller
 
         $query = Product::query()
             ->active()
-            ->with(['store', 'brand', 'categories', 'images'])
+            ->with(['store', 'brand', 'categories', 'images', 'promoters.influencer.user'])
             ->whereHas('store', fn (Builder $store) => $store->where('status', 'active'))
             ->where('products.id', '!=', $product->id)
             ->where(function (Builder $q) use ($product, $categoryIds): void {

@@ -18,7 +18,7 @@ class AnalyticsController extends Controller
      * نقطة جمع الأحداث من الواجهات (قسم 97). الحدث لا يُدخل مباشرة؛ يُجزَّأ إلى
      * Job غير متزامن [2.5] ثم يُكتب في `analytics_events`، والاستجابة 202 تعني
      * القبول والتأجيل وليس الكتابة الفورية. الأنواع المقبولة: product_view,
-     * store_view, marketer_view, search, banner_impression, banner_click,
+     * store_view, influencer_view, search, banner_impression, banner_click,
      * add_to_cart, remove_from_cart, checkout_started, purchase, refund,
      * affiliate_click, follow, unfollow, favorite, review.
      *

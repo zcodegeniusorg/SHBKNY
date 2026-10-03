@@ -6,6 +6,8 @@ use App\Events\CacheInvalidated;
 use App\Support\Cache\CacheTags;
 use App\Support\Commerce\StoreScope;
 use App\Support\Commerce\StoreStatus;
+use App\Support\Influencers\InfluencerStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -80,6 +82,37 @@ class Store extends Model
     {
         return $this->hasMany(Brand::class);
     }
+
+    /**
+     * المشاهير الذين اختارهم هذا المتجر + قرارات التاجر عليهم (نطاق 5.1/5.2).
+     * كل صف حكمٌ يخص هذا المتجر وحده — لا أثر له على غيره [50].
+     */
+    public function influencers(): HasMany
+    {
+        return $this->hasMany(StoreInfluencer::class);
+    }
+
+    /**
+     * الحملات التسويقية التي أنشأها هذا المتجر للمشاهير.
+     * كل حملة تخص هذا المتجر وحده — لا أثر لها على غيره [50].
+     */
+    public function influencerCampaigns(): HasMany
+    {
+        return $this->hasMany(InfluencerCampaign::class);
+    }
+
+    /**
+     * مشاهير أنشأوا روابط تتبع لهذا المتجر (سواء للمتجر ككل أو لمنتج فيه).
+     * مصدر «ينصح به» في بطاقة المتجر — يظهر تلقائياً بمجرد إنشاء رابط التتبع.
+     * الأرباح تُحسب منفصلاً عند إتمام طلب عبر الرابط.
+     */
+    public function promoters(): HasMany
+    {
+        return $this->hasMany(TrackingLink::class, 'store_id')
+            ->whereHas('influencer', fn (Builder $q) => $q->where('status', InfluencerStatus::Active->value))
+            ->with('influencer');
+    }
+
 
     public function isFollowedBy(User $user): bool
     {

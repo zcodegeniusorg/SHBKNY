@@ -1,7 +1,7 @@
 export const ANALYTICS_EVENT_TYPES = [
   'product_view',
   'store_view',
-  'marketer_view',
+  'influencer_view',
   'search',
   'banner_impression',
   'banner_click',

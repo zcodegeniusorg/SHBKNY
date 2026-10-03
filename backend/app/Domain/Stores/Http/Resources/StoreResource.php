@@ -8,6 +8,7 @@ use App\Domain\Content\Http\Resources\PromoStripResource;
 use App\Domain\Stores\Services\StoreSectionService;
 use App\Domain\Stores\Services\StoreStorage;
 use App\Models\Store;
+use App\Support\Influencers\PromoterCard;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /** @mixin Store */
@@ -54,6 +55,17 @@ class StoreResource extends JsonResource
             'promo_strips' => $this->whenLoaded('promoStrips', fn () => PromoStripResource::collection($this->promoStrips)
             ),
             'brands' => $this->whenLoaded('brands', fn () => BrandResource::collection($this->brands)
+            ),
+            /*
+             * «ينصح به»: أي مشهور أنشأ رابط تتبع لهذا المتجر (store-level أو product-level)
+             * يظهر تلقائياً كمروج — دون الحاجة لموافقة التاجر.
+             * الأرباح تُحسب منفصلاً عند إتمام طلب من خلال رابط التتبع.
+             */
+            'promoters' => $this->whenLoaded('promoters', fn () => $this->promoters
+                ->filter(fn ($link) => $link->influencer !== null)
+                ->unique('influencer_id')
+                ->values()
+                ->map(fn ($link) => PromoterCard::make($link))
             ),
             'sections' => app(StoreSectionService::class)->sectionsFor($this->resource),
             'moderation_note' => ($canManage || $isOwner) ? $this->moderation_note : null,

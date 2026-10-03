@@ -49,6 +49,34 @@
         {{ store.description || 'لا يوجد وصف متاح لهذا المتجر.' }}
       </p>
 
+      <!-- المشاهير المروجين -->
+      <div v-if="store.promoters && store.promoters.length > 0" class="d-flex align-center mt-3 pt-3 border-t" style="min-height: 45px;">
+        <span class="text-caption text-slate-500 me-2" style="font-size: 10px !important;">ينصح به:</span>
+        <div class="d-flex align-center flex-wrap ga-1">
+          <div
+            v-for="(promoter, idx) in store.promoters.slice(0, 3)"
+            :key="idx"
+            class="promoter-avatar-wrap"
+            :title="promoter.display_name"
+            @click.prevent.stop="$router.push(`/${promoter.username}`)"
+          >
+            <img
+              v-if="promoterAvatar(promoter)"
+              :src="promoterAvatar(promoter)"
+              class="promoter-avatar-img"
+              :alt="promoter.display_name"
+              @error="onAvatarError"
+            />
+            <span v-else class="promoter-avatar-fallback">
+              <VIcon size="12">mdi-account</VIcon>
+            </span>
+          </div>
+          <div v-if="store.promoters.length > 3" class="text-caption text-primary ms-1" style="font-size: 10px !important;">
+            +{{ store.promoters.length - 3 }}
+          </div>
+        </div>
+      </div>
+
       <div class="d-flex align-center gap-4 mt-auto pt-4 border-t">
         <div class="d-flex align-center text-caption font-weight-medium text-slate-700">
           <VIcon size="16" color="primary" class="me-1">mdi-package-variant-closed</VIcon>
@@ -71,6 +99,7 @@
 
 <script setup lang="ts">
 import type { StoreCardData } from '~/types/merchant'
+import type { InfluencerCardRef } from '~/types/influencer'
 import { computed } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -98,6 +127,17 @@ const coverSrc = computed(
     || '/images/placeholders/store-cover.svg',
 )
 const logoSrc = computed(() => props.store.logo_url || assetUrl(props.store.logo_path))
+
+function promoterAvatar(promoter: InfluencerCardRef): string | undefined {
+  return assetUrl(promoter.avatar) || undefined
+}
+
+function onAvatarError(e: Event) {
+  const img = e.target as HTMLImageElement
+  img.style.display = 'none'
+  const fallback = img.nextElementSibling as HTMLElement | null
+  if (fallback) fallback.style.display = 'inline-flex'
+}
 </script>
 
 <style scoped>
@@ -173,4 +213,23 @@ const logoSrc = computed(() => props.store.logo_url || assetUrl(props.store.logo
 .border-t {
   border-top: 1px solid var(--shk-color-gray-200);
 }
+
+/* ─── Promoter Avatar ─── */
+.promoter-avatar-wrap {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid rgba(0, 36, 60, 0.12);
+  background: var(--shk-color-gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+.promoter-avatar-wrap:hover { transform: scale(1.15); z-index: 1; }
+.promoter-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.promoter-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; color: var(--shk-color-slate-500); }
 </style>

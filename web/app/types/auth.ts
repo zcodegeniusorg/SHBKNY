@@ -6,6 +6,11 @@ export interface AuthUser {
   email_verified_at: string | null
   phone_verified_at: string | null
   role: string
+  /**
+   * صاحب الحساب يملك ملف مشهور ⇒ تُعرض له روابط لوحة المشهور والحملات في
+   * الـnavbar. المشهور قد يكون عميلاً في نفس الوقت، فالحقل بديل عن دور.
+   */
+  has_influencer_profile?: boolean
   is_active: boolean
   locale: string
   currency: string

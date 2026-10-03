@@ -49,7 +49,14 @@ class StoreController extends Controller
      */
     private function buildIndexPayload(Request $request): array
     {
-        $query = Store::query()->where('status', StoreStatus::Active)->withCount('products');
+        $query = Store::query()->where('status', StoreStatus::Active)->withCount('products')
+            /*
+             * نحمّل `promoters` (TrackingLink) مباشرة بدلاً من `influencers` (StoreInfluencer).
+             * أي مشهور أنشأ رابط تتبع يظهر تلقائياً دون موافقة التاجر.
+             */
+            ->with(['promoters' => fn ($q) => $q->with('influencer')
+                ->whereHas('influencer', fn ($iq) => $iq->where('is_hidden', false)),
+            ]);
 
         AdminFilters::search($query, $request->query('search'), ['name', 'slug', 'description']);
 
@@ -112,9 +119,11 @@ class StoreController extends Controller
             'owner',
             'categories',
             'badges',
-            'banners' => fn ($q) => $q->active()->orderBy('sort_order')->orderByDesc('id'),
+            'banners'     => fn ($q) => $q->active()->orderBy('sort_order')->orderByDesc('id'),
             'promoStrips' => fn ($q) => $q->active()->current()->orderBy('sort_order')->orderByDesc('id'),
-            'brands' => fn ($q) => $q->active()->orderBy('name'),
+            'brands'      => fn ($q) => $q->active()->orderBy('name'),
+            'promoters'   => fn ($q) => $q->with('influencer')
+                ->whereHas('influencer', fn ($iq) => $iq->where('is_hidden', false)),
         ])
             ->loadCount(['products', 'followers']);
 

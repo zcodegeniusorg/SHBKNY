@@ -47,4 +47,38 @@ describe('http api() header merging', () => {
       Authorization: expect.anything(),
     })
   })
+
+  it('always sends credentials so the attribution cookie reaches the api', async () => {
+    /*
+     * كان `credentials: SPA_COOKIE ? 'include' : 'omit'`، ومع الوضع الافتراضي
+     * (Bearer و`NUXT_PUBLIC_SPA_COOKIE` غير مفعّل) المتصفح لم يكن يرسل
+     * `shbkny_inf_ref` مع `POST /account/orders` ⇒ صفر عمولة من أي طلب أتمّه
+     * متصفح حقيقي بعد نقر رابط تتبّع.
+     *
+     * `NUXT_PUBLIC_SPA_COOKIE` غير مضبوط في `web/.env`، فهذه الحالة مغطّاة.
+     */
+    await api('/api/v1/account/orders', { method: 'POST' })
+
+    const [, options] = lastCall()
+    expect(options.credentials).toBe('include')
+  })
+
+  it('sends credentials even for a guest request with no token', async () => {
+    window.localStorage.clear()
+
+    await api('/api/v1/stores')
+
+    const [, options] = lastCall()
+    expect(options.credentials).toBe('include')
+    expect(options.headers).not.toMatchObject({
+      Authorization: expect.anything(),
+    })
+  })
+
+  it('never sends a caller-supplied credentials mode', async () => {
+    await api('/api/v1/stores', { credentials: 'omit' })
+
+    const [, options] = lastCall()
+    expect(options.credentials).toBe('include')
+  })
 })

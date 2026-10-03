@@ -33,6 +33,29 @@
             </NuxtLink>
           </nav>
 
+          <!-- روابط سريعة للمشهور مباشرةً في الشريط -->
+          <ClientOnly>
+            <div v-if="isInfluencer" class="influencer-quicklinks d-none d-lg-flex align-center ms-2 ga-1">
+              <VDivider vertical class="mx-1" style="opacity:0.3;height:20px" />
+              <NuxtLink to="/account/influencer" class="iq-link" :class="{ 'iq-link--active': isActive({ to: '/account/influencer' }) }">
+                <VIcon size="14" class="me-1">mdi-star-circle-outline</VIcon>
+                لوحتي
+              </NuxtLink>
+              <NuxtLink to="/account/influencer?tab=links" class="iq-link" :class="{ 'iq-link--active': $route.query.tab === 'links' }">
+                <VIcon size="14" class="me-1">mdi-link-variant</VIcon>
+                روابطي
+              </NuxtLink>
+              <NuxtLink to="/campaigns" class="iq-link" :class="{ 'iq-link--active': isActive({ to: '/campaigns' }) }">
+                <VIcon size="14" class="me-1">mdi-bullhorn-outline</VIcon>
+                حملات
+              </NuxtLink>
+              <NuxtLink to="/account/influencer?tab=commissions" class="iq-link" :class="{ 'iq-link--active': $route.query.tab === 'commissions' }">
+                <VIcon size="14" class="me-1">mdi-cash-multiple</VIcon>
+                عمولاتي
+              </NuxtLink>
+            </div>
+          </ClientOnly>
+
           <VSpacer class="d-md-none" />
 
           <VBtn
@@ -137,6 +160,20 @@
                       </VListItem>
                     </template>
                     <VDivider v-if="isAdmin || isMerchant" class="my-2" />
+                    <template v-if="isInfluencer">
+                      <VListItem
+                        v-for="item in influencerNavItems"
+                        :key="item.to"
+                        :to="item.to"
+                        class="merchant-dropdown-item"
+                      >
+                        <template #prepend>
+                          <VIcon :icon="item.icon" color="accent" />
+                        </template>
+                        <VListItemTitle class="font-weight-bold">{{ item.label }}</VListItemTitle>
+                      </VListItem>
+                      <VDivider class="my-2" />
+                    </template>
                     <VListItem :to="'/account/profile'">
                       <template #prepend>
                         <VIcon icon="mdi-account-outline" />
@@ -244,6 +281,19 @@
                 </NuxtLink>
                 <VDivider class="my-3" />
               </template>
+              <template v-if="isInfluencer">
+                <div class="text-subtitle-1 font-weight-bold mb-1 mt-2">المشهور</div>
+                <NuxtLink
+                  v-for="item in influencerNavItems"
+                  :key="item.to"
+                  :to="item.to"
+                  :prefetch="false"
+                  class="drawer-link"
+                >
+                  {{ item.label }}
+                </NuxtLink>
+                <VDivider class="my-3" />
+              </template>
               <NuxtLink to="/account/profile" :prefetch="false" class="drawer-link">الملف الشخصي</NuxtLink>
               <NuxtLink to="/account/orders" :prefetch="false" class="drawer-link">طلباتي</NuxtLink>
               <NuxtLink to="/account/addresses" :prefetch="false" class="drawer-link">دفتر العناوين</NuxtLink>
@@ -321,11 +371,26 @@ const adminAllowedItems = computed(() =>
 const merchantNavItems: Array<{ label: string; to: string; icon: string }> = [
   { label: 'متجري', to: '/account/store', icon: 'mdi-store-outline' },
   { label: 'منتجات متجري', to: '/account/store/products', icon: 'mdi-package-variant-closed' },
+  { label: 'مؤثري المتجر', to: '/account/store/influencers', icon: 'mdi-account-star-outline' },
   { label: 'بانرات متجري', to: '/account/store/banners', icon: 'mdi-image-edit-outline' },
   { label: 'علامات متجري التجارية', to: '/account/store/brands', icon: 'mdi-tag-heart-outline' },
 ]
 
 const isMerchant = computed(() => authStore.user?.role === 'store')
+
+/*
+ * المشهور ليس دوراً: أي مستخدم قد يملك ملف مشهور. الحقل
+ * `has_influencer_profile` يأتي من `GET /auth/me` (UserResource) فيظهر
+ * الروابط فور تسجيل الدخول دون طلب إضافي لكل صفحة.
+ */
+const isInfluencer = computed(() => authStore.user?.has_influencer_profile === true)
+
+const influencerNavItems: Array<{ label: string; to: string; icon: string }> = [
+  { label: 'لوحة المشهور', to: '/account/influencer', icon: 'mdi-star-circle-outline' },
+  { label: 'الحملات الإعلانية', to: '/account/influencer?tab=campaigns', icon: 'mdi-bullhorn-outline' },
+  { label: 'روابط التتبع', to: '/account/influencer?tab=links', icon: 'mdi-link-variant' },
+  { label: 'العمولات', to: '/account/influencer?tab=commissions', icon: 'mdi-cash-multiple' },
+]
 
 const roleLabels: Record<string, string> = {
   super_admin: 'مدير عام',
@@ -348,7 +413,8 @@ const navItems = [
   { label: 'المتاجر', to: '/stores' },
   { label: 'العروض', to: '/offers' },
   { label: 'الأكثر مبيعًا', to: '/best-sellers' },
-  { label: 'المسوقون', to: '/marketers' },
+  { label: 'المشاهير', to: '/influencers' },
+  { label: 'الحملات', to: '/campaigns' },
 ]
 
 const langLabel = computed(() => (direction.language.value === 'ar' ? 'EN' : 'ع'))
@@ -634,6 +700,39 @@ function onQueryChange(value: string | number | null | undefined) {
 .merchant-dropdown-item:hover {
   background-color: var(--shk-color-accent-soft);
 }
+
+/* ─── Influencer Quick-links (inline in header) ─── */
+.influencer-quicklinks {
+  flex-shrink: 0;
+}
+
+.iq-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--shk-radius-full);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.iq-link:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.iq-link--active {
+  background: var(--shk-color-accent);
+  border-color: transparent;
+  color: #fff !important;
+}
+
 
 /* Navigation links */
 .nav-links {

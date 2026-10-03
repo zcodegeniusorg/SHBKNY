@@ -23,6 +23,7 @@ class PlaceOrderRequest extends FormRequest
             'address_id' => ['required', 'integer', 'min:1', 'exists:user_addresses,id'],
             'payment_method' => ['required', 'string', Rule::in(PaymentMethod::values())],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'tracking_ref' => ['sometimes', 'nullable', 'string', 'max:100'],
         ];
     }
 

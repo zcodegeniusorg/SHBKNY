@@ -33,6 +33,9 @@ class User extends Authenticatable
 
     public const string ROLE_STORE = 'store';
 
+    /** نطاق 5.1 — دور المشهور؛ إدارة ملفه تمرّ بملكية `user_id` لا بصلاحية. */
+    public const string ROLE_INFLUENCER = 'influencer';
+
     /**
      * Get the attributes that should be cast.
      *
@@ -93,6 +96,15 @@ class User extends Authenticatable
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    /**
+     * ملف المشهور المرتبط بهذا الحساب (نطاق 5.1) — واحد إلى واحد.
+     * `null` لمجرّد عميل، وهو الوضع الطبيعي لا خطأ [5.1].
+     */
+    public function influencer(): HasOne
+    {
+        return $this->hasOne(Influencer::class);
     }
 
     public function isActiveUser(): bool

@@ -14,7 +14,7 @@ enum AnalyticsEventType: string
 
     case StoreView = 'store_view';
 
-    case MarketerView = 'marketer_view';
+    case InfluencerView = 'influencer_view';
 
     case Search = 'search';
 

@@ -76,68 +76,75 @@
       location="start"
       class="merchant-drawer"
     >
-      <div class="sidebar-brand d-flex align-center ga-2 px-4 py-5">
-        <div class="brand-badge d-flex align-center justify-center">
-          <VIcon icon="mdi-store-outline" size="24" class="text-on-primary" />
+      <div class="drawer-inner">
+        <!-- Header -->
+        <div class="sidebar-brand d-flex align-center ga-2 px-4 py-5">
+          <div class="brand-badge d-flex align-center justify-center">
+            <VIcon icon="mdi-store-outline" size="24" class="text-on-primary" />
+          </div>
+          <NuxtLink to="/account/store" :prefetch="false" class="text-decoration-none">
+            <div class="text-white font-weight-bold brand-name">SHBKNY</div>
+            <div class="brand-caption">لوحة التاجر</div>
+          </NuxtLink>
         </div>
-        <NuxtLink to="/account/store" :prefetch="false" class="text-decoration-none">
-          <div class="text-white font-weight-bold brand-name">SHBKNY</div>
-          <div class="brand-caption">لوحة التاجر</div>
-        </NuxtLink>
-      </div>
 
-      <div class="sidebar-section-label">متجري</div>
+        <!-- Nav (scrollable) -->
+        <div class="nav-scroll-area">
+          <div class="sidebar-section-label">متجري</div>
 
-      <ClientOnly>
-        <VList density="comfortable" class="px-2">
-          <VListItem
-            v-for="item in navItems"
-            :key="item.to"
-            :to="item.to"
-            :active="isActive(item.to)"
-            active-class="merchant-nav-active"
-            rounded="lg"
-            class="merchant-nav-item"
-          >
-            <template #prepend>
-              <VIcon :icon="item.icon" size="20" class="nav-icon" />
-            </template>
-            <VListItemTitle class="font-weight-medium nav-title">{{ item.label }}</VListItemTitle>
-          </VListItem>
-        </VList>
-      </ClientOnly>
+          <ClientOnly>
+            <VList density="comfortable" class="px-2">
+              <VListItem
+                v-for="item in navItems"
+                :key="item.to"
+                :to="item.to"
+                :active="isActive(item.to)"
+                active-class="merchant-nav-active"
+                rounded="lg"
+                class="merchant-nav-item"
+              >
+                <template #prepend>
+                  <VIcon :icon="item.icon" size="20" class="nav-icon" />
+                </template>
+                <VListItemTitle class="font-weight-medium nav-title">{{ item.label }}</VListItemTitle>
+              </VListItem>
+            </VList>
+          </ClientOnly>
 
-      <div class="sidebar-section-label">المنصة</div>
+          <div class="sidebar-section-label">المنصة</div>
 
-      <ClientOnly>
-        <VList density="comfortable" class="px-2">
-          <VListItem
-            :to="storeSlug ? `/stores/${storeSlug}` : '/'"
-            active-class="merchant-nav-active"
-            rounded="lg"
-            class="merchant-nav-item"
-          >
-            <template #prepend>
-              <VIcon :icon="`${storeSlug ? 'mdi-open-in-new' : 'mdi-storefront-outline'}`" size="20" class="nav-icon" />
-            </template>
-            <VListItemTitle class="font-weight-medium nav-title">
-              {{ storeSlug ? 'عرض متجري للعملاء' : 'منصة شبكني' }}
-            </VListItemTitle>
-          </VListItem>
-          <VListItem to="/" active-class="merchant-nav-active" rounded="lg" class="merchant-nav-item">
-            <template #prepend>
-              <VIcon icon="mdi-view-grid-outline" size="20" class="nav-icon" />
-            </template>
-            <VListItemTitle class="font-weight-medium nav-title">تصفّح المتجر</VListItemTitle>
-          </VListItem>
-        </VList>
-      </ClientOnly>
+          <ClientOnly>
+            <VList density="comfortable" class="px-2">
+              <VListItem
+                :to="storeSlug ? `/stores/${storeSlug}` : '/'"
+                active-class="merchant-nav-active"
+                rounded="lg"
+                class="merchant-nav-item"
+              >
+                <template #prepend>
+                  <VIcon :icon="`${storeSlug ? 'mdi-open-in-new' : 'mdi-storefront-outline'}`" size="20" class="nav-icon" />
+                </template>
+                <VListItemTitle class="font-weight-medium nav-title">
+                  {{ storeSlug ? 'عرض متجري للعملاء' : 'منصة شبكني' }}
+                </VListItemTitle>
+              </VListItem>
+              <VListItem to="/" active-class="merchant-nav-active" rounded="lg" class="merchant-nav-item">
+                <template #prepend>
+                  <VIcon icon="mdi-view-grid-outline" size="20" class="nav-icon" />
+                </template>
+                <VListItemTitle class="font-weight-medium nav-title">تصفّح المتجر</VListItemTitle>
+              </VListItem>
+            </VList>
+          </ClientOnly>
+        </div>
 
-      <div class="sidebar-footer">
-        <NuxtLink to="/" :prefetch="false" class="footer-platform-link d-flex align-center ga-2">
-          <VIcon icon="mdi-storefront-outline" size="18" />
-          <span>العودة إلى المنصة</span>
-        </NuxtLink>
+        <!-- Footer -->
+        <div class="sidebar-footer">
+          <NuxtLink to="/" :prefetch="false" class="footer-platform-link d-flex align-center ga-2">
+            <VIcon icon="mdi-storefront-outline" size="18" />
+            <span>العودة إلى المنصة</span>
+          </NuxtLink>
+        </div>
       </div>
     </VNavigationDrawer>
 
@@ -195,6 +202,8 @@ const navItems = [
   { label: 'نظرة عامة', to: '/account/store', icon: 'mdi-store-outline' },
   { label: 'الطلبات', to: '/account/store/orders', icon: 'mdi-clipboard-text-outline' },
   { label: 'المنتجات', to: '/account/store/products', icon: 'mdi-package-variant-closed' },
+  { label: 'حملات المشاهير', to: '/account/store/campaigns', icon: 'mdi-bullhorn-outline' },
+  { label: 'مؤثري المتجر', to: '/account/store/influencers', icon: 'mdi-account-star-outline' },
   { label: 'بانرات المتجر', to: '/account/store/banners', icon: 'mdi-image-multiple-outline' },
   { label: 'شرائط الترويج', to: '/account/store/promo-strips', icon: 'mdi-message-badge-outline' },
   { label: 'علاماتي التجارية', to: '/account/store/brands', icon: 'mdi-tag-heart-outline' },
@@ -286,9 +295,38 @@ async function logout() {
   background: var(--shk-gradient-admin) !important;
 }
 
+/* flex column يملأ الـdrawer بالكامل */
+.drawer-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
 .sidebar-brand {
   border-bottom: 1px solid rgba(255, 255, 255, 0.10);
   padding-bottom: 1.125rem;
+  flex-shrink: 0;
+}
+
+/* منطقة التمرير: تأخذ ما تبقّى بين الـheader والـfooter */
+.nav-scroll-area {
+  flex: 1 1 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.18) transparent;
+}
+
+.nav-scroll-area::-webkit-scrollbar {
+  width: 4px;
+}
+.nav-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nav-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.18);
+  border-radius: 2px;
 }
 
 .brand-badge {
@@ -359,9 +397,7 @@ async function logout() {
 }
 
 .sidebar-footer {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
+  flex-shrink: 0;
   padding: 1rem 1.25rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(0, 0, 0, 0.12);

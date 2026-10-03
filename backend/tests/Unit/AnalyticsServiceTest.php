@@ -2,6 +2,7 @@
 
 use App\Domain\Analytics\Jobs\RecordAnalyticsEvent;
 use App\Support\Analytics\Analytics;
+use App\Support\Analytics\AnalyticsEventType;
 use Illuminate\Support\Facades\Queue;
 use InvalidArgumentException;
 
@@ -25,19 +26,21 @@ test('Analytics::track rejects unknown event types', function () {
         ->toThrow(InvalidArgumentException::class);
 });
 
-test('every documented event type is accepted by Analytics::track', function () {
+test('every declared event type is accepted by Analytics::track', function () {
     Queue::fake();
 
-    $types = [
-        'product_view', 'store_view', 'marketer_view', 'search',
-        'banner_impression', 'banner_click', 'add_to_cart', 'remove_from_cart',
-        'checkout_started', 'purchase', 'refund', 'affiliate_click',
-        'follow', 'unfollow', 'favorite', 'review',
-    ];
+    /*
+     * القائمة تُشتقّ من الـenum لا تُكتب يدويًا: نسخُها يدويًا هو ما سمح
+     * بـ`marketer_view` أن ينحرف عن `AnalyticsEventType` بصمت.
+     */
+    $types = array_map(
+        static fn (AnalyticsEventType $case): string => $case->value,
+        AnalyticsEventType::cases(),
+    );
 
     foreach ($types as $type) {
         Analytics::track($type);
     }
 
-    Queue::assertPushed(RecordAnalyticsEvent::class, 16);
+    Queue::assertPushed(RecordAnalyticsEvent::class, count($types));
 });

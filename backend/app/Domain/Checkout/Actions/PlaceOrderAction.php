@@ -4,11 +4,13 @@ namespace App\Domain\Checkout\Actions;
 
 use App\Domain\Checkout\Data\CheckoutLine;
 use App\Domain\Users\Models\UserAddress;
+use App\Models\InfluencerCampaign;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Store;
+use App\Models\TrackingLink;
 use App\Models\User;
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
@@ -16,6 +18,7 @@ use App\Support\Commerce\Money;
 use App\Support\Commerce\OrderStatus;
 use App\Support\Commerce\PaymentMethod;
 use App\Support\Commerce\PaymentStatus;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -35,11 +38,30 @@ final class PlaceOrderAction
     ) {}
 
     /**
+     * مرجع الإسناد للطلب: كوكي التتبع أولاً ثم جسم الطلب.
+     *
+     * الكوكي هو الموثوق في الإنتاج، لأنه يكتبه الخادم نفسه في
+     * `GET /track/{code}` من متصفح الزائر. `tracking_ref` في جسم الطلب
+     * fallback للاختبارات وللعمل من خارج المتصفح.
+     */
+    private function resolveTrackingRef(array $data, Request $request): ?string
+    {
+        $fromBody = $data['tracking_ref'] ?? null;
+        $fromCookie = $request->cookie(config('influencers.attribution.cookie_name'));
+
+        return $fromCookie ?: ($fromBody ?: null);
+    }
+
+    /**
      * @param  array{address_id: int, payment_method: string, notes?: ?string}  $data
      */
-    public function execute(User $user, array $data): Order
+    public function execute(User $user, array $data, ?Request $request = null): Order
     {
-        return DB::transaction(function () use ($user, $data): Order {
+        $request ??= app(Request::class);
+
+        $ref = $this->resolveTrackingRef($data, $request);
+
+        return DB::transaction(function () use ($user, $data, $ref): Order {
             $cart = $user->cart()->first();
 
             if ($cart === null || $cart->items()->count() === 0) {
@@ -88,18 +110,20 @@ final class PlaceOrderAction
                 throw new ApiException(ErrorCode::VALIDATION_ERROR, 'سلة التسوق فارغة.');
             }
 
-            return $this->createOrder($user, $address, $data, $groups);
+            return $this->createOrder($user, $address, $data, $groups, $ref);
         });
     }
 
     /**
      * @param  array<int, array{store: Store, lines: array<int, CheckoutLine>}>  $groups
+     * @param  string|null  $ref  كود رابط التتبع للإسناد، أو `null` بلا إسناد.
      */
     private function createOrder(
         User $user,
         UserAddress $address,
         array $data,
         array $groups,
+        ?string $ref = null,
     ): Order {
         $method = PaymentMethod::from($data['payment_method']);
         $shippingFeeMinor = $this->totals->shippingFeeMinor();
@@ -172,6 +196,44 @@ final class PlaceOrderAction
             $order->shipping_fee_minor += $calculated->shippingFeeMinor;
             $order->discount_minor += $calculated->discountMinor;
             $order->total_minor += $calculated->totalMinor;
+
+            /*
+             * الإسناد: كوكي `shbkny_inf_ref` الذي يكتبه `GET /track/{code}`
+             * هو المصدر الموثوق — الطلب المُرسَل من متصفح الزائر نفسه.
+             * `tracking_ref` في جسم الطلب fallback للاختبارات/APIs، وهو
+             * ما كان relied-upon وحده قبل الربط، فلم تكن أي عمولة تُنتج.
+             */
+            if ($ref !== null) {
+                $link = TrackingLink::where('code', $ref)->first();
+                if ($link) {
+                    // Check if campaign applies to this store
+                    // Just simple logic for now: campaign store == subOrder store
+                    $campaign = $link->influencer_campaign_id ? InfluencerCampaign::find($link->influencer_campaign_id) : null;
+                    if ($campaign && $campaign->store_id === $subOrder->store_id && $campaign->status === 'active') {
+                        $commissionValue = 0;
+                        if ($campaign->commission_type === 'percentage') {
+                            /*
+                             * النسبة مُدخلة ×100 (نقاط أساس): 1000 = 10%. وهو
+                             * ما تعرضه الواجهة (`value / 100%`) وما تصفه
+                             * حقلها «نسبة×100». القسمة على 100 هنا كانت
+                             * تضاعف العمولة 100 ضعف.
+                             */
+                            $commissionValue = (int) round($subOrder->subtotal_minor * ($campaign->commission_value_minor / 10000));
+                        } else {
+                            $commissionValue = $campaign->commission_value_minor;
+                        }
+
+                        $subOrder->commissions()->create([
+                            'influencer_id' => $link->influencer_id,
+                            'order_id' => $order->id,
+                            'influencer_campaign_id' => $campaign->id,
+                            'status' => 'pending',
+                            'type' => $campaign->commission_type,
+                            'value_minor' => $commissionValue,
+                        ]);
+                    }
+                }
+            }
         }
 
         $order->forceFill([

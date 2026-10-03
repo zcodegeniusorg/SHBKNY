@@ -20,7 +20,8 @@
           <a href="#admin" class="guide-toc-link">٥. لوحة الإدارة</a>
           <a href="#payments" class="guide-toc-link">٦. الدفع وحالات الطلب</a>
           <a href="#accounts" class="guide-toc-link">٧. إدارة الحساب</a>
-          <a href="#faq" class="guide-toc-link">٨. أسئلة شائعة أثناء الاختبار</a>
+          <a href="#influencers" class="guide-toc-link guide-toc-highlight">٨. نظام المشاهير — الدورة الكاملة ✦</a>
+          <a href="#faq" class="guide-toc-link">٩. أسئلة شائعة أثناء الاختبار</a>
         </div>
       </BaseCard>
 
@@ -356,9 +357,325 @@
         </VRow>
       </section>
 
-      <!-- ٨. أسئلة شائعة -->
+      <!-- ٨. نظام المشاهير -->
+      <section id="influencers" class="guide-section">
+        <div class="d-flex align-center gap-3 mb-6">
+          <div class="influencer-section-badge">
+            <VIcon size="28" color="white">mdi-account-star</VIcon>
+          </div>
+          <div>
+            <h2 class="text-h5 font-weight-bold mb-0">٨. نظام المشاهير — الدورة الكاملة</h2>
+            <p class="text-body-2 text-slate-600 mb-0">كيف يعمل التسويق بالمؤثرين من البداية للنهاية — لكل الأدوار.</p>
+          </div>
+        </div>
+
+        <!-- ما هو المشهور -->
+        <BaseCard class="pa-5 mb-4 influencer-overview-card">
+          <div class="d-flex align-center gap-2 mb-3">
+            <VIcon color="accent" size="20">mdi-information-outline</VIcon>
+            <h3 class="font-weight-bold">ما هو المشهور في شبكني؟</h3>
+          </div>
+          <p class="text-body-2 text-slate-700 mb-0">
+            المشهور هو شخصية عامة أو مؤثر يروّج لمتاجر ومنتجات المنصة مقابل عمولة على كل عملية بيع تتم عبر رابط التتبع الخاص به.
+            الملف العام مستقل تمامًا عن حساب المستخدم — له دورة حياة خاصة (<code>status</code>) وخصوصية عامة.
+            يظهر في صفحة «المشاهير» <code>/influencers</code> وفي بطاقة كل متجر أو منتج يروّج له.
+          </p>
+        </BaseCard>
+
+        <!-- دورة الحياة -->
+        <div class="guide-flow-bar mb-4">
+          <div class="guide-flow-step">
+            <VIcon size="18" color="white">mdi-pencil-plus</VIcon>
+            <span>إنشاء الملف</span>
+          </div>
+          <VIcon size="16" color="slate-400">mdi-chevron-left</VIcon>
+          <div class="guide-flow-step">
+            <VIcon size="18" color="white">mdi-check-decagram</VIcon>
+            <span>اعتماد الأدمن</span>
+          </div>
+          <VIcon size="16" color="slate-400">mdi-chevron-left</VIcon>
+          <div class="guide-flow-step">
+            <VIcon size="18" color="white">mdi-link-variant</VIcon>
+            <span>رابط تتبع</span>
+          </div>
+          <VIcon size="16" color="slate-400">mdi-chevron-left</VIcon>
+          <div class="guide-flow-step">
+            <VIcon size="18" color="white">mdi-cart-arrow-right</VIcon>
+            <span>بيع عبر الرابط</span>
+          </div>
+          <VIcon size="16" color="slate-400">mdi-chevron-left</VIcon>
+          <div class="guide-flow-step">
+            <VIcon size="18" color="white">mdi-cash-multiple</VIcon>
+            <span>عمولة</span>
+          </div>
+        </div>
+
+        <VRow>
+          <!-- ١ — إنشاء ملف المشهور -->
+          <VCol cols="12" md="6">
+            <BaseCard class="pa-5 h-100">
+              <div class="d-flex align-center gap-2 mb-3">
+                <VIcon color="primary" size="20">mdi-account-plus-outline</VIcon>
+                <h3 class="font-weight-bold">١ — إنشاء الملف (الأدمن)</h3>
+              </div>
+              <p class="text-body-2 text-slate-600 mb-3">
+                المشهور لا يُنشأ بالتسجيل المعتاد — الأدمن يُنشئه من لوحة التحكم
+                <code>/admin/influencers</code> ثم يُرسل رابط الاستلام للمشهور.
+              </p>
+              <ul class="guide-list">
+                <li>الأدمن يُدخل: الاسم، اليوزر، التخصص (niche)، المنصة الرئيسية، عدد المتابعين، نسبة التفاعل</li>
+                <li>الحالة تبدأ <code>pending</code> ثم تصبح <code>active</code> بعد الاعتماد</li>
+                <li>يمكن تمييز المشهور (<code>is_featured</code>) أو إخفاؤه (<code>is_hidden</code>) على مستوى المنصة</li>
+                <li>ترتيب العرض يدوي عبر <code>platform_rank</code></li>
+              </ul>
+            </BaseCard>
+          </VCol>
+
+          <!-- ٢ — استلام الملف (المشهور) -->
+          <VCol cols="12" md="6">
+            <BaseCard class="pa-5 h-100">
+              <div class="d-flex align-center gap-2 mb-3">
+                <VIcon color="accent" size="20">mdi-account-key-outline</VIcon>
+                <h3 class="font-weight-bold">٢ — استلام الملف (المشهور)</h3>
+              </div>
+              <p class="text-body-2 text-slate-600 mb-3">
+                المشهور يستلم ملفه بالدخول على <code>/account/influencer</code> والضغط على «استلام الملف».
+              </p>
+              <ul class="guide-list">
+                <li>ربط الملف بحساب المستخدم المسجّل (<code>claim</code>)</li>
+                <li>بعد الاستلام: تعديل البيو، الصورة الشخصية، الغلاف، الروابط الاجتماعية</li>
+                <li>ملف عام على <code>/{@username}</code> يظهر للجميع</li>
+                <li>الملف «غير مستلم» يظهر بمعلومات الأدمن حتى يستلمه صاحبه</li>
+              </ul>
+            </BaseCard>
+          </VCol>
+
+          <!-- ٣ — الملف العام -->
+          <VCol cols="12" md="6">
+            <BaseCard class="pa-5 h-100">
+              <div class="d-flex align-center gap-2 mb-3">
+                <VIcon color="secondary" size="20">mdi-card-account-details-outline</VIcon>
+                <h3 class="font-weight-bold">٣ — الملف العام للمشهور</h3>
+              </div>
+              <p class="text-body-2 text-slate-600 mb-3">
+                صفحة <code>/{@username}</code> — تظهر لأي زائر إن كان الملف نشطًا وغير مخفي.
+              </p>
+              <ul class="guide-list">
+                <li>الاسم، البيو، الصورة، الغلاف، التخصص (niche)</li>
+                <li>شارة التوثيق <code>is_verified</code> إن اعتمدها الأدمن</li>
+                <li>عدد المتابعين ونسبة التفاعل والمنصة الرئيسية</li>
+                <li>روابط التواصل الاجتماعي (مولَّدة من معرّفات، لا تُخزَّن كروابط مباشرة)</li>
+                <li>مجموعات المنتجات (<strong>Collections</strong>) التي يُنشئها المشهور</li>
+                <li>التصنيفات المرتبطة بملفه</li>
+              </ul>
+            </BaseCard>
+          </VCol>
+
+          <!-- ٤ — روابط التتبع -->
+          <VCol cols="12" md="6">
+            <BaseCard class="pa-5 h-100">
+              <div class="d-flex align-center gap-2 mb-3">
+                <VIcon color="warning" size="20">mdi-link-plus</VIcon>
+                <h3 class="font-weight-bold">٤ — رابط التتبع (Tracking Link)</h3>
+              </div>
+              <p class="text-body-2 text-slate-600 mb-3">
+                المشهور يُنشئ رابط تتبع مخصص لمتجر أو منتج محدد — هذا الرابط هو مصدر عمولته.
+              </p>
+              <ul class="guide-list">
+                <li>من <code>/account/influencer/tracking-links</code></li>
+                <li>رابط يخص متجرًا كاملًا أو منتجًا محددًا</li>
+                <li>كل نقرة تُسجَّل (<code>tracking_clicks</code>) مع: IP، جهاز، مصدر، كوكي لمدة 30 يومًا</li>
+                <li>إذا أتم المستخدم شراءً خلال 30 يومًا عبر هذا الرابط → تُحسب عمولة</li>
+                <li>بمجرد إنشاء الرابط: يظهر المشهور تلقائيًا في بطاقة المتجر / المنتج كـ«ينصح به»</li>
+              </ul>
+            </BaseCard>
+          </VCol>
+
+          <!-- ٥ — الحملات -->
+          <VCol cols="12" md="6">
+            <BaseCard class="pa-5 h-100">
+              <div class="d-flex align-center gap-2 mb-3">
+                <VIcon color="error" size="20">mdi-bullhorn-outline</VIcon>
+                <h3 class="font-weight-bold">٥ — الحملات التسويقية (Campaigns)</h3>
+              </div>
+              <p class="text-body-2 text-slate-600 mb-3">
+                التاجر يُنشئ حملة يدعو فيها المشاهير للترويج لمنتجات أو متجره مقابل عمولة محددة.
+              </p>
+              <div class="mb-3">
+                <p class="text-caption font-weight-bold text-primary mb-1">التاجر يستطيع:</p>
+                <ul class="guide-list">
+                  <li>إنشاء حملة من <code>/account/store/campaigns</code></li>
+                  <li>تحديد: العنوان، الوصف، نسبة العمولة %, نوع العمولة (ثابتة/نسبة), تاريخ الانتهاء</li>
+                  <li>ربط منتجات محددة بالحملة أو جعلها لكل المتجر</li>
+                  <li>تفعيل/إيقاف الحملة في أي وقت</li>
+                </ul>
+              </div>
+              <div>
+                <p class="text-caption font-weight-bold text-accent mb-1">المشهور يستطيع:</p>
+                <ul class="guide-list">
+                  <li>تصفح الحملات المتاحة من <code>/account/influencer/campaigns</code></li>
+                  <li>رؤية المنتجات المرتبطة بكل حملة</li>
+                  <li>إنشاء رابط تتبع مرتبط بالحملة مباشرة</li>
+                </ul>
+              </div>
+            </BaseCard>
+          </VCol>
+
+          <!-- ٦ — العمولات -->
+          <VCol cols="12" md="6">
+            <BaseCard class="pa-5 h-100">
+              <div class="d-flex align-center gap-2 mb-3">
+                <VIcon color="success" size="20">mdi-cash-check</VIcon>
+                <h3 class="font-weight-bold">٦ — العمولات (Commissions)</h3>
+              </div>
+              <p class="text-body-2 text-slate-600 mb-3">
+                عند اكتمال بيع عبر رابط تتبع المشهور تُحسب عمولة تلقائيًا.
+              </p>
+              <ul class="guide-list">
+                <li>المشهور يرى عمولاته من <code>/account/influencer/commissions</code></li>
+                <li>كل عمولة مرتبطة بطلب محدد + رابط تتبع + حملة (إن وجدت)</li>
+                <li>الحالات: <code>pending</code> → <code>confirmed</code> → <code>paid</code></li>
+                <li>إن أُلغي الطلب أو استُرد: تُلغى العمولة تلقائيًا</li>
+                <li>التسوية المالية (السحب) مؤجّلة للمرحلة القادمة</li>
+              </ul>
+            </BaseCard>
+          </VCol>
+
+          <!-- ٧ — مجموعات المنتجات -->
+          <VCol cols="12" md="6">
+            <BaseCard class="pa-5 h-100">
+              <div class="d-flex align-center gap-2 mb-3">
+                <VIcon color="purple" size="20">mdi-collage</VIcon>
+                <h3 class="font-weight-bold">٧ — مجموعات المنتجات (Collections)</h3>
+              </div>
+              <p class="text-body-2 text-slate-600 mb-3">
+                المشهور يُنشئ مجموعات منتجات مُختارة تظهر في ملفه العام — كقوائم «توصياتي».
+              </p>
+              <ul class="guide-list">
+                <li>كل مجموعة لها عنوان ووصف وترتيب</li>
+                <li>يضيف لها منتجات من أي متجر في المنصة</li>
+                <li>تظهر في صفحة <code>/{@username}</code> للزوار</li>
+                <li>المشتري ينقر المنتج من مجموعة المشهور → يحتسب عبر رابط التتبع</li>
+              </ul>
+            </BaseCard>
+          </VCol>
+
+          <!-- ٨ — ما يراه التاجر -->
+          <VCol cols="12" md="6">
+            <BaseCard class="pa-5 h-100">
+              <div class="d-flex align-center gap-2 mb-3">
+                <VIcon color="primary" size="20">mdi-store-eye-outline</VIcon>
+                <h3 class="font-weight-bold">٨ — ما يراه التاجر</h3>
+              </div>
+              <p class="text-body-2 text-slate-600 mb-3">
+                التاجر لا يضيف ولا يحذف مشاهير — يرى فقط من روّج له تلقائيًا.
+              </p>
+              <ul class="guide-list">
+                <li>
+                  <strong>صفحة «المشاهير المروّجون»</strong> من <code>/account/store/influencers</code>:
+                  يعرض كل مشهور أنشأ رابط تتبع للمتجر أو أي منتج فيه
+                </li>
+                <li>نفس المشاهير الذين يظهرون في بطاقة المتجر العامة</li>
+                <li>يرى الاسم، اليوزر، التخصص، عدد المتابعين — <strong>عرض فقط</strong></li>
+                <li>إنشاء حملات من <code>/account/store/campaigns</code> لجذب مزيد من المشاهير</li>
+              </ul>
+            </BaseCard>
+          </VCol>
+
+          <!-- ٩ — دور الأدمن -->
+          <VCol cols="12">
+            <BaseCard class="pa-5">
+              <div class="d-flex align-center gap-2 mb-3">
+                <VIcon color="info" size="20">mdi-shield-star-outline</VIcon>
+                <h3 class="font-weight-bold">٩ — دور الأدمن في نظام المشاهير</h3>
+              </div>
+              <VRow>
+                <VCol cols="12" md="4">
+                  <p class="text-caption font-weight-bold text-primary mb-2">إدارة الملفات</p>
+                  <ul class="guide-list">
+                    <li>إنشاء ملف مشهور جديد من <code>/admin/influencers</code></li>
+                    <li>تعديل بيانات أي مشهور (حالة، تصنيف، tier، نسبة تفاعل)</li>
+                    <li>إخفاء/إظهار المشهور على مستوى المنصة كاملة</li>
+                    <li>تمييز المشهور (<code>is_featured</code>) ليظهر أولًا</li>
+                    <li>ضبط الترتيب اليدوي (<code>platform_rank</code>)</li>
+                    <li>منح شارة التوثيق أو سحبها</li>
+                  </ul>
+                </VCol>
+                <VCol cols="12" md="4">
+                  <p class="text-caption font-weight-bold text-accent mb-2">حالات المشهور</p>
+                  <ul class="guide-list">
+                    <li><code>pending</code> — بانتظار الاعتماد</li>
+                    <li><code>active</code> — مرئي، يستطيع الترويج</li>
+                    <li><code>suspended</code> — موقوف مؤقتًا</li>
+                    <li><code>rejected</code> — مرفوض</li>
+                    <li>تغيير الحالة يُسجَّل في <code>influencer_status_history</code></li>
+                    <li>الملف يظهر للعامة فقط عند <code>active + !is_hidden</code></li>
+                  </ul>
+                </VCol>
+                <VCol cols="12" md="4">
+                  <p class="text-caption font-weight-bold text-success mb-2">ما يراه الأدمن فقط</p>
+                  <ul class="guide-list">
+                    <li>قائمة كل المشاهير بما فيهم المخفيون والمعلّقون</li>
+                    <li>سجل تغييرات الحالة بالتواريخ والأسباب</li>
+                    <li>ملف المشهور قبل استلامه (unclaimed)</li>
+                    <li>إعداد نسب العمولة الافتراضية</li>
+                  </ul>
+                </VCol>
+              </VRow>
+            </BaseCard>
+          </VCol>
+
+          <!-- ١٠ — ما يراه العميل -->
+          <VCol cols="12">
+            <BaseCard class="pa-5 influencer-customer-card">
+              <div class="d-flex align-center gap-2 mb-3">
+                <VIcon color="accent" size="20">mdi-eye-outline</VIcon>
+                <h3 class="font-weight-bold">١٠ — ما يراه العميل (الزائر)</h3>
+              </div>
+              <VRow>
+                <VCol cols="12" md="3">
+                  <div class="guide-customer-block">
+                    <VIcon color="primary" size="18" class="mb-1">mdi-home-outline</VIcon>
+                    <p class="text-caption font-weight-bold mb-1">الصفحة الرئيسية</p>
+                    <p class="text-caption text-slate-600">قسم «المشاهير» يعرض المشاهير النشطين المميّزين من الأدمن</p>
+                  </div>
+                </VCol>
+                <VCol cols="12" md="3">
+                  <div class="guide-customer-block">
+                    <VIcon color="primary" size="18" class="mb-1">mdi-store-outline</VIcon>
+                    <p class="text-caption font-weight-bold mb-1">بطاقة المتجر</p>
+                    <p class="text-caption text-slate-600">أيقونات المشاهير «ينصح به» في أسفل البطاقة — كل مشهور أنشأ رابطًا للمتجر</p>
+                  </div>
+                </VCol>
+                <VCol cols="12" md="3">
+                  <div class="guide-customer-block">
+                    <VIcon color="primary" size="18" class="mb-1">mdi-package-variant-closed</VIcon>
+                    <p class="text-caption font-weight-bold mb-1">صفحة المنتج</p>
+                    <p class="text-caption text-slate-600">قسم «ينصح به» يعرض بطاقات المشاهير الذين يروّجون لهذا المنتج بالتحديد</p>
+                  </div>
+                </VCol>
+                <VCol cols="12" md="3">
+                  <div class="guide-customer-block">
+                    <VIcon color="primary" size="18" class="mb-1">mdi-account-star-outline</VIcon>
+                    <p class="text-caption font-weight-bold mb-1">ملف المشهور</p>
+                    <p class="text-caption text-slate-600">الضغط على أيقونة المشهور → صفحة ملفه العام + مجموعاته + منتجاته الموصى بها</p>
+                  </div>
+                </VCol>
+              </VRow>
+              <div class="mt-4 pa-3 influencer-tip-box">
+                <VIcon color="warning" size="16" class="me-1">mdi-lightbulb-outline</VIcon>
+                <span class="text-caption text-slate-700">
+                  <strong>كيف تعمل الكوكي:</strong> عند نقر رابط التتبع تُخزَّن كوكي لمدة 30 يومًا — إن أكمل الزائر شراءً في هذه الفترة تُحسب العمولة للمشهور تلقائيًا حتى لو أغلق المتصفح وعاد لاحقًا.
+                </span>
+              </div>
+            </BaseCard>
+          </VCol>
+        </VRow>
+      </section>
+
+      <!-- ٩. أسئلة شائعة -->
       <section id="faq" class="guide-section">
-        <h2 class="text-h5 font-weight-bold mb-4">٨. أسئلة شائعة أثناء الاختبار</h2>
+        <h2 class="text-h5 font-weight-bold mb-4">٩. أسئلة شائعة أثناء الاختبار</h2>
         <VExpansionPanels variant="accordion">
           <VExpansionPanel title="أين أتحكم بأقسام متجري؟">
             <VExpansionPanelText>
@@ -416,6 +733,14 @@ const today = new Date().toISOString().slice(0, 10)
   text-decoration: underline;
 }
 
+.guide-toc-highlight {
+  color: var(--shk-color-primary);
+  background: var(--shk-color-primary-soft);
+  border-radius: var(--shk-radius-sm);
+  padding: 0.2rem 0.5rem;
+  border-inline-start: 3px solid var(--shk-color-primary);
+}
+
 .guide-section {
   margin-bottom: var(--shk-space-5xl);
   padding-top: var(--shk-space-md);
@@ -430,5 +755,70 @@ const today = new Date().toISOString().slice(0, 10)
 
 .guide-list li {
   margin-bottom: 0.25rem;
+}
+
+/* ─── Influencer Section ─── */
+.influencer-section-badge {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: var(--shk-radius-xl);
+  background: linear-gradient(135deg, var(--shk-color-primary), var(--shk-color-accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(0, 160, 187, 0.35);
+}
+
+.influencer-overview-card {
+  border-inline-start: 4px solid var(--shk-color-accent) !important;
+  background: var(--shk-color-accent-soft) !important;
+}
+
+.influencer-customer-card {
+  border: 1.5px solid var(--shk-color-primary-soft) !important;
+}
+
+/* دورة الحياة */
+.guide-flow-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.875rem 1.25rem;
+  background: linear-gradient(135deg, var(--shk-color-primary), var(--shk-color-accent));
+  border-radius: var(--shk-radius-lg);
+}
+
+.guide-flow-step {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: white;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: rgba(255,255,255,0.15);
+  border-radius: var(--shk-radius-md);
+  padding: 0.3rem 0.625rem;
+}
+
+.guide-customer-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.875rem;
+  border-radius: var(--shk-radius-md);
+  background: var(--shk-color-surface-soft);
+  border: 1px solid rgba(0,0,0,0.06);
+  height: 100%;
+}
+
+.influencer-tip-box {
+  background: rgba(255, 183, 77, 0.10);
+  border-radius: var(--shk-radius-md);
+  border: 1px solid rgba(255, 183, 77, 0.3);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
 }
 </style>

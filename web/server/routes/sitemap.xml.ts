@@ -15,6 +15,11 @@ interface ProductItem {
   updated_at?: string | null
 }
 
+interface InfluencerItem {
+  username: string
+  updated_at?: string | null
+}
+
 function escapeXml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
@@ -79,6 +84,17 @@ export default defineEventHandler(async (event) => {
   try {
     const products = await fetchAll<ProductItem>('/api/v1/products?')
     for (const product of products) add(`products/${product.public_id}`, product.updated_at ?? undefined)
+  } catch {
+    // تجاهل
+  }
+
+  // المشاهير — `/{@username}` [63/13].
+  // نأخذ `is_hidden=false` من الفلترة الجاهزة على الخادم (`visible()`)،
+  // فلا يُفهرس ملف مخفي أو موقوف. و`sort=joined` والأحدث أولاً يرفع
+  // الملفات الجديدة إلى أول صفحة بدل أن تدفع القديمة خارج الحد.
+  try {
+    const influencers = await fetchAll<InfluencerItem>('/api/v1/influencers?sort=joined')
+    for (const influencer of influencers) add(influencer.username, influencer.updated_at ?? undefined)
   } catch {
     // تجاهل
   }

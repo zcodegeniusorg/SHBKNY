@@ -31,6 +31,8 @@ export type AdminPermission =
   | 'catalog.manage'
   | 'home_sections.view'
   | 'home_sections.manage'
+  | 'influencers.view'
+  | 'influencers.manage'
 
 export const ALL_ADMIN_PERMISSIONS: readonly AdminPermission[] = [
   'users.view',
@@ -54,6 +56,8 @@ export const ALL_ADMIN_PERMISSIONS: readonly AdminPermission[] = [
   'catalog.manage',
   'home_sections.view',
   'home_sections.manage',
+  'influencers.view',
+  'influencers.manage',
 ]
 
 /**
@@ -84,6 +88,7 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
     'permissions.view',
     'stores.view',
     'stores.manage',
+    'influencers.view',
   ],
   marketing: [
     'users.view',
@@ -93,6 +98,8 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
     'roles.view',
     'permissions.view',
     'home_sections.view',
+    'influencers.view',
+    'influencers.manage',
   ],
   store_management: [
     'users.view',
@@ -107,6 +114,8 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
     'catalog.view',
     'catalog.manage',
     'home_sections.view',
+    // مطابقة `RolePermissionSeeder`: مدير المتجر يشوف المشاهير ولا يديرهم.
+    'influencers.view',
   ],
 }
 

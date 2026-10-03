@@ -10,6 +10,7 @@ import BaseRating from '../../app/components/base/BaseRating.vue'
 import BaseSelect from '../../app/components/base/BaseSelect.vue'
 import BaseSkeleton from '../../app/components/base/BaseSkeleton.vue'
 import BaseTextField from '../../app/components/base/BaseTextField.vue'
+import LoadingOverlay from '../../app/components/base/LoadingOverlay.vue'
 import HomeSectionBox from '../../app/components/feature/HomeSectionBox.vue'
 import SectionHeading from '../../app/components/feature/SectionHeading.vue'
 import { createTestVuetify } from './vuetify'
@@ -27,6 +28,7 @@ export const baseComponents = {
   BaseSelect,
   BaseSkeleton,
   BaseTextField,
+  LoadingOverlay,
   HomeSectionBox,
   SectionHeading,
 }
