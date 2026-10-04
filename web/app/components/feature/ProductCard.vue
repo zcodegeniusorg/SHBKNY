@@ -71,10 +71,10 @@
               {{ displayPrice(product.price, product.currency) }}
             </span>
             <span
-              v-if="(product.price_prev_minor ?? 0) > 0 && (product.discount_percent ?? 0) > 0"
+              v-if="product.price_prev && Number(product.price_prev) > 0 && (product.discount_percent ?? 0) > 0"
               class="product-price-prev"
             >
-              {{ displayPrice(Math.round((product.price_prev_minor ?? 0) / 100), product.currency) }}
+              {{ displayPrice(product.price_prev, product.currency) }}
             </span>
           </div>
 

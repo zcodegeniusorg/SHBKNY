@@ -37,7 +37,7 @@ const props = withDefaults(
     subtitle: 'خصومات محدودة بوقت — بادر بالشراء',
     to: '/products?sort=offers',
     label: 'كل العروض',
-    badge: null,
+    badge: 'عرض اليوم',
     endsAt: null,
     countdownIcon: 'mdi-timer-sand',
   },
