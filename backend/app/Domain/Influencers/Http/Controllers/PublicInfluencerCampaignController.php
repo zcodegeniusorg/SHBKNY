@@ -17,14 +17,14 @@ class PublicInfluencerCampaignController extends Controller
     public function index(Request $request): JsonResponse
     {
         $perPage = $request->query('per_page', 12);
-        
+
         $query = InfluencerCampaign::where('status', 'active')
             ->where('is_public_to_influencers', true)
             ->with('store')
             ->orderBy('created_at', 'desc');
-            
+
         $paginator = $query->paginate((int) $perPage);
-        
+
         $mappedData = collect($paginator->items())->map(fn (InfluencerCampaign $c) => [
             'id' => $c->public_id,
             'store' => $c->store ? [

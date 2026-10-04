@@ -113,7 +113,6 @@ class Store extends Model
             ->with('influencer');
     }
 
-
     public function isFollowedBy(User $user): bool
     {
         return $this->followers()->where('user_id', $user->id)->exists();

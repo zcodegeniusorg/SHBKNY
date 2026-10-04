@@ -15,12 +15,13 @@ use App\Domain\Identity\Http\Controllers\ContactController;
 use App\Domain\Identity\Http\Controllers\PasswordController;
 use App\Domain\Influencers\Http\Controllers\InfluencerAccountController;
 use App\Domain\Influencers\Http\Controllers\InfluencerCampaignController;
+use App\Domain\Influencers\Http\Controllers\InfluencerCommissionController;
+use App\Domain\Influencers\Http\Controllers\InfluencerTrackingLinkController;
 use App\Domain\Influencers\Http\Controllers\MerchantCampaignController;
 use App\Domain\Influencers\Http\Controllers\MerchantInfluencerController;
+use App\Domain\Influencers\Http\Controllers\PublicInfluencerCampaignController;
 use App\Domain\Influencers\Http\Controllers\PublicInfluencerController;
 use App\Domain\Influencers\Http\Controllers\TrackingController;
-use App\Domain\Influencers\Http\Controllers\InfluencerTrackingLinkController;
-use App\Domain\Influencers\Http\Controllers\InfluencerCommissionController;
 use App\Domain\Moderation\Http\Controllers\ReportController;
 use App\Domain\Products\Http\Controllers\ProductController;
 use App\Domain\Products\Http\Controllers\StoreProductController;
@@ -70,10 +71,10 @@ Route::middleware('throttle:public')->group(function () {
 Route::middleware('throttle:public')->group(function () {
     Route::get('influencers', [PublicInfluencerController::class, 'index'])->name('influencers.index');
     Route::get('influencers/{username}', [PublicInfluencerController::class, 'show'])->name('influencers.show');
-    
+
     // Public Campaigns
-    Route::get('influencer-campaigns', [\App\Domain\Influencers\Http\Controllers\PublicInfluencerCampaignController::class, 'index'])->name('influencer-campaigns.index');
-    
+    Route::get('influencer-campaigns', [PublicInfluencerCampaignController::class, 'index'])->name('influencer-campaigns.index');
+
     // Tracking
     Route::get('track/{code}', [TrackingController::class, 'track'])->name('tracking.track');
 });
@@ -216,7 +217,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('throttle:store:medium')->group(function () {
         Route::get('account/store/{store}/influencers', [MerchantInfluencerController::class, 'index'])
             ->name('account.store.influencers.index');
-            
+
         /* Campaigns (Merchant) */
         Route::get('account/store/{store}/campaigns', [MerchantCampaignController::class, 'index'])
             ->name('account.store.campaigns.index');

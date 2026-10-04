@@ -107,10 +107,10 @@ class ProductResource extends JsonResource
             ])
             ),
             'promoters' => $this->whenLoaded('promoters', fn () => $this->promoters
-                    ->filter(fn ($link) => $link->influencer !== null)
-                    ->unique('influencer_id')
-                    ->values()
-                    ->map(fn ($link) => PromoterCard::make($link))
+                ->filter(fn ($link) => $link->influencer !== null)
+                ->unique('influencer_id')
+                ->values()
+                ->map(fn ($link) => PromoterCard::make($link))
             ),
             'is_verified' => false, // التوثيق يظهر في 7.3 — لا قيم وهمية [121]
             'created_at' => $this->created_at?->toIso8601String(),

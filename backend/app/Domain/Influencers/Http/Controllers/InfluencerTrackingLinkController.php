@@ -65,7 +65,7 @@ class InfluencerTrackingLinkController extends Controller
             'influencer_id' => $influencer->id,
             'store_id' => $campaign->store_id,
             'influencer_campaign_id' => $campaign->id,
-            'product_id' => !empty($validated['product_id'])
+            'product_id' => ! empty($validated['product_id'])
                 ? Product::where('public_id', $validated['product_id'])->value('id')
                 : null,
             'code' => $code,

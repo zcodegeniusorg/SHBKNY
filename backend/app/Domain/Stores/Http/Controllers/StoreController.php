@@ -119,10 +119,10 @@ class StoreController extends Controller
             'owner',
             'categories',
             'badges',
-            'banners'     => fn ($q) => $q->active()->orderBy('sort_order')->orderByDesc('id'),
+            'banners' => fn ($q) => $q->active()->orderBy('sort_order')->orderByDesc('id'),
             'promoStrips' => fn ($q) => $q->active()->current()->orderBy('sort_order')->orderByDesc('id'),
-            'brands'      => fn ($q) => $q->active()->orderBy('name'),
-            'promoters'   => fn ($q) => $q->with('influencer')
+            'brands' => fn ($q) => $q->active()->orderBy('name'),
+            'promoters' => fn ($q) => $q->with('influencer')
                 ->whereHas('influencer', fn ($iq) => $iq->where('is_hidden', false)),
         ])
             ->loadCount(['products', 'followers']);

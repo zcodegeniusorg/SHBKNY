@@ -5,7 +5,9 @@ namespace App\Domain\Influencers\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Influencer;
 use App\Models\InfluencerCampaign;
+use App\Models\Product;
 use App\Support\Api\ApiResponse;
+use App\Support\Api\ErrorCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -56,7 +58,7 @@ class InfluencerCampaignController extends Controller
     public function products(Request $request, string $campaign): JsonResponse
     {
         $influencer = Influencer::where('user_id', $request->user()->id)->firstOrFail();
-        
+
         $campaignModel = InfluencerCampaign::where('public_id', $campaign)
             ->where('status', 'active')
             ->with(['store', 'products'])
@@ -67,12 +69,12 @@ class InfluencerCampaignController extends Controller
             || $campaignModel->targetInfluencers()->where('influencer_id', $influencer->id)->exists();
 
         if (! $isEligible) {
-            return ApiResponse::error(\App\Support\Api\ErrorCode::FORBIDDEN, 'غير مؤهل لهذه الحملة.');
+            return ApiResponse::error(ErrorCode::FORBIDDEN, 'غير مؤهل لهذه الحملة.');
         }
 
         if ($campaignModel->applies_to_all_products) {
             // Get all products from the store
-            $products = \App\Models\Product::where('store_id', $campaignModel->store_id)
+            $products = Product::where('store_id', $campaignModel->store_id)
                 ->active()
                 ->take(100) // limit for performance in dropdown
                 ->get();

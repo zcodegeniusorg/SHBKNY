@@ -20,6 +20,7 @@ use App\Support\Influencers\InfluencerStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * لوحة الأدمن للمشاهير على مستوى المنصة (نطاق 5.1 — قسم 48) [5].
@@ -172,41 +173,41 @@ class AdminInfluencerController extends Controller
     /**
      * بحث عن المستخدمين لربطهم بحساب مشهور جديد
      */
-/**
- * بحث الأدمن عن مستخدم لربطه بملف مشهور.
- *
- * الاستعلام **اختياري**: بدون `search` ترجع أحدث 10 مستخدمين. هذا مقصود
- * لواجهة الاختيار — كان الحقل يمسح قائمته تحت حدّ حرفين فيبقى على الأدمن
- * الضغط على قائمة فارغة ⇒ توهّم أنها لا تفتح.
- *
- * `has_influencer` يُرسَل مع كل عنصر حتى تُخفي الواجهة من له ملف أصلاً
- * بدل أن يصطدم الطلب بـ409 «له ملف مشهور بالفعل» بعد تعبئة كل الحقول.
- */
-public function searchUsers(Request $request): JsonResponse
-{
-    $this->authorize('createAccount', Influencer::class);
+    /**
+     * بحث الأدمن عن مستخدم لربطه بملف مشهور.
+     *
+     * الاستعلام **اختياري**: بدون `search` ترجع أحدث 10 مستخدمين. هذا مقصود
+     * لواجهة الاختيار — كان الحقل يمسح قائمته تحت حدّ حرفين فيبقى على الأدمن
+     * الضغط على قائمة فارغة ⇒ توهّم أنها لا تفتح.
+     *
+     * `has_influencer` يُرسَل مع كل عنصر حتى تُخفي الواجهة من له ملف أصلاً
+     * بدل أن يصطدم الطلب بـ409 «له ملف مشهور بالفعل» بعد تعبئة كل الحقول.
+     */
+    public function searchUsers(Request $request): JsonResponse
+    {
+        $this->authorize('createAccount', Influencer::class);
 
-    $search = $request->query('search');
+        $search = $request->query('search');
 
-    $users = User::query()
-        ->withExists('influencer')
-        ->when($search, function (Builder $q) use ($search) {
-            $q->where('name', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")
-                ->orWhere('phone', 'like', "%{$search}%");
-        })
-        ->latest('id')
-        ->limit(10)
-        ->get(['id', 'name', 'email'])
-        ->map(fn (User $user): array => [
-            'id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-            'has_influencer' => (bool) $user->influencer_exists,
-        ]);
+        $users = User::query()
+            ->withExists('influencer')
+            ->when($search, function (Builder $q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            })
+            ->latest('id')
+            ->limit(10)
+            ->get(['id', 'name', 'email'])
+            ->map(fn (User $user): array => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'has_influencer' => (bool) $user->influencer_exists,
+            ]);
 
-    return ApiResponse::success($users);
-}
+        return ApiResponse::success($users);
+    }
 
     /**
      * إنشاء مستخدم جديد لربطه بمشهور (للأدمن الذي يملك صلاحية إدارة المشاهير)
@@ -224,7 +225,7 @@ public function searchUsers(Request $request): JsonResponse
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+            'password' => Hash::make($validated['password']),
             'is_active' => true,
         ]);
 

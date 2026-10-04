@@ -198,7 +198,7 @@ const { pending, error, refresh } = await useAsyncData('home', () => homeStore.f
  * اللودنج للزيارة الأولى (تحميل الصفحة) فقط، ولا يظهر أبدًا أثناء التنقل بين الصفحات.
  * يُلتقط كقيمة عادية وقت الإعداد لأن `isHydrating` يصبح `false` بعد انتهاء الترطيب.
  */
-const isFirstVisit = useNuxtApp().isHydrating
+const isFirstVisit = useNuxtApp().isHydrating ?? false
 
 /** البانرات تصل مع `/api/v1/home` في `meta.banners`، والمكوّن يعرض نفسه فقط بعد تجاوز عتبة التأخير. */
 const showBannerLoader = computed(() => isFirstVisit && (pending.value || homeStore.loading))

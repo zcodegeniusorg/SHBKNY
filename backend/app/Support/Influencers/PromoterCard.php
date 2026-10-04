@@ -38,15 +38,15 @@ final class PromoterCard
         $influencer = $link->influencer;
 
         return [
-            'public_id'        => $influencer->public_id,
-            'username'         => $influencer->username,
-            'display_name'     => $influencer->display_name,
-            'avatar'           => self::image($influencer->avatar_path, $influencer->user?->avatar_path),
-            'cover'            => self::image($influencer->cover_path),
-            'is_verified'      => $influencer->verification_status?->isVerified() ?? false,
-            'niche'            => $influencer->niche?->value ?? InfluencerNiche::Lifestyle->value,
-            'followers_count'  => (int) $influencer->followers_count,
-            'engagement_rate'  => (float) $influencer->engagement_rate,
+            'public_id' => $influencer->public_id,
+            'username' => $influencer->username,
+            'display_name' => $influencer->display_name,
+            'avatar' => self::image($influencer->avatar_path, $influencer->user?->avatar_path),
+            'cover' => self::image($influencer->cover_path),
+            'is_verified' => $influencer->verification_status?->isVerified() ?? false,
+            'niche' => $influencer->niche?->value ?? InfluencerNiche::Lifestyle->value,
+            'followers_count' => (int) $influencer->followers_count,
+            'engagement_rate' => (float) $influencer->engagement_rate,
             'primary_platform' => $influencer->primary_platform,
         ];
     }
@@ -60,6 +60,6 @@ final class PromoterCard
             $path = $fallback;
         }
 
-        return !empty($path) ? Storage::disk('public')->url($path) : null;
+        return ! empty($path) ? Storage::disk('public')->url($path) : null;
     }
 }

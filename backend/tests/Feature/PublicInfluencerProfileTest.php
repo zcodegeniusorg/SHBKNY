@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\Influencer;
-use App\Models\UsernameRedirect;
 use App\Models\User;
+use App\Models\UsernameRedirect;
 use App\Support\Influencers\InfluencerNiche;
 use App\Support\Influencers\InfluencerStatus;
 use App\Support\Influencers\InfluencerTier;

@@ -13,12 +13,12 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Support\Cache\CacheTags;
 use App\Support\Cache\TaggedCache;
+use App\Support\Commerce\Money;
 use App\Support\Commerce\ProductStatus;
 use App\Support\Commerce\StoreStatus;
 use App\Support\Content\HomeSectionItemType;
 use App\Support\Content\HomeSectionType;
 use App\Support\Influencers\PromoterCard;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Collection;
 
 final class HomeService
@@ -181,10 +181,10 @@ final class HomeService
             'price_minor' => (int) $product->price_minor,
             'price_prev_minor' => $product->price_prev_minor !== null ? (int) $product->price_prev_minor : null,
             'discount_percent' => (int) $product->discount_percent,
-            'currency' => \App\Support\Commerce\Money::code(),
+            'currency' => Money::code(),
             'stock' => $product->stock,
             'store' => $product->store ? [
-                'id'   => $product->store->id,
+                'id' => $product->store->id,
                 'name' => $product->store->name,
                 'slug' => $product->store->slug,
             ] : null,
