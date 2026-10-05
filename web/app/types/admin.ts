@@ -8,6 +8,11 @@ export type AdminRole =
   | 'marketing'
   | 'support'
   | 'store_management'
+  /**
+   * دور المطور: خطة التطوير فقط. ليس دور لوحات إدارة، لكنه محمول في نفس
+   * قائمة الصلاحيات لأن `/api/v1/admin/dev-plans` محمي بـ`dev_plans.*`.
+   */
+  | 'developer'
 
 export interface AdminSummaryUsers {
   total: number

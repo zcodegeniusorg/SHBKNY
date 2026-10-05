@@ -174,6 +174,12 @@
                       </VListItem>
                       <VDivider class="my-2" />
                     </template>
+                    <VListItem v-if="isDeveloper" to="/dev/plan" class="merchant-dropdown-item">
+                      <template #prepend>
+                        <VIcon icon="mdi-clipboard-list-outline" color="accent" />
+                      </template>
+                      <VListItemTitle class="font-weight-bold">خطة التطوير</VListItemTitle>
+                    </VListItem>
                     <VListItem :to="'/account/profile'">
                       <template #prepend>
                         <VIcon icon="mdi-account-outline" />
@@ -338,7 +344,7 @@ import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
 import { useDirection } from '~/composables/useDirection'
 import { useConsent } from '~/composables/useConsent'
-import { can as canPermission, isAdminRole } from '~/utils/admin-access'
+import { can as canPermission, isAdminRole, isDeveloperRole } from '~/utils/admin-access'
 import type { AdminPermission } from '~/utils/admin-access'
 
 const router = useRouter()
@@ -378,6 +384,13 @@ const merchantNavItems: Array<{ label: string; to: string; icon: string }> = [
 
 const isMerchant = computed(() => authStore.user?.role === 'store')
 
+/**
+ * دور المطور: رابط واحد فقط داخل قائمة الحساب — لا يدخل `isAdminRole`
+ * ولا يفتح `/admin`. الفحص يُكرَّر في `middleware/developer.ts` وفي
+ * `permission:dev_plans.view` على الخادم.
+ */
+const isDeveloper = computed(() => isDeveloperRole(authStore.user?.role))
+
 /*
  * المشهور ليس دوراً: أي مستخدم قد يملك ملف مشهور. الحقل
  * `has_influencer_profile` يأتي من `GET /auth/me` (UserResource) فيظهر
@@ -401,6 +414,7 @@ const roleLabels: Record<string, string> = {
   store_management: 'إدارة المتاجر',
   store: 'تاجر',
   customer: 'عميل',
+  developer: 'مطور',
 }
 
 const roleLabel = computed(() => {

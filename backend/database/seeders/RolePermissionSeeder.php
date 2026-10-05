@@ -42,6 +42,9 @@ final class RolePermissionSeeder extends Seeder
             /* نطاق 5.1: curation المشاهير على مستوى المنصة + الفئات [43/48]. */
             'influencers.view',
             'influencers.manage',
+            /* صفحة خطة التطوير — للمطور فقط، لا تُمنح لأي دور لوحات إدارة. */
+            'dev_plans.view',
+            'dev_plans.manage',
         ];
 
         foreach ($all as $permission) {
@@ -79,6 +82,9 @@ final class RolePermissionSeeder extends Seeder
             'store' => [],
             /* دور المشهور: ملفه هو صلاحيته. إدارة الملف تمرّ بملكية `user_id`. */
             'influencer' => [],
+            /* دور المطور: صفحة خطة التطوير فقط. لا يفتح لوحات الإدارة ولا
+             *Moderation؛ خطة التطوير أداة متابعة لا قناة صلاحيات. */
+            'developer' => ['dev_plans.view', 'dev_plans.manage'],
         ];
 
         foreach ($matrix as $role => $permissions) {

@@ -527,6 +527,79 @@ endpoints:
   -
     custom: []
     httpMethods:
+      - POST
+    uri: api/v1/admin/users
+    metadata:
+      custom: []
+      groupName: Admin
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'إنشاء مستخدم جديد (للوحات الإدارية فقط).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'اسم المستخدم.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      email:
+        custom: []
+        name: email
+        description: 'البريد الإلكتروني.'
+        required: true
+        example: gbailey@example.net
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password:
+        custom: []
+        name: password
+        description: 'كلمة المرور.'
+        required: true
+        example: '|]|{+-'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name: architecto
+      email: gbailey@example.net
+      password: '|]|{+-'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"data":{"id":1,"name":"..."},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
       - PUT
     uri: 'api/v1/admin/users/{id}'
     metadata:
@@ -1230,7 +1303,7 @@ endpoints:
         name: 'legal_pages[].is_mandatory'
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1244,7 +1317,7 @@ endpoints:
           content: architecto
           version: 22
           is_active: false
-          is_mandatory: false
+          is_mandatory: true
     fileParameters: []
     responses:
       -
@@ -1841,6 +1914,360 @@ endpoints:
         custom: []
         status: 201
         content: '{"data":{"id":2,"name":"... (نسخة)","slug":"...-copy-xxxxxx","status":"pending","owner":{"id":1,"name":"..."}},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/admin/dev-plans
+    metadata:
+      custom: []
+      groupName: Admin
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        شجرة خطة التطوير كاملة (للـdeveloper فقط): النطاقات وبنودها والـissues المرتبطة،
+        مع الـissues المستقلة في `meta.standalone_issues`.
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      status:
+        custom: []
+        name: status
+        description: 'تصفية حسب الحالة: todo|in_progress|done|deferred.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      phase:
+        custom: []
+        name: phase
+        description: 'تصفية حسب المرحلة 1..8 (مشتق من بادئة كود النطاق).'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      issue_type:
+        custom: []
+        name: issue_type
+        description: 'تصفية حسب تصنيف الـissue: scope|bug|enhancement|documentation.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      q:
+        custom: []
+        name: q
+        description: 'بحث نصي في عناوين النطاقات والبنود والـissues.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      status: architecto
+      phase: 16
+      issue_type: architecto
+      q: architecto
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":[{"id":1,"code":"1.1","title":"بنية المستودع","sort_order":0,"status":"done","phase":1,"items":[]}],"meta":{"counts":{"scopes":44,"items":388,"issues":49,"done":208}},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PATCH
+    uri: 'api/v1/admin/dev-plans/scopes/{id}'
+    metadata:
+      custom: []
+      groupName: Admin
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'تعديل حالة نطاق في خطة التطوير (للمطور فقط).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the scope.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      scope:
+        custom: []
+        name: scope
+        description: 'معرف النطاق.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 2
+      scope: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      status:
+        custom: []
+        name: status
+        description: 'الحالة الجديدة: todo|in_progress|done|deferred.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      status: architecto
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"id":1,"code":"1.1","status":"done"},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PATCH
+    uri: 'api/v1/admin/dev-plans/items/{id}'
+    metadata:
+      custom: []
+      groupName: Admin
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'تعديل حالة بند داخل نطاق؛ حالة النطاق تُعاد اشتقاقها تلقائيًا (للمطور فقط).'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the item.'
+        required: true
+        example: 9
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      item:
+        custom: []
+        name: item
+        description: 'معرف البند.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 9
+      item: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      status:
+        custom: []
+        name: status
+        description: 'الحالة الجديدة: todo|in_progress|done|deferred.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      status: architecto
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"id":1,"code":"1.1.1","status":"done","is_done":true},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/admin/dev-plans/issues
+    metadata:
+      custom: []
+      groupName: Admin
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'إنشاء issue محلي داخل خطة التطوير (للمطور فقط). لا يُكتب في GitHub إطلاقًا.'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      title:
+        custom: []
+        name: title
+        description: 'عنوان الـissue.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      body:
+        custom: []
+        name: body
+        description: 'وصف الـissue.'
+        required: false
+        example: architecto
+        type: string|null
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      issue_type:
+        custom: []
+        name: issue_type
+        description: 'التصنيف: scope|bug|enhancement|documentation.'
+        required: false
+        example: architecto
+        type: string|null
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      local_status:
+        custom: []
+        name: local_status
+        description: 'الحالة: todo|in_progress|done|deferred.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      dev_plan_scope_id:
+        custom: []
+        name: dev_plan_scope_id
+        description: 'معرف النطاق؛ اتركه فارغًا لـissue مستقل.'
+        required: false
+        example: architecto
+        type: int|null
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      dev_plan_item_id:
+        custom: []
+        name: dev_plan_item_id
+        description: 'معرف البند؛ النطاق يُستنتج منه.'
+        required: false
+        example: architecto
+        type: int|null
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      milestone:
+        custom: []
+        name: milestone
+        description: 'اسم المرحلة.'
+        required: false
+        example: architecto
+        type: string|null
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      title: architecto
+      body: architecto
+      issue_type: architecto
+      local_status: architecto
+      dev_plan_scope_id: architecto
+      dev_plan_item_id: architecto
+      milestone: architecto
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"data":{"id":50,"source":"local","source_number":null,"title":"بند جديد","local_status":"todo"},"meta":{},"errors":[]}'
         headers: []
         description: تم
     responseFields: []

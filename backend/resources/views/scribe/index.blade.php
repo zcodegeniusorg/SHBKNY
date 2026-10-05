@@ -98,6 +98,9 @@
                                                                                 <li class="tocify-item level-2" data-unique="admin-GETapi-v1-admin-users--id-">
                                 <a href="#admin-GETapi-v1-admin-users--id-">عرض مستخدم واحد (للوحات الإدارية فقط).</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="admin-POSTapi-v1-admin-users">
+                                <a href="#admin-POSTapi-v1-admin-users">إنشاء مستخدم جديد (للوحات الإدارية فقط).</a>
+                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="admin-PUTapi-v1-admin-users--id-">
                                 <a href="#admin-PUTapi-v1-admin-users--id-">تحديث حالة المستخدم وأدواره (للوحات الإدارية فقط).</a>
                             </li>
@@ -145,6 +148,19 @@
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="admin-POSTapi-v1-admin-stores--store_id--duplicate">
                                 <a href="#admin-POSTapi-v1-admin-stores--store_id--duplicate">نسخ متجر كقالب مسودة (pending) بنفس المالك دون منتجات أو صور (للوحات الإدارية فقط).</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="admin-GETapi-v1-admin-dev-plans">
+                                <a href="#admin-GETapi-v1-admin-dev-plans">شجرة خطة التطوير كاملة (للـdeveloper فقط): النطاقات وبنودها والـissues المرتبطة،
+مع الـissues المستقلة في `meta.standalone_issues`.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="admin-PATCHapi-v1-admin-dev-plans-scopes--id-">
+                                <a href="#admin-PATCHapi-v1-admin-dev-plans-scopes--id-">تعديل حالة نطاق في خطة التطوير (للمطور فقط).</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="admin-PATCHapi-v1-admin-dev-plans-items--id-">
+                                <a href="#admin-PATCHapi-v1-admin-dev-plans-items--id-">تعديل حالة بند داخل نطاق؛ حالة النطاق تُعاد اشتقاقها تلقائيًا (للمطور فقط).</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="admin-POSTapi-v1-admin-dev-plans-issues">
+                                <a href="#admin-POSTapi-v1-admin-dev-plans-issues">إنشاء issue محلي داخل خطة التطوير (للمطور فقط). لا يُكتب في GitHub إطلاقًا.</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -224,7 +240,7 @@
 نقطة جمع الأحداث من الواجهات (قسم 97). الحدث لا يُدخل مباشرة؛ يُجزَّأ إلى
 Job غير متزامن [2.5] ثم يُكتب في `analytics_events`، والاستجابة 202 تعني
 القبول والتأجيل وليس الكتابة الفورية. الأنواع المقبولة: product_view,
-store_view, marketer_view, search, banner_impression, banner_click,
+store_view, influencer_view, search, banner_impression, banner_click,
 add_to_cart, remove_from_cart, checkout_started, purchase, refund,
 affiliate_click, follow, unfollow, favorite, review.</a>
                             </li>
@@ -343,6 +359,69 @@ affiliate_click, follow, unfollow, favorite, review.</a>
                                                     <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-health">
                                 <a href="#endpoints-GETapi-v1-health">Health Check</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-influencers">
+                                <a href="#endpoints-GETapi-v1-influencers">GET api/v1/influencers</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-influencers--username-">
+                                <a href="#endpoints-GETapi-v1-influencers--username-">الملف العام `/{@username}` [63].</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-influencer-campaigns">
+                                <a href="#endpoints-GETapi-v1-influencer-campaigns">List public active campaigns.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-track--code-">
+                                <a href="#endpoints-GETapi-v1-track--code-">GET api/v1/track/{code}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-account-influencer">
+                                <a href="#endpoints-GETapi-v1-account-influencer">ملف المستخدم الحالي، أو `null` إن لم يكن مشهورًا.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-v1-account-influencer">
+                                <a href="#endpoints-POSTapi-v1-account-influencer">تقديم طلب الانضمام. يردّ بالملف بحالة `pending_review`.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-account-influencer-suggest-username">
+                                <a href="#endpoints-GETapi-v1-account-influencer-suggest-username">اقتراح اسم مستخدم — للواجهة فقط، بلا كتابة.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-PUTapi-v1-account-influencer--public_id-">
+                                <a href="#endpoints-PUTapi-v1-account-influencer--public_id-">تحديث الملف من طرف صاحبه.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-v1-account-influencer--influencer_public_id--claim">
+                                <a href="#endpoints-POSTapi-v1-account-influencer--influencer_public_id--claim">استلام حساب أُنشئ نيابةً عن المشهور.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-account-store--store_id--influencers">
+                                <a href="#endpoints-GETapi-v1-account-store--store_id--influencers">قائمة المشاهير المروّجين: أنشأوا TrackingLink لهذا المتجر أو منتجاته.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-account-store--store_id--campaigns">
+                                <a href="#endpoints-GETapi-v1-account-store--store_id--campaigns">GET api/v1/account/store/{store_id}/campaigns</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-v1-account-store--store_id--campaigns">
+                                <a href="#endpoints-POSTapi-v1-account-store--store_id--campaigns">POST api/v1/account/store/{store_id}/campaigns</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-account-store--store_id--campaigns--id-">
+                                <a href="#endpoints-GETapi-v1-account-store--store_id--campaigns--id-">GET api/v1/account/store/{store_id}/campaigns/{id}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-PUTapi-v1-account-store--store_id--campaigns--id-">
+                                <a href="#endpoints-PUTapi-v1-account-store--store_id--campaigns--id-">PUT api/v1/account/store/{store_id}/campaigns/{id}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-v1-account-store--store_id--campaigns--campaign--publish">
+                                <a href="#endpoints-POSTapi-v1-account-store--store_id--campaigns--campaign--publish">POST api/v1/account/store/{store_id}/campaigns/{campaign}/publish</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-DELETEapi-v1-account-store--store_id--campaigns--id-">
+                                <a href="#endpoints-DELETEapi-v1-account-store--store_id--campaigns--id-">DELETE api/v1/account/store/{store_id}/campaigns/{id}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-account-influencer-campaigns">
+                                <a href="#endpoints-GETapi-v1-account-influencer-campaigns">List campaigns available for this influencer.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-account-influencer-campaigns--campaign--products">
+                                <a href="#endpoints-GETapi-v1-account-influencer-campaigns--campaign--products">Get products available for a specific campaign.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-account-influencer-tracking-links">
+                                <a href="#endpoints-GETapi-v1-account-influencer-tracking-links">List all tracking links for this influencer.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-v1-account-influencer-tracking-links">
+                                <a href="#endpoints-POSTapi-v1-account-influencer-tracking-links">Create a new tracking link for a campaign.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-account-influencer-commissions">
+                                <a href="#endpoints-GETapi-v1-account-influencer-commissions">List commissions for this influencer with summary stats.</a>
+                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="endpoints-POSTapi-v1-admin-categories">
                                 <a href="#endpoints-POSTapi-v1-admin-categories">POST api/v1/admin/categories</a>
                             </li>
@@ -360,6 +439,30 @@ affiliate_click, follow, unfollow, favorite, review.</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="endpoints-DELETEapi-v1-admin-brands--id-">
                                 <a href="#endpoints-DELETEapi-v1-admin-brands--id-">DELETE api/v1/admin/brands/{id}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-admin-influencers">
+                                <a href="#endpoints-GETapi-v1-admin-influencers">كل المشاهير — بما فيهم المخفيّون والموقوفون.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-v1-admin-influencers">
+                                <a href="#endpoints-POSTapi-v1-admin-influencers">إنشاء حساب مشهور نيابةً عنه.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-admin-influencers-users-search">
+                                <a href="#endpoints-GETapi-v1-admin-influencers-users-search">بحث الأدمن عن مستخدم لربطه بملف مشهور.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-v1-admin-influencers-users">
+                                <a href="#endpoints-POSTapi-v1-admin-influencers-users">إنشاء مستخدم جديد لربطه بمشهور (للأدمن الذي يملك صلاحية إدارة المشاهير)</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-v1-admin-influencers--public_id-">
+                                <a href="#endpoints-GETapi-v1-admin-influencers--public_id-">GET api/v1/admin/influencers/{public_id}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-PUTapi-v1-admin-influencers--public_id-">
+                                <a href="#endpoints-PUTapi-v1-admin-influencers--public_id-">تعديل حقول الملف من طرف الأدمن — بيانات العرض لا قرارات المنصة.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-PATCHapi-v1-admin-influencers--influencer_public_id-">
+                                <a href="#endpoints-PATCHapi-v1-admin-influencers--influencer_public_id-">قرار curation: إخفاء/إظهار، تمييز، ترتيب، تعليق/إعادة.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-v1-admin-influencers--influencer_public_id--review">
+                                <a href="#endpoints-POSTapi-v1-admin-influencers--influencer_public_id--review">مراجعة طلب الانضمام: اعتماد أو رفض.</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -651,7 +754,7 @@ affiliate_click, follow, unfollow, favorite, review.</a>
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: September 29, 2026</li>
+        <li>Last updated: October 5, 2026</li>
     </ul>
 </div>
 
@@ -2064,6 +2167,180 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>معرف المستخدم. Example: <code>16</code></p>
             </div>
                     </form>
+
+                    <h2 id="admin-POSTapi-v1-admin-users">إنشاء مستخدم جديد (للوحات الإدارية فقط).</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-admin-users">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/admin/users" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"architecto\",
+    \"email\": \"gbailey@example.net\",
+    \"password\": \"|]|{+-\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/users"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "architecto",
+    "email": "gbailey@example.net",
+    "password": "|]|{+-"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-admin-users">
+            <blockquote>
+            <p>Example response (201, تم):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;...&quot;
+    },
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: []
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-admin-users" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-admin-users"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-users"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-admin-users" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-admin-users">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-admin-users" data-method="POST"
+      data-path="api/v1/admin/users"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-users', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-admin-users"
+                    onclick="tryItOut('POSTapi-v1-admin-users');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-admin-users"
+                    onclick="cancelTryOut('POSTapi-v1-admin-users');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-admin-users"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/admin/users</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-users"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-admin-users"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="POSTapi-v1-admin-users"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>اسم المستخدم. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="email"                data-endpoint="POSTapi-v1-admin-users"
+               value="gbailey@example.net"
+               data-component="body">
+    <br>
+<p>البريد الإلكتروني. Example: <code>gbailey@example.net</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="password"                data-endpoint="POSTapi-v1-admin-users"
+               value="|]|{+-"
+               data-component="body">
+    <br>
+<p>كلمة المرور. Example: <code>|]|{+-</code></p>
+        </div>
+        </form>
 
                     <h2 id="admin-PUTapi-v1-admin-users--id-">تحديث حالة المستخدم وأدواره (للوحات الإدارية فقط).</h2>
 
@@ -3479,7 +3756,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             \"content\": \"architecto\",
             \"version\": 22,
             \"is_active\": false,
-            \"is_mandatory\": false
+            \"is_mandatory\": true
         }
     ]
 }"
@@ -3504,7 +3781,7 @@ let body = {
             "content": "architecto",
             "version": 22,
             "is_active": false,
-            "is_mandatory": false
+            "is_mandatory": true
         }
     ]
 };
@@ -3707,7 +3984,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>
@@ -5122,6 +5399,782 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
+                    <h2 id="admin-GETapi-v1-admin-dev-plans">شجرة خطة التطوير كاملة (للـdeveloper فقط): النطاقات وبنودها والـissues المرتبطة،
+مع الـissues المستقلة في `meta.standalone_issues`.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-dev-plans">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/admin/dev-plans?status=architecto&amp;phase=16&amp;issue_type=architecto&amp;q=architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/dev-plans"
+);
+
+const params = {
+    "status": "architecto",
+    "phase": "16",
+    "issue_type": "architecto",
+    "q": "architecto",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-dev-plans">
+            <blockquote>
+            <p>Example response (200, تم):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: 1,
+            &quot;code&quot;: &quot;1.1&quot;,
+            &quot;title&quot;: &quot;بنية المستودع&quot;,
+            &quot;sort_order&quot;: 0,
+            &quot;status&quot;: &quot;done&quot;,
+            &quot;phase&quot;: 1,
+            &quot;items&quot;: []
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;counts&quot;: {
+            &quot;scopes&quot;: 44,
+            &quot;items&quot;: 388,
+            &quot;issues&quot;: 49,
+            &quot;done&quot;: 208
+        }
+    },
+    &quot;errors&quot;: []
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-dev-plans" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-dev-plans"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-dev-plans"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-dev-plans" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-dev-plans">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-dev-plans" data-method="GET"
+      data-path="api/v1/admin/dev-plans"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-dev-plans', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-dev-plans"
+                    onclick="tryItOut('GETapi-v1-admin-dev-plans');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-dev-plans"
+                    onclick="cancelTryOut('GETapi-v1-admin-dev-plans');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-dev-plans"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/dev-plans</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-dev-plans"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-dev-plans"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-v1-admin-dev-plans"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>تصفية حسب الحالة: todo|in_progress|done|deferred. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>phase</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="phase"                data-endpoint="GETapi-v1-admin-dev-plans"
+               value="16"
+               data-component="query">
+    <br>
+<p>تصفية حسب المرحلة 1..8 (مشتق من بادئة كود النطاق). Example: <code>16</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>issue_type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="issue_type"                data-endpoint="GETapi-v1-admin-dev-plans"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>تصفية حسب تصنيف الـissue: scope|bug|enhancement|documentation. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>q</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="q"                data-endpoint="GETapi-v1-admin-dev-plans"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>بحث نصي في عناوين النطاقات والبنود والـissues. Example: <code>architecto</code></p>
+            </div>
+                </form>
+
+                    <h2 id="admin-PATCHapi-v1-admin-dev-plans-scopes--id-">تعديل حالة نطاق في خطة التطوير (للمطور فقط).</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-PATCHapi-v1-admin-dev-plans-scopes--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PATCH \
+    "http://localhost:8000/api/v1/admin/dev-plans/scopes/2" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"status\": \"architecto\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/dev-plans/scopes/2"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "status": "architecto"
+};
+
+fetch(url, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PATCHapi-v1-admin-dev-plans-scopes--id-">
+            <blockquote>
+            <p>Example response (200, تم):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;code&quot;: &quot;1.1&quot;,
+        &quot;status&quot;: &quot;done&quot;
+    },
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: []
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PATCHapi-v1-admin-dev-plans-scopes--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PATCHapi-v1-admin-dev-plans-scopes--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PATCHapi-v1-admin-dev-plans-scopes--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PATCHapi-v1-admin-dev-plans-scopes--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PATCHapi-v1-admin-dev-plans-scopes--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PATCHapi-v1-admin-dev-plans-scopes--id-" data-method="PATCH"
+      data-path="api/v1/admin/dev-plans/scopes/{id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PATCHapi-v1-admin-dev-plans-scopes--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PATCHapi-v1-admin-dev-plans-scopes--id-"
+                    onclick="tryItOut('PATCHapi-v1-admin-dev-plans-scopes--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PATCHapi-v1-admin-dev-plans-scopes--id-"
+                    onclick="cancelTryOut('PATCHapi-v1-admin-dev-plans-scopes--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PATCHapi-v1-admin-dev-plans-scopes--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-purple">PATCH</small>
+            <b><code>api/v1/admin/dev-plans/scopes/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PATCHapi-v1-admin-dev-plans-scopes--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PATCHapi-v1-admin-dev-plans-scopes--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="PATCHapi-v1-admin-dev-plans-scopes--id-"
+               value="2"
+               data-component="url">
+    <br>
+<p>The ID of the scope. Example: <code>2</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>scope</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="scope"                data-endpoint="PATCHapi-v1-admin-dev-plans-scopes--id-"
+               value="16"
+               data-component="url">
+    <br>
+<p>معرف النطاق. Example: <code>16</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="PATCHapi-v1-admin-dev-plans-scopes--id-"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>الحالة الجديدة: todo|in_progress|done|deferred. Example: <code>architecto</code></p>
+        </div>
+        </form>
+
+                    <h2 id="admin-PATCHapi-v1-admin-dev-plans-items--id-">تعديل حالة بند داخل نطاق؛ حالة النطاق تُعاد اشتقاقها تلقائيًا (للمطور فقط).</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-PATCHapi-v1-admin-dev-plans-items--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PATCH \
+    "http://localhost:8000/api/v1/admin/dev-plans/items/9" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"status\": \"architecto\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/dev-plans/items/9"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "status": "architecto"
+};
+
+fetch(url, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PATCHapi-v1-admin-dev-plans-items--id-">
+            <blockquote>
+            <p>Example response (200, تم):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;code&quot;: &quot;1.1.1&quot;,
+        &quot;status&quot;: &quot;done&quot;,
+        &quot;is_done&quot;: true
+    },
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: []
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PATCHapi-v1-admin-dev-plans-items--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PATCHapi-v1-admin-dev-plans-items--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PATCHapi-v1-admin-dev-plans-items--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PATCHapi-v1-admin-dev-plans-items--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PATCHapi-v1-admin-dev-plans-items--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PATCHapi-v1-admin-dev-plans-items--id-" data-method="PATCH"
+      data-path="api/v1/admin/dev-plans/items/{id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PATCHapi-v1-admin-dev-plans-items--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PATCHapi-v1-admin-dev-plans-items--id-"
+                    onclick="tryItOut('PATCHapi-v1-admin-dev-plans-items--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PATCHapi-v1-admin-dev-plans-items--id-"
+                    onclick="cancelTryOut('PATCHapi-v1-admin-dev-plans-items--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PATCHapi-v1-admin-dev-plans-items--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-purple">PATCH</small>
+            <b><code>api/v1/admin/dev-plans/items/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PATCHapi-v1-admin-dev-plans-items--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PATCHapi-v1-admin-dev-plans-items--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="PATCHapi-v1-admin-dev-plans-items--id-"
+               value="9"
+               data-component="url">
+    <br>
+<p>The ID of the item. Example: <code>9</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>item</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="item"                data-endpoint="PATCHapi-v1-admin-dev-plans-items--id-"
+               value="16"
+               data-component="url">
+    <br>
+<p>معرف البند. Example: <code>16</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="PATCHapi-v1-admin-dev-plans-items--id-"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>الحالة الجديدة: todo|in_progress|done|deferred. Example: <code>architecto</code></p>
+        </div>
+        </form>
+
+                    <h2 id="admin-POSTapi-v1-admin-dev-plans-issues">إنشاء issue محلي داخل خطة التطوير (للمطور فقط). لا يُكتب في GitHub إطلاقًا.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-admin-dev-plans-issues">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/admin/dev-plans/issues" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"title\": \"architecto\",
+    \"body\": \"architecto\",
+    \"issue_type\": \"architecto\",
+    \"local_status\": \"architecto\",
+    \"dev_plan_scope_id\": \"architecto\",
+    \"dev_plan_item_id\": \"architecto\",
+    \"milestone\": \"architecto\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/dev-plans/issues"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "title": "architecto",
+    "body": "architecto",
+    "issue_type": "architecto",
+    "local_status": "architecto",
+    "dev_plan_scope_id": "architecto",
+    "dev_plan_item_id": "architecto",
+    "milestone": "architecto"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-admin-dev-plans-issues">
+            <blockquote>
+            <p>Example response (201, تم):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 50,
+        &quot;source&quot;: &quot;local&quot;,
+        &quot;source_number&quot;: null,
+        &quot;title&quot;: &quot;بند جديد&quot;,
+        &quot;local_status&quot;: &quot;todo&quot;
+    },
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: []
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-admin-dev-plans-issues" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-admin-dev-plans-issues"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-dev-plans-issues"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-admin-dev-plans-issues" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-admin-dev-plans-issues">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-admin-dev-plans-issues" data-method="POST"
+      data-path="api/v1/admin/dev-plans/issues"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-dev-plans-issues', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-admin-dev-plans-issues"
+                    onclick="tryItOut('POSTapi-v1-admin-dev-plans-issues');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-admin-dev-plans-issues"
+                    onclick="cancelTryOut('POSTapi-v1-admin-dev-plans-issues');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-admin-dev-plans-issues"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/admin/dev-plans/issues</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-dev-plans-issues"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-admin-dev-plans-issues"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="title"                data-endpoint="POSTapi-v1-admin-dev-plans-issues"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>عنوان الـissue. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>body</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="body"                data-endpoint="POSTapi-v1-admin-dev-plans-issues"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>وصف الـissue. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>issue_type</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="issue_type"                data-endpoint="POSTapi-v1-admin-dev-plans-issues"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>التصنيف: scope|bug|enhancement|documentation. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>local_status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="local_status"                data-endpoint="POSTapi-v1-admin-dev-plans-issues"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>الحالة: todo|in_progress|done|deferred. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>dev_plan_scope_id</code></b>&nbsp;&nbsp;
+<small>int|null</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="dev_plan_scope_id"                data-endpoint="POSTapi-v1-admin-dev-plans-issues"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>معرف النطاق؛ اتركه فارغًا لـissue مستقل. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>dev_plan_item_id</code></b>&nbsp;&nbsp;
+<small>int|null</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="dev_plan_item_id"                data-endpoint="POSTapi-v1-admin-dev-plans-issues"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>معرف البند؛ النطاق يُستنتج منه. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>milestone</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="milestone"                data-endpoint="POSTapi-v1-admin-dev-plans-issues"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>اسم المرحلة. Example: <code>architecto</code></p>
+        </div>
+        </form>
+
                 <h1 id="admin-catalog">Admin Catalog</h1>
 
     
@@ -6115,12 +7168,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --data "{
     \"slug\": \"b\",
     \"title\": \"n\",
-    \"type\": \"recommended\",
+    \"type\": \"best_sellers\",
     \"order\": 7,
     \"is_visible\": false,
     \"items\": [
         {
-            \"type\": \"product\",
+            \"type\": \"custom\",
             \"entity_id\": 16,
             \"order\": 22
         }
@@ -6142,12 +7195,12 @@ const headers = {
 let body = {
     "slug": "b",
     "title": "n",
-    "type": "recommended",
+    "type": "best_sellers",
     "order": 7,
     "is_visible": false,
     "items": [
         {
-            "type": "product",
+            "type": "custom",
             "entity_id": 16,
             "order": 22
         }
@@ -6312,10 +7365,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="PUTapi-v1-admin-home-sections--section_id-"
-               value="recommended"
+               value="best_sellers"
                data-component="body">
     <br>
-<p>Example: <code>recommended</code></p>
+<p>Example: <code>best_sellers</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>categories</code></li> <li><code>featured_stores</code></li> <li><code>popular_products</code></li> <li><code>new_products</code></li> <li><code>best_sellers</code></li> <li><code>recommended</code></li> <li><code>offers</code></li> <li><code>features</code></li></ul>
         </div>
@@ -6382,10 +7435,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="items.0.type"                data-endpoint="PUTapi-v1-admin-home-sections--section_id-"
-               value="product"
+               value="custom"
                data-component="body">
     <br>
-<p>Example: <code>product</code></p>
+<p>Example: <code>custom</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>product</code></li> <li><code>store</code></li> <li><code>category</code></li> <li><code>custom</code></li></ul>
                     </div>
@@ -6766,8 +7819,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=architecto"\
     --form "is_active="\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpE568.tmp" \
-    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpE578.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\dell\AppData\Local\Temp\php99B3.tmp" \
+    --form "image_mobile=@C:\Users\dell\AppData\Local\Temp\php99B4.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -6916,7 +7969,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الشاشات الكبيرة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE568.tmp</code></p>
+<p>صورة الشاشات الكبيرة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php99B3.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -6928,7 +7981,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الموبايل (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE578.tmp</code></p>
+<p>صورة الموبايل (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php99B4.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -6999,8 +8052,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=architecto"\
     --form "is_active="\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpE5AA.tmp" \
-    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpE5AB.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\dell\AppData\Local\Temp\php99D6.tmp" \
+    --form "image_mobile=@C:\Users\dell\AppData\Local\Temp\php99E7.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -7174,7 +8227,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>استبدال صورة الشاشات الكبيرة. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE5AA.tmp</code></p>
+<p>استبدال صورة الشاشات الكبيرة. Example: <code>C:\Users\dell\AppData\Local\Temp\php99D6.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -7186,7 +8239,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>استبدال صورة الموبايل. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE5AB.tmp</code></p>
+<p>استبدال صورة الموبايل. Example: <code>C:\Users\dell\AppData\Local\Temp\php99E7.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -8572,7 +9625,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 نقطة جمع الأحداث من الواجهات (قسم 97). الحدث لا يُدخل مباشرة؛ يُجزَّأ إلى
 Job غير متزامن [2.5] ثم يُكتب في `analytics_events`، والاستجابة 202 تعني
 القبول والتأجيل وليس الكتابة الفورية. الأنواع المقبولة: product_view,
-store_view, marketer_view, search, banner_impression, banner_click,
+store_view, influencer_view, search, banner_impression, banner_click,
 add_to_cart, remove_from_cart, checkout_started, purchase, refund,
 affiliate_click, follow, unfollow, favorite, review.</h2>
 
@@ -8812,7 +9865,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phone\": \"architecto\",
     \"password\": \"|]|{+-\",
     \"locale\": \"en\",
-    \"currency\": \"SAR\",
+    \"currency\": \"EGP\",
     \"consents\": [
         {
             \"policy_key\": \"v\",
@@ -8841,7 +9894,7 @@ let body = {
     "phone": "architecto",
     "password": "|]|{+-",
     "locale": "en",
-    "currency": "SAR",
+    "currency": "EGP",
     "consents": [
         {
             "policy_key": "v",
@@ -9020,10 +10073,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="currency"                data-endpoint="POSTapi-v1-auth-register"
-               value="SAR"
+               value="EGP"
                data-component="body">
     <br>
-<p>Example: <code>SAR</code></p>
+<p>Example: <code>EGP</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>EGP</code></li> <li><code>USD</code></li> <li><code>SAR</code></li></ul>
         </div>
@@ -11340,7 +12393,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost:8000/api/v1/account/cart/items/3" \
+    "http://localhost:8000/api/v1/account/cart/items/16" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
@@ -11351,7 +12404,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/v1/account/cart/items/3"
+    "http://localhost:8000/api/v1/account/cart/items/16"
 );
 
 const headers = {
@@ -11481,10 +12534,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="PUTapi-v1-account-cart-items--id-"
-               value="3"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the item. Example: <code>3</code></p>
+<p>The ID of the item. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>item</code></b>&nbsp;&nbsp;
@@ -11527,14 +12580,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://localhost:8000/api/v1/account/cart/items/3" \
+    "http://localhost:8000/api/v1/account/cart/items/16" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/v1/account/cart/items/3"
+    "http://localhost:8000/api/v1/account/cart/items/16"
 );
 
 const headers = {
@@ -11653,10 +12706,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="DELETEapi-v1-account-cart-items--id-"
-               value="3"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the item. Example: <code>3</code></p>
+<p>The ID of the item. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>item</code></b>&nbsp;&nbsp;
@@ -12739,6 +13792,3892 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         </form>
 
+                    <h2 id="endpoints-GETapi-v1-influencers">GET api/v1/influencers</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-influencers">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/influencers?category_id=16&amp;country_code=16&amp;tier=architecto&amp;search=architecto&amp;sort=architecto&amp;page=16&amp;per_page=16" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/influencers"
+);
+
+const params = {
+    "category_id": "16",
+    "country_code": "16",
+    "tier": "architecto",
+    "search": "architecto",
+    "sort": "architecto",
+    "page": "16",
+    "per_page": "16",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-influencers">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 59
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [],
+    &quot;meta&quot;: {
+        &quot;pagination&quot;: {
+            &quot;current_page&quot;: 16,
+            &quot;per_page&quot;: 16,
+            &quot;total&quot;: 0,
+            &quot;last_page&quot;: 1,
+            &quot;from&quot;: null,
+            &quot;to&quot;: null
+        }
+    },
+    &quot;errors&quot;: []
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-influencers" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-influencers"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-influencers"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-influencers" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-influencers">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-influencers" data-method="GET"
+      data-path="api/v1/influencers"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-influencers', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-influencers"
+                    onclick="tryItOut('GETapi-v1-influencers');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-influencers"
+                    onclick="cancelTryOut('GETapi-v1-influencers');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-influencers"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/influencers</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-influencers"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-influencers"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="category_id"                data-endpoint="GETapi-v1-influencers"
+               value="16"
+               data-component="query">
+    <br>
+<p>التصنيف. Example: <code>16</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>country_code</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="country_code"                data-endpoint="GETapi-v1-influencers"
+               value="16"
+               data-component="query">
+    <br>
+<p>رمز الدولة. Example: <code>16</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>tier</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="tier"                data-endpoint="GETapi-v1-influencers"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>new|active|pro|elite. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="GETapi-v1-influencers"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>بحث بالاسم أو المعرّف. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sort"                data-endpoint="GETapi-v1-influencers"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>platform|followers|engagement|joined. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="page"                data-endpoint="GETapi-v1-influencers"
+               value="16"
+               data-component="query">
+    <br>
+<p>رقم الصفحة. Example: <code>16</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-influencers"
+               value="16"
+               data-component="query">
+    <br>
+<p>عدد العناصر. Example: <code>16</code></p>
+            </div>
+                </form>
+
+                    <h2 id="endpoints-GETapi-v1-influencers--username-">الملف العام `/{@username}` [63].</h2>
+
+<p>
+</p>
+
+<p>التوجيه بالـusername لا بالمعرّف الرقمي: الرابط قابل للمشاركة.
+إن كان الاسم قديمًا نوجّه 301 إلى الجديد بدل 404 [63/13].</p>
+
+<span id="example-requests-GETapi-v1-influencers--username-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/influencers/34?category_id=16&amp;country_code=16&amp;tier=architecto&amp;search=architecto&amp;sort=architecto&amp;page=16&amp;per_page=16" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/influencers/34"
+);
+
+const params = {
+    "category_id": "16",
+    "country_code": "16",
+    "tier": "architecto",
+    "search": "architecto",
+    "sort": "architecto",
+    "page": "16",
+    "per_page": "16",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-influencers--username-">
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 59
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;not_found&quot;,
+            &quot;message&quot;: &quot;لا يوجد مشهور بهذا الاسم.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-influencers--username-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-influencers--username-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-influencers--username-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-influencers--username-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-influencers--username-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-influencers--username-" data-method="GET"
+      data-path="api/v1/influencers/{username}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-influencers--username-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-influencers--username-"
+                    onclick="tryItOut('GETapi-v1-influencers--username-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-influencers--username-"
+                    onclick="cancelTryOut('GETapi-v1-influencers--username-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-influencers--username-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/influencers/{username}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-influencers--username-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-influencers--username-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>username</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="username"                data-endpoint="GETapi-v1-influencers--username-"
+               value="34"
+               data-component="url">
+    <br>
+<p>Example: <code>34</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="category_id"                data-endpoint="GETapi-v1-influencers--username-"
+               value="16"
+               data-component="query">
+    <br>
+<p>التصنيف. Example: <code>16</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>country_code</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="country_code"                data-endpoint="GETapi-v1-influencers--username-"
+               value="16"
+               data-component="query">
+    <br>
+<p>رمز الدولة. Example: <code>16</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>tier</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="tier"                data-endpoint="GETapi-v1-influencers--username-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>new|active|pro|elite. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="GETapi-v1-influencers--username-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>بحث بالاسم أو المعرّف. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sort"                data-endpoint="GETapi-v1-influencers--username-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>platform|followers|engagement|joined. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="page"                data-endpoint="GETapi-v1-influencers--username-"
+               value="16"
+               data-component="query">
+    <br>
+<p>رقم الصفحة. Example: <code>16</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-influencers--username-"
+               value="16"
+               data-component="query">
+    <br>
+<p>عدد العناصر. Example: <code>16</code></p>
+            </div>
+                </form>
+
+                    <h2 id="endpoints-GETapi-v1-influencer-campaigns">List public active campaigns.</h2>
+
+<p>
+</p>
+
+<p>These are campaigns that are active and public to all influencers.</p>
+
+<span id="example-requests-GETapi-v1-influencer-campaigns">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/influencer-campaigns" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/influencer-campaigns"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-influencer-campaigns">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 59
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;lhUb5FQH52eP&quot;,
+            &quot;store&quot;: {
+                &quot;id&quot;: &quot;01M3WFMHSW90T35GGG0HRZMBJR&quot;,
+                &quot;name&quot;: &quot;متجر الكوكي&quot;
+            },
+            &quot;name&quot;: &quot;حملة الكوكي&quot;,
+            &quot;commission_type&quot;: &quot;percentage&quot;,
+            &quot;commission_value_minor&quot;: 1000,
+            &quot;starts_at&quot;: &quot;2026-09-30T19:39:07+00:00&quot;,
+            &quot;ends_at&quot;: &quot;2026-11-01T19:39:07+00:00&quot;
+        },
+        {
+            &quot;id&quot;: &quot;CUt7LKETcTTK&quot;,
+            &quot;store&quot;: {
+                &quot;id&quot;: &quot;01M3WFKJRNZ277YZ2XSRZA7FBW&quot;,
+                &quot;name&quot;: &quot;متجر الكوكي&quot;
+            },
+            &quot;name&quot;: &quot;حملة الكوكي&quot;,
+            &quot;commission_type&quot;: &quot;percentage&quot;,
+            &quot;commission_value_minor&quot;: 1000,
+            &quot;starts_at&quot;: &quot;2026-09-30T19:38:35+00:00&quot;,
+            &quot;ends_at&quot;: &quot;2026-11-01T19:38:35+00:00&quot;
+        },
+        {
+            &quot;id&quot;: &quot;2k26YoJo8zLb&quot;,
+            &quot;store&quot;: {
+                &quot;id&quot;: &quot;01M3WFGM3QVYGM04ZEKZKY55TN&quot;,
+                &quot;name&quot;: &quot;متجر الكوكي&quot;
+            },
+            &quot;name&quot;: &quot;حملة الكوكي&quot;,
+            &quot;commission_type&quot;: &quot;percentage&quot;,
+            &quot;commission_value_minor&quot;: 1000,
+            &quot;starts_at&quot;: &quot;2026-09-30T19:36:58+00:00&quot;,
+            &quot;ends_at&quot;: &quot;2026-11-01T19:36:58+00:00&quot;
+        },
+        {
+            &quot;id&quot;: &quot;YT5BFeZ6Xztv&quot;,
+            &quot;store&quot;: {
+                &quot;id&quot;: &quot;01M3WFF6DG1YHD12P1RTJQYJDW&quot;,
+                &quot;name&quot;: &quot;متجر التتبع&quot;
+            },
+            &quot;name&quot;: &quot;حملة التتبع&quot;,
+            &quot;commission_type&quot;: &quot;percentage&quot;,
+            &quot;commission_value_minor&quot;: 1000,
+            &quot;starts_at&quot;: &quot;2026-09-30T19:36:11+00:00&quot;,
+            &quot;ends_at&quot;: &quot;2026-11-01T19:36:11+00:00&quot;
+        },
+        {
+            &quot;id&quot;: &quot;i1rcrbtRYKPS&quot;,
+            &quot;store&quot;: {
+                &quot;id&quot;: &quot;01M3WFD7R4S3BEXHJ7C21AX5BY&quot;,
+                &quot;name&quot;: &quot;متجر الإسناد&quot;
+            },
+            &quot;name&quot;: &quot;حملة الإسناد&quot;,
+            &quot;commission_type&quot;: &quot;percentage&quot;,
+            &quot;commission_value_minor&quot;: 1000,
+            &quot;starts_at&quot;: &quot;2026-09-30T19:35:07+00:00&quot;,
+            &quot;ends_at&quot;: &quot;2026-11-01T19:35:07+00:00&quot;
+        },
+        {
+            &quot;id&quot;: &quot;sNLtlPWFNkUC&quot;,
+            &quot;store&quot;: {
+                &quot;id&quot;: &quot;01M3WFC0SV8DPTX1N1D082HJPC&quot;,
+                &quot;name&quot;: &quot;متجر الإسناد&quot;
+            },
+            &quot;name&quot;: &quot;حملة الإسناد&quot;,
+            &quot;commission_type&quot;: &quot;percentage&quot;,
+            &quot;commission_value_minor&quot;: 1000,
+            &quot;starts_at&quot;: &quot;2026-09-30T19:34:27+00:00&quot;,
+            &quot;ends_at&quot;: &quot;2026-11-01T19:34:27+00:00&quot;
+        },
+        {
+            &quot;id&quot;: &quot;HaTpO7W1j5VL&quot;,
+            &quot;store&quot;: {
+                &quot;id&quot;: &quot;01M3WFB4QVS4PBKX6SQHSQ3BV3&quot;,
+                &quot;name&quot;: &quot;متجر الإسناد&quot;
+            },
+            &quot;name&quot;: &quot;حملة الإسناد&quot;,
+            &quot;commission_type&quot;: &quot;percentage&quot;,
+            &quot;commission_value_minor&quot;: 1000,
+            &quot;starts_at&quot;: &quot;2026-09-30T19:33:58+00:00&quot;,
+            &quot;ends_at&quot;: &quot;2026-11-01T19:33:58+00:00&quot;
+        },
+        {
+            &quot;id&quot;: &quot;soLafoY1Z72W&quot;,
+            &quot;store&quot;: {
+                &quot;id&quot;: &quot;01M2Y6XVNZR0PH0CTPWK7PH2PK&quot;,
+                &quot;name&quot;: &quot;Store One&quot;
+            },
+            &quot;name&quot;: &quot;حملة مدارس&quot;,
+            &quot;commission_type&quot;: &quot;percentage&quot;,
+            &quot;commission_value_minor&quot;: 1000,
+            &quot;starts_at&quot;: &quot;2026-10-01T00:00:00+00:00&quot;,
+            &quot;ends_at&quot;: &quot;2026-10-22T00:00:00+00:00&quot;
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;pagination&quot;: {
+            &quot;current_page&quot;: 1,
+            &quot;per_page&quot;: 12,
+            &quot;total&quot;: 8,
+            &quot;last_page&quot;: 1,
+            &quot;from&quot;: 1,
+            &quot;to&quot;: 8
+        }
+    },
+    &quot;errors&quot;: []
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-influencer-campaigns" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-influencer-campaigns"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-influencer-campaigns"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-influencer-campaigns" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-influencer-campaigns">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-influencer-campaigns" data-method="GET"
+      data-path="api/v1/influencer-campaigns"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-influencer-campaigns', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-influencer-campaigns"
+                    onclick="tryItOut('GETapi-v1-influencer-campaigns');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-influencer-campaigns"
+                    onclick="cancelTryOut('GETapi-v1-influencer-campaigns');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-influencer-campaigns"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/influencer-campaigns</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-influencer-campaigns"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-influencer-campaigns"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="endpoints-GETapi-v1-track--code-">GET api/v1/track/{code}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-track--code-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/track/architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/track/architecto"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-track--code-">
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 59
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;not_found&quot;,
+            &quot;message&quot;: &quot;Resource not found.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-track--code-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-track--code-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-track--code-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-track--code-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-track--code-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-track--code-" data-method="GET"
+      data-path="api/v1/track/{code}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-track--code-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-track--code-"
+                    onclick="tryItOut('GETapi-v1-track--code-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-track--code-"
+                    onclick="cancelTryOut('GETapi-v1-track--code-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-track--code-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/track/{code}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-track--code-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-track--code-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>code</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="code"                data-endpoint="GETapi-v1-track--code-"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>Example: <code>architecto</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="endpoints-GETapi-v1-account-influencer">ملف المستخدم الحالي، أو `null` إن لم يكن مشهورًا.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-account-influencer">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/account/influencer" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/influencer"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-account-influencer">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-account-influencer" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-account-influencer"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-account-influencer"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-account-influencer" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-account-influencer">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-account-influencer" data-method="GET"
+      data-path="api/v1/account/influencer"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-account-influencer', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-account-influencer"
+                    onclick="tryItOut('GETapi-v1-account-influencer');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-account-influencer"
+                    onclick="cancelTryOut('GETapi-v1-account-influencer');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-account-influencer"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/account/influencer</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-account-influencer"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-account-influencer"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="endpoints-POSTapi-v1-account-influencer">تقديم طلب الانضمام. يردّ بالملف بحالة `pending_review`.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-account-influencer">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/account/influencer" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"username\": \"b\",
+    \"display_name\": \"n\",
+    \"bio\": \"g\",
+    \"country_code\": \"zm\",
+    \"niche\": \"architecto\",
+    \"social_links\": [
+        \"n\"
+    ],
+    \"followers_count\": 7,
+    \"engagement_rate\": 16,
+    \"primary_platform\": \"m\",
+    \"category_ids\": [
+        16
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/influencer"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "username": "b",
+    "display_name": "n",
+    "bio": "g",
+    "country_code": "zm",
+    "niche": "architecto",
+    "social_links": [
+        "n"
+    ],
+    "followers_count": 7,
+    "engagement_rate": 16,
+    "primary_platform": "m",
+    "category_ids": [
+        16
+    ]
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-account-influencer">
+</span>
+<span id="execution-results-POSTapi-v1-account-influencer" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-account-influencer"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-account-influencer"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-account-influencer" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-account-influencer">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-account-influencer" data-method="POST"
+      data-path="api/v1/account/influencer"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-account-influencer', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-account-influencer"
+                    onclick="tryItOut('POSTapi-v1-account-influencer');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-account-influencer"
+                    onclick="cancelTryOut('POSTapi-v1-account-influencer');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-account-influencer"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/account/influencer</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-account-influencer"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-account-influencer"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>username</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="username"                data-endpoint="POSTapi-v1-account-influencer"
+               value="b"
+               data-component="body">
+    <br>
+<p>Must match the regex /^[a-z0-9_.]+$/. Must be at least 3 characters. Must not be greater than 40 characters. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>display_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="display_name"                data-endpoint="POSTapi-v1-account-influencer"
+               value="n"
+               data-component="body">
+    <br>
+<p>Must be at least 2 characters. Must not be greater than 120 characters. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>bio</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="bio"                data-endpoint="POSTapi-v1-account-influencer"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 2000 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>country_code</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="country_code"                data-endpoint="POSTapi-v1-account-influencer"
+               value="zm"
+               data-component="body">
+    <br>
+<p>Must contain only letters. Must be 2 characters. Example: <code>zm</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>niche</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="niche"                data-endpoint="POSTapi-v1-account-influencer"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>Example: <code>architecto</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>fashion</code></li> <li><code>beauty</code></li> <li><code>food</code></li> <li><code>tech</code></li> <li><code>gaming</code></li> <li><code>sports</code></li> <li><code>travel</code></li> <li><code>lifestyle</code></li> <li><code>home</code></li> <li><code>kids</code></li> <li><code>other</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>social_links</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="social_links[0]"                data-endpoint="POSTapi-v1-account-influencer"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="social_links[1]"                data-endpoint="POSTapi-v1-account-influencer"
+               data-component="body">
+    <br>
+<p>Must not be greater than 255 characters.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>followers_count</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="followers_count"                data-endpoint="POSTapi-v1-account-influencer"
+               value="7"
+               data-component="body">
+    <br>
+<p>Must be at least 0. Must not be greater than 2000000000. Example: <code>7</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>engagement_rate</code></b>&nbsp;&nbsp;
+<small>number</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="engagement_rate"                data-endpoint="POSTapi-v1-account-influencer"
+               value="16"
+               data-component="body">
+    <br>
+<p>Must be at least 0. Must not be greater than 100. Example: <code>16</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>primary_platform</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="primary_platform"                data-endpoint="POSTapi-v1-account-influencer"
+               value="m"
+               data-component="body">
+    <br>
+<p>Must not be greater than 32 characters. Example: <code>m</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>category_ids</code></b>&nbsp;&nbsp;
+<small>integer[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="category_ids[0]"                data-endpoint="POSTapi-v1-account-influencer"
+               data-component="body">
+        <input type="number" style="display: none"
+               name="category_ids[1]"                data-endpoint="POSTapi-v1-account-influencer"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value.</p>
+        </div>
+        </form>
+
+                    <h2 id="endpoints-GETapi-v1-account-influencer-suggest-username">اقتراح اسم مستخدم — للواجهة فقط، بلا كتابة.</h2>
+
+<p>
+</p>
+
+<p>نقطة قراءة: تُعطي الواجهة اقتراحًا فور كتابة الاسم المعروض.</p>
+
+<span id="example-requests-GETapi-v1-account-influencer-suggest-username">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/account/influencer/suggest-username" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/influencer/suggest-username"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-account-influencer-suggest-username">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-account-influencer-suggest-username" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-account-influencer-suggest-username"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-account-influencer-suggest-username"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-account-influencer-suggest-username" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-account-influencer-suggest-username">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-account-influencer-suggest-username" data-method="GET"
+      data-path="api/v1/account/influencer/suggest-username"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-account-influencer-suggest-username', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-account-influencer-suggest-username"
+                    onclick="tryItOut('GETapi-v1-account-influencer-suggest-username');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-account-influencer-suggest-username"
+                    onclick="cancelTryOut('GETapi-v1-account-influencer-suggest-username');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-account-influencer-suggest-username"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/account/influencer/suggest-username</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-account-influencer-suggest-username"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-account-influencer-suggest-username"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="endpoints-PUTapi-v1-account-influencer--public_id-">تحديث الملف من طرف صاحبه.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-account-influencer--public_id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://localhost:8000/api/v1/account/influencer/34" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"username\": \"b\",
+    \"display_name\": \"n\",
+    \"bio\": \"g\",
+    \"country_code\": \"zm\",
+    \"primary_platform\": \"i\",
+    \"social_links\": [
+        \"y\"
+    ],
+    \"category_ids\": [
+        16
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/influencer/34"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "username": "b",
+    "display_name": "n",
+    "bio": "g",
+    "country_code": "zm",
+    "primary_platform": "i",
+    "social_links": [
+        "y"
+    ],
+    "category_ids": [
+        16
+    ]
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-account-influencer--public_id-">
+</span>
+<span id="execution-results-PUTapi-v1-account-influencer--public_id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-account-influencer--public_id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-account-influencer--public_id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-account-influencer--public_id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-account-influencer--public_id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-account-influencer--public_id-" data-method="PUT"
+      data-path="api/v1/account/influencer/{public_id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-account-influencer--public_id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-account-influencer--public_id-"
+                    onclick="tryItOut('PUTapi-v1-account-influencer--public_id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-account-influencer--public_id-"
+                    onclick="cancelTryOut('PUTapi-v1-account-influencer--public_id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-account-influencer--public_id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/account/influencer/{public_id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>public_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="public_id"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               value="34"
+               data-component="url">
+    <br>
+<p>The ID of the public. Example: <code>34</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>username</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="username"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               value="b"
+               data-component="body">
+    <br>
+<p>Must match the regex /^[a-z0-9_.]+$/. Must be at least 3 characters. Must not be greater than 40 characters. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>display_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="display_name"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               value="n"
+               data-component="body">
+    <br>
+<p>Must be at least 2 characters. Must not be greater than 120 characters. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>bio</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="bio"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 2000 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>country_code</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="country_code"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               value="zm"
+               data-component="body">
+    <br>
+<p>Must contain only letters. Must be 2 characters. Example: <code>zm</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>primary_platform</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="primary_platform"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               value="i"
+               data-component="body">
+    <br>
+<p>Must not be greater than 32 characters. Example: <code>i</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>social_links</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="social_links[0]"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="social_links[1]"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               data-component="body">
+    <br>
+<p>Must not be greater than 255 characters.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>category_ids</code></b>&nbsp;&nbsp;
+<small>integer[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="category_ids[0]"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               data-component="body">
+        <input type="number" style="display: none"
+               name="category_ids[1]"                data-endpoint="PUTapi-v1-account-influencer--public_id-"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value.</p>
+        </div>
+        </form>
+
+                    <h2 id="endpoints-POSTapi-v1-account-influencer--influencer_public_id--claim">استلام حساب أُنشئ نيابةً عن المشهور.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-account-influencer--influencer_public_id--claim">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/account/influencer/34/claim" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/influencer/34/claim"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-account-influencer--influencer_public_id--claim">
+</span>
+<span id="execution-results-POSTapi-v1-account-influencer--influencer_public_id--claim" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-account-influencer--influencer_public_id--claim"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-account-influencer--influencer_public_id--claim"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-account-influencer--influencer_public_id--claim" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-account-influencer--influencer_public_id--claim">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-account-influencer--influencer_public_id--claim" data-method="POST"
+      data-path="api/v1/account/influencer/{influencer_public_id}/claim"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-account-influencer--influencer_public_id--claim', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-account-influencer--influencer_public_id--claim"
+                    onclick="tryItOut('POSTapi-v1-account-influencer--influencer_public_id--claim');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-account-influencer--influencer_public_id--claim"
+                    onclick="cancelTryOut('POSTapi-v1-account-influencer--influencer_public_id--claim');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-account-influencer--influencer_public_id--claim"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/account/influencer/{influencer_public_id}/claim</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-account-influencer--influencer_public_id--claim"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-account-influencer--influencer_public_id--claim"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>influencer_public_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="influencer_public_id"                data-endpoint="POSTapi-v1-account-influencer--influencer_public_id--claim"
+               value="34"
+               data-component="url">
+    <br>
+<p>The ID of the influencer public. Example: <code>34</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="endpoints-GETapi-v1-account-store--store_id--influencers">قائمة المشاهير المروّجين: أنشأوا TrackingLink لهذا المتجر أو منتجاته.</h2>
+
+<p>
+</p>
+
+<p>مكرّر من <code>Store::promoters()</code> لكن مع إضافة promoters منتجات المتجر أيضاً.</p>
+
+<span id="example-requests-GETapi-v1-account-store--store_id--influencers">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/account/store/1/influencers" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/store/1/influencers"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-account-store--store_id--influencers">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-account-store--store_id--influencers" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-account-store--store_id--influencers"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-account-store--store_id--influencers"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-account-store--store_id--influencers" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-account-store--store_id--influencers">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-account-store--store_id--influencers" data-method="GET"
+      data-path="api/v1/account/store/{store_id}/influencers"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-account-store--store_id--influencers', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-account-store--store_id--influencers"
+                    onclick="tryItOut('GETapi-v1-account-store--store_id--influencers');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-account-store--store_id--influencers"
+                    onclick="cancelTryOut('GETapi-v1-account-store--store_id--influencers');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-account-store--store_id--influencers"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/account/store/{store_id}/influencers</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-account-store--store_id--influencers"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-account-store--store_id--influencers"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>store_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="store_id"                data-endpoint="GETapi-v1-account-store--store_id--influencers"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the store. Example: <code>1</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="endpoints-GETapi-v1-account-store--store_id--campaigns">GET api/v1/account/store/{store_id}/campaigns</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-account-store--store_id--campaigns">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/account/store/1/campaigns" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/store/1/campaigns"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-account-store--store_id--campaigns">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-account-store--store_id--campaigns" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-account-store--store_id--campaigns"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-account-store--store_id--campaigns"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-account-store--store_id--campaigns" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-account-store--store_id--campaigns">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-account-store--store_id--campaigns" data-method="GET"
+      data-path="api/v1/account/store/{store_id}/campaigns"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-account-store--store_id--campaigns', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-account-store--store_id--campaigns"
+                    onclick="tryItOut('GETapi-v1-account-store--store_id--campaigns');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-account-store--store_id--campaigns"
+                    onclick="cancelTryOut('GETapi-v1-account-store--store_id--campaigns');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-account-store--store_id--campaigns"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/account/store/{store_id}/campaigns</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-account-store--store_id--campaigns"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-account-store--store_id--campaigns"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>store_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="store_id"                data-endpoint="GETapi-v1-account-store--store_id--campaigns"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the store. Example: <code>1</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="endpoints-POSTapi-v1-account-store--store_id--campaigns">POST api/v1/account/store/{store_id}/campaigns</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-account-store--store_id--campaigns">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/account/store/1/campaigns" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"b\",
+    \"commission_type\": \"percentage\",
+    \"commission_value_minor\": 22,
+    \"starts_at\": \"2026-10-05T16:45:20\",
+    \"ends_at\": \"2052-10-28\",
+    \"terms\": \"n\",
+    \"coupon_code\": \"g\",
+    \"max_uses\": 66,
+    \"is_public_to_influencers\": true,
+    \"applies_to_all_products\": false,
+    \"product_ids\": [
+        \"architecto\"
+    ],
+    \"influencer_ids\": [
+        \"architecto\"
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/store/1/campaigns"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "b",
+    "commission_type": "percentage",
+    "commission_value_minor": 22,
+    "starts_at": "2026-10-05T16:45:20",
+    "ends_at": "2052-10-28",
+    "terms": "n",
+    "coupon_code": "g",
+    "max_uses": 66,
+    "is_public_to_influencers": true,
+    "applies_to_all_products": false,
+    "product_ids": [
+        "architecto"
+    ],
+    "influencer_ids": [
+        "architecto"
+    ]
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-account-store--store_id--campaigns">
+</span>
+<span id="execution-results-POSTapi-v1-account-store--store_id--campaigns" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-account-store--store_id--campaigns"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-account-store--store_id--campaigns"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-account-store--store_id--campaigns" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-account-store--store_id--campaigns">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-account-store--store_id--campaigns" data-method="POST"
+      data-path="api/v1/account/store/{store_id}/campaigns"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-account-store--store_id--campaigns', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-account-store--store_id--campaigns"
+                    onclick="tryItOut('POSTapi-v1-account-store--store_id--campaigns');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-account-store--store_id--campaigns"
+                    onclick="cancelTryOut('POSTapi-v1-account-store--store_id--campaigns');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-account-store--store_id--campaigns"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/account/store/{store_id}/campaigns</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>store_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="store_id"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the store. Example: <code>1</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               value="b"
+               data-component="body">
+    <br>
+<p>Must not be greater than 255 characters. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>commission_type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="commission_type"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               value="percentage"
+               data-component="body">
+    <br>
+<p>Example: <code>percentage</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>percentage</code></li> <li><code>fixed</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>commission_value_minor</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="commission_value_minor"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               value="22"
+               data-component="body">
+    <br>
+<p>Must be at least 1. Example: <code>22</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>starts_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="starts_at"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               value="2026-10-05T16:45:20"
+               data-component="body">
+    <br>
+<p>Must be a valid date. Example: <code>2026-10-05T16:45:20</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>ends_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="ends_at"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               value="2052-10-28"
+               data-component="body">
+    <br>
+<p>Must be a valid date. Must be a date after <code>starts_at</code>. Example: <code>2052-10-28</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>terms</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="terms"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               value="n"
+               data-component="body">
+    <br>
+<p>Must not be greater than 5000 characters. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>coupon_code</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="coupon_code"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 50 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>max_uses</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="max_uses"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               value="66"
+               data-component="body">
+    <br>
+<p>Must be at least 1. Example: <code>66</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>is_public_to_influencers</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-account-store--store_id--campaigns" style="display: none">
+            <input type="radio" name="is_public_to_influencers"
+                   value="true"
+                   data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-account-store--store_id--campaigns" style="display: none">
+            <input type="radio" name="is_public_to_influencers"
+                   value="false"
+                   data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>applies_to_all_products</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-account-store--store_id--campaigns" style="display: none">
+            <input type="radio" name="applies_to_all_products"
+                   value="true"
+                   data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-account-store--store_id--campaigns" style="display: none">
+            <input type="radio" name="applies_to_all_products"
+                   value="false"
+                   data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>false</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>product_ids</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="product_ids[0]"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="product_ids[1]"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>influencer_ids</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="influencer_ids[0]"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="influencer_ids[1]"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value.</p>
+        </div>
+        </form>
+
+                    <h2 id="endpoints-GETapi-v1-account-store--store_id--campaigns--id-">GET api/v1/account/store/{store_id}/campaigns/{id}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-account-store--store_id--campaigns--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/account/store/1/campaigns/architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/store/1/campaigns/architecto"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-account-store--store_id--campaigns--id-">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-account-store--store_id--campaigns--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-account-store--store_id--campaigns--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-account-store--store_id--campaigns--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-account-store--store_id--campaigns--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-account-store--store_id--campaigns--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-account-store--store_id--campaigns--id-" data-method="GET"
+      data-path="api/v1/account/store/{store_id}/campaigns/{id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-account-store--store_id--campaigns--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-account-store--store_id--campaigns--id-"
+                    onclick="tryItOut('GETapi-v1-account-store--store_id--campaigns--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-account-store--store_id--campaigns--id-"
+                    onclick="cancelTryOut('GETapi-v1-account-store--store_id--campaigns--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-account-store--store_id--campaigns--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/account/store/{store_id}/campaigns/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-account-store--store_id--campaigns--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-account-store--store_id--campaigns--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>store_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="store_id"                data-endpoint="GETapi-v1-account-store--store_id--campaigns--id-"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the store. Example: <code>1</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-v1-account-store--store_id--campaigns--id-"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The ID of the campaign. Example: <code>architecto</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="endpoints-PUTapi-v1-account-store--store_id--campaigns--id-">PUT api/v1/account/store/{store_id}/campaigns/{id}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-account-store--store_id--campaigns--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://localhost:8000/api/v1/account/store/1/campaigns/architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"b\",
+    \"commission_type\": \"percentage\",
+    \"commission_value_minor\": 22,
+    \"starts_at\": \"2026-10-05T16:45:20\",
+    \"ends_at\": \"2052-10-28\",
+    \"terms\": \"n\",
+    \"coupon_code\": \"g\",
+    \"max_uses\": 66,
+    \"is_public_to_influencers\": false,
+    \"applies_to_all_products\": true,
+    \"product_ids\": [
+        \"architecto\"
+    ],
+    \"influencer_ids\": [
+        \"architecto\"
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/store/1/campaigns/architecto"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "b",
+    "commission_type": "percentage",
+    "commission_value_minor": 22,
+    "starts_at": "2026-10-05T16:45:20",
+    "ends_at": "2052-10-28",
+    "terms": "n",
+    "coupon_code": "g",
+    "max_uses": 66,
+    "is_public_to_influencers": false,
+    "applies_to_all_products": true,
+    "product_ids": [
+        "architecto"
+    ],
+    "influencer_ids": [
+        "architecto"
+    ]
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-account-store--store_id--campaigns--id-">
+</span>
+<span id="execution-results-PUTapi-v1-account-store--store_id--campaigns--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-account-store--store_id--campaigns--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-account-store--store_id--campaigns--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-account-store--store_id--campaigns--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-account-store--store_id--campaigns--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-account-store--store_id--campaigns--id-" data-method="PUT"
+      data-path="api/v1/account/store/{store_id}/campaigns/{id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-account-store--store_id--campaigns--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-account-store--store_id--campaigns--id-"
+                    onclick="tryItOut('PUTapi-v1-account-store--store_id--campaigns--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-account-store--store_id--campaigns--id-"
+                    onclick="cancelTryOut('PUTapi-v1-account-store--store_id--campaigns--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-account-store--store_id--campaigns--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/account/store/{store_id}/campaigns/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>store_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="store_id"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the store. Example: <code>1</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The ID of the campaign. Example: <code>architecto</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="b"
+               data-component="body">
+    <br>
+<p>Must not be greater than 255 characters. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>commission_type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="commission_type"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="percentage"
+               data-component="body">
+    <br>
+<p>Example: <code>percentage</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>percentage</code></li> <li><code>fixed</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>commission_value_minor</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="commission_value_minor"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="22"
+               data-component="body">
+    <br>
+<p>Must be at least 1. Example: <code>22</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>starts_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="starts_at"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="2026-10-05T16:45:20"
+               data-component="body">
+    <br>
+<p>Must be a valid date. Example: <code>2026-10-05T16:45:20</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>ends_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="ends_at"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="2052-10-28"
+               data-component="body">
+    <br>
+<p>Must be a valid date. Must be a date after <code>starts_at</code>. Example: <code>2052-10-28</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>terms</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="terms"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="n"
+               data-component="body">
+    <br>
+<p>Must not be greater than 5000 characters. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>coupon_code</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="coupon_code"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 50 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>max_uses</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="max_uses"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               value="66"
+               data-component="body">
+    <br>
+<p>Must be at least 1. Example: <code>66</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>is_public_to_influencers</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-" style="display: none">
+            <input type="radio" name="is_public_to_influencers"
+                   value="true"
+                   data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-" style="display: none">
+            <input type="radio" name="is_public_to_influencers"
+                   value="false"
+                   data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>false</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>applies_to_all_products</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-" style="display: none">
+            <input type="radio" name="applies_to_all_products"
+                   value="true"
+                   data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-" style="display: none">
+            <input type="radio" name="applies_to_all_products"
+                   value="false"
+                   data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>product_ids</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="product_ids[0]"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="product_ids[1]"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>influencer_ids</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="influencer_ids[0]"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="influencer_ids[1]"                data-endpoint="PUTapi-v1-account-store--store_id--campaigns--id-"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value.</p>
+        </div>
+        </form>
+
+                    <h2 id="endpoints-POSTapi-v1-account-store--store_id--campaigns--campaign--publish">POST api/v1/account/store/{store_id}/campaigns/{campaign}/publish</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-account-store--store_id--campaigns--campaign--publish">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/account/store/1/campaigns/architecto/publish" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/store/1/campaigns/architecto/publish"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-account-store--store_id--campaigns--campaign--publish">
+</span>
+<span id="execution-results-POSTapi-v1-account-store--store_id--campaigns--campaign--publish" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-account-store--store_id--campaigns--campaign--publish"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-account-store--store_id--campaigns--campaign--publish"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-account-store--store_id--campaigns--campaign--publish" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-account-store--store_id--campaigns--campaign--publish">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-account-store--store_id--campaigns--campaign--publish" data-method="POST"
+      data-path="api/v1/account/store/{store_id}/campaigns/{campaign}/publish"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-account-store--store_id--campaigns--campaign--publish', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-account-store--store_id--campaigns--campaign--publish"
+                    onclick="tryItOut('POSTapi-v1-account-store--store_id--campaigns--campaign--publish');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-account-store--store_id--campaigns--campaign--publish"
+                    onclick="cancelTryOut('POSTapi-v1-account-store--store_id--campaigns--campaign--publish');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-account-store--store_id--campaigns--campaign--publish"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/account/store/{store_id}/campaigns/{campaign}/publish</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns--campaign--publish"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns--campaign--publish"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>store_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="store_id"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns--campaign--publish"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the store. Example: <code>1</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>campaign</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="campaign"                data-endpoint="POSTapi-v1-account-store--store_id--campaigns--campaign--publish"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The campaign. Example: <code>architecto</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="endpoints-DELETEapi-v1-account-store--store_id--campaigns--id-">DELETE api/v1/account/store/{store_id}/campaigns/{id}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-DELETEapi-v1-account-store--store_id--campaigns--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://localhost:8000/api/v1/account/store/1/campaigns/architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/store/1/campaigns/architecto"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-account-store--store_id--campaigns--id-">
+</span>
+<span id="execution-results-DELETEapi-v1-account-store--store_id--campaigns--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-account-store--store_id--campaigns--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-account-store--store_id--campaigns--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-account-store--store_id--campaigns--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-account-store--store_id--campaigns--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-account-store--store_id--campaigns--id-" data-method="DELETE"
+      data-path="api/v1/account/store/{store_id}/campaigns/{id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-account-store--store_id--campaigns--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-account-store--store_id--campaigns--id-"
+                    onclick="tryItOut('DELETEapi-v1-account-store--store_id--campaigns--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-account-store--store_id--campaigns--id-"
+                    onclick="cancelTryOut('DELETEapi-v1-account-store--store_id--campaigns--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-account-store--store_id--campaigns--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/account/store/{store_id}/campaigns/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-account-store--store_id--campaigns--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-account-store--store_id--campaigns--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>store_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="store_id"                data-endpoint="DELETEapi-v1-account-store--store_id--campaigns--id-"
+               value="1"
+               data-component="url">
+    <br>
+<p>The ID of the store. Example: <code>1</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="DELETEapi-v1-account-store--store_id--campaigns--id-"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The ID of the campaign. Example: <code>architecto</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="endpoints-GETapi-v1-account-influencer-campaigns">List campaigns available for this influencer.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-account-influencer-campaigns">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/account/influencer/campaigns" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/influencer/campaigns"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-account-influencer-campaigns">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-account-influencer-campaigns" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-account-influencer-campaigns"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-account-influencer-campaigns"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-account-influencer-campaigns" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-account-influencer-campaigns">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-account-influencer-campaigns" data-method="GET"
+      data-path="api/v1/account/influencer/campaigns"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-account-influencer-campaigns', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-account-influencer-campaigns"
+                    onclick="tryItOut('GETapi-v1-account-influencer-campaigns');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-account-influencer-campaigns"
+                    onclick="cancelTryOut('GETapi-v1-account-influencer-campaigns');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-account-influencer-campaigns"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/account/influencer/campaigns</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-account-influencer-campaigns"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-account-influencer-campaigns"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="endpoints-GETapi-v1-account-influencer-campaigns--campaign--products">Get products available for a specific campaign.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-account-influencer-campaigns--campaign--products">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/account/influencer/campaigns/architecto/products" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/influencer/campaigns/architecto/products"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-account-influencer-campaigns--campaign--products">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-account-influencer-campaigns--campaign--products" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-account-influencer-campaigns--campaign--products"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-account-influencer-campaigns--campaign--products"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-account-influencer-campaigns--campaign--products" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-account-influencer-campaigns--campaign--products">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-account-influencer-campaigns--campaign--products" data-method="GET"
+      data-path="api/v1/account/influencer/campaigns/{campaign}/products"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-account-influencer-campaigns--campaign--products', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-account-influencer-campaigns--campaign--products"
+                    onclick="tryItOut('GETapi-v1-account-influencer-campaigns--campaign--products');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-account-influencer-campaigns--campaign--products"
+                    onclick="cancelTryOut('GETapi-v1-account-influencer-campaigns--campaign--products');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-account-influencer-campaigns--campaign--products"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/account/influencer/campaigns/{campaign}/products</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-account-influencer-campaigns--campaign--products"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-account-influencer-campaigns--campaign--products"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>campaign</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="campaign"                data-endpoint="GETapi-v1-account-influencer-campaigns--campaign--products"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The campaign. Example: <code>architecto</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="endpoints-GETapi-v1-account-influencer-tracking-links">List all tracking links for this influencer.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-account-influencer-tracking-links">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/account/influencer/tracking-links" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/influencer/tracking-links"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-account-influencer-tracking-links">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-account-influencer-tracking-links" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-account-influencer-tracking-links"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-account-influencer-tracking-links"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-account-influencer-tracking-links" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-account-influencer-tracking-links">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-account-influencer-tracking-links" data-method="GET"
+      data-path="api/v1/account/influencer/tracking-links"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-account-influencer-tracking-links', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-account-influencer-tracking-links"
+                    onclick="tryItOut('GETapi-v1-account-influencer-tracking-links');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-account-influencer-tracking-links"
+                    onclick="cancelTryOut('GETapi-v1-account-influencer-tracking-links');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-account-influencer-tracking-links"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/account/influencer/tracking-links</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-account-influencer-tracking-links"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-account-influencer-tracking-links"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="endpoints-POSTapi-v1-account-influencer-tracking-links">Create a new tracking link for a campaign.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-account-influencer-tracking-links">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/account/influencer/tracking-links" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"campaign_id\": \"architecto\",
+    \"product_id\": \"architecto\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/influencer/tracking-links"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "campaign_id": "architecto",
+    "product_id": "architecto"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-account-influencer-tracking-links">
+</span>
+<span id="execution-results-POSTapi-v1-account-influencer-tracking-links" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-account-influencer-tracking-links"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-account-influencer-tracking-links"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-account-influencer-tracking-links" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-account-influencer-tracking-links">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-account-influencer-tracking-links" data-method="POST"
+      data-path="api/v1/account/influencer/tracking-links"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-account-influencer-tracking-links', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-account-influencer-tracking-links"
+                    onclick="tryItOut('POSTapi-v1-account-influencer-tracking-links');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-account-influencer-tracking-links"
+                    onclick="cancelTryOut('POSTapi-v1-account-influencer-tracking-links');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-account-influencer-tracking-links"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/account/influencer/tracking-links</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-account-influencer-tracking-links"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-account-influencer-tracking-links"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>campaign_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="campaign_id"                data-endpoint="POSTapi-v1-account-influencer-tracking-links"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>product_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="product_id"                data-endpoint="POSTapi-v1-account-influencer-tracking-links"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value. Example: <code>architecto</code></p>
+        </div>
+        </form>
+
+                    <h2 id="endpoints-GETapi-v1-account-influencer-commissions">List commissions for this influencer with summary stats.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-account-influencer-commissions">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/account/influencer/commissions" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/account/influencer/commissions"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-account-influencer-commissions">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-account-influencer-commissions" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-account-influencer-commissions"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-account-influencer-commissions"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-account-influencer-commissions" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-account-influencer-commissions">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-account-influencer-commissions" data-method="GET"
+      data-path="api/v1/account/influencer/commissions"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-account-influencer-commissions', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-account-influencer-commissions"
+                    onclick="tryItOut('GETapi-v1-account-influencer-commissions');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-account-influencer-commissions"
+                    onclick="cancelTryOut('GETapi-v1-account-influencer-commissions');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-account-influencer-commissions"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/account/influencer/commissions</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-account-influencer-commissions"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-account-influencer-commissions"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
                     <h2 id="endpoints-POSTapi-v1-admin-categories">POST api/v1/admin/categories</h2>
 
 <p>
@@ -12764,8 +17703,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "meta_title=n"\
     --form "meta_description=i"\
     --form "sort_order=8"\
-    --form "is_active="\
-    --form "image=@C:\Users\ESSAM\AppData\Local\Temp\phpE6F5.tmp" </code></pre></div>
+    --form "is_active=1"\
+    --form "image=@C:\Users\dell\AppData\Local\Temp\php9B21.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -12788,7 +17727,7 @@ body.append('description', 'Et fugiat sunt nihil accusantium.');
 body.append('meta_title', 'n');
 body.append('meta_description', 'i');
 body.append('sort_order', '8');
-body.append('is_active', '');
+body.append('is_active', '1');
 body.append('image', document.querySelector('input[name="image"]').files[0]);
 
 fetch(url, {
@@ -12949,7 +17888,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة التصنيف (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE6F5.tmp</code></p>
+<p>صورة التصنيف (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php9B21.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_path</code></b>&nbsp;&nbsp;
@@ -13031,7 +17970,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
         </form>
 
@@ -13061,7 +18000,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "meta_description=i"\
     --form "sort_order=8"\
     --form "is_active=1"\
-    --form "image=@C:\Users\ESSAM\AppData\Local\Temp\phpE725.tmp" </code></pre></div>
+    --form "image=@C:\Users\dell\AppData\Local\Temp\php9B80.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13240,7 +18179,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE725.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php9B80.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_path</code></b>&nbsp;&nbsp;
@@ -13470,7 +18409,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "slug=n"\
     --form "category_id=16"\
     --form "is_active=1"\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpE766.tmp" </code></pre></div>
+    --form "logo=@C:\Users\dell\AppData\Local\Temp\php9BC1.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13624,7 +18563,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE766.tmp</code></p>
+<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php9BC1.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
@@ -13680,10 +18619,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --form "name=b"\
     --form "slug=n"\
-    --form "logo_remove="\
+    --form "logo_remove=1"\
     --form "category_id=16"\
     --form "is_active=1"\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpE796.tmp" </code></pre></div>
+    --form "logo=@C:\Users\dell\AppData\Local\Temp\php9BD1.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13699,7 +18638,7 @@ const headers = {
 const body = new FormData();
 body.append('name', 'b');
 body.append('slug', 'n');
-body.append('logo_remove', '');
+body.append('logo_remove', '1');
 body.append('category_id', '16');
 body.append('is_active', '1');
 body.append('logo', document.querySelector('input[name="logo"]').files[0]);
@@ -13833,7 +18772,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE796.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php9BD1.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>logo_remove</code></b>&nbsp;&nbsp;
@@ -13855,7 +18794,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
@@ -14016,6 +18955,2025 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>The ID of the brand. Example: <code>1</code></p>
             </div>
                     </form>
+
+                    <h2 id="endpoints-GETapi-v1-admin-influencers">كل المشاهير — بما فيهم المخفيّون والموقوفون.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-influencers">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/admin/influencers?status=architecto&amp;is_hidden=&amp;search=architecto&amp;sort=architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/influencers"
+);
+
+const params = {
+    "status": "architecto",
+    "is_hidden": "0",
+    "search": "architecto",
+    "sort": "architecto",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-influencers">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-influencers" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-influencers"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-influencers"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-influencers" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-influencers">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-influencers" data-method="GET"
+      data-path="api/v1/admin/influencers"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-influencers', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-influencers"
+                    onclick="tryItOut('GETapi-v1-admin-influencers');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-influencers"
+                    onclick="cancelTryOut('GETapi-v1-admin-influencers');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-influencers"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/influencers</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-influencers"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-influencers"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-v1-admin-influencers"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>فلترة الحالة (منها المخفي والموقوف). Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>is_hidden</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="GETapi-v1-admin-influencers" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="1"
+                   data-endpoint="GETapi-v1-admin-influencers"
+                   data-component="query"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="GETapi-v1-admin-influencers" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="0"
+                   data-endpoint="GETapi-v1-admin-influencers"
+                   data-component="query"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>عرض المخفي فقط. Example: <code>false</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="GETapi-v1-admin-influencers"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>بحث بالاسم أو المعرّف. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sort"                data-endpoint="GETapi-v1-admin-influencers"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>platform|followers|joined|newest. Example: <code>architecto</code></p>
+            </div>
+                </form>
+
+                    <h2 id="endpoints-POSTapi-v1-admin-influencers">إنشاء حساب مشهور نيابةً عنه.</h2>
+
+<p>
+</p>
+
+<p><code>user_id</code> إلزامي: يُنشأ الملف لمستخدم قائم ويبقى <code>unclaimed</code> حتى يقبله
+هو — الأدمن لا يعرف كلمة سرّ الحساب [5.1].</p>
+
+<span id="example-requests-POSTapi-v1-admin-influencers">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/admin/influencers?status=architecto&amp;is_hidden=&amp;search=architecto&amp;sort=architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"user_id\": 16,
+    \"username\": \"n\",
+    \"display_name\": \"g\",
+    \"bio\": \"z\",
+    \"country_code\": \"mi\",
+    \"niche\": \"architecto\",
+    \"social_links\": [
+        \"n\"
+    ],
+    \"followers_count\": 7,
+    \"engagement_rate\": 16,
+    \"primary_platform\": \"m\",
+    \"category_ids\": [
+        16
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/influencers"
+);
+
+const params = {
+    "status": "architecto",
+    "is_hidden": "0",
+    "search": "architecto",
+    "sort": "architecto",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "user_id": 16,
+    "username": "n",
+    "display_name": "g",
+    "bio": "z",
+    "country_code": "mi",
+    "niche": "architecto",
+    "social_links": [
+        "n"
+    ],
+    "followers_count": 7,
+    "engagement_rate": 16,
+    "primary_platform": "m",
+    "category_ids": [
+        16
+    ]
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-admin-influencers">
+</span>
+<span id="execution-results-POSTapi-v1-admin-influencers" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-admin-influencers"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-influencers"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-admin-influencers" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-admin-influencers">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-admin-influencers" data-method="POST"
+      data-path="api/v1/admin/influencers"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-influencers', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-admin-influencers"
+                    onclick="tryItOut('POSTapi-v1-admin-influencers');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-admin-influencers"
+                    onclick="cancelTryOut('POSTapi-v1-admin-influencers');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-admin-influencers"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/admin/influencers</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>فلترة الحالة (منها المخفي والموقوف). Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>is_hidden</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-admin-influencers" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="1"
+                   data-endpoint="POSTapi-v1-admin-influencers"
+                   data-component="query"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-admin-influencers" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="0"
+                   data-endpoint="POSTapi-v1-admin-influencers"
+                   data-component="query"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>عرض المخفي فقط. Example: <code>false</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>بحث بالاسم أو المعرّف. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sort"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>platform|followers|joined|newest. Example: <code>architecto</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>user_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="user_id"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="16"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value. Example: <code>16</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>username</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="username"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="n"
+               data-component="body">
+    <br>
+<p>Must match the regex /^[a-z0-9_.]+$/. Must be at least 3 characters. Must not be greater than 40 characters. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>display_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="display_name"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must be at least 2 characters. Must not be greater than 120 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>bio</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="bio"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="z"
+               data-component="body">
+    <br>
+<p>Must not be greater than 2000 characters. Example: <code>z</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>country_code</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="country_code"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="mi"
+               data-component="body">
+    <br>
+<p>Must contain only letters. Must be 2 characters. Example: <code>mi</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>niche</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="niche"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>Example: <code>architecto</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>fashion</code></li> <li><code>beauty</code></li> <li><code>food</code></li> <li><code>tech</code></li> <li><code>gaming</code></li> <li><code>sports</code></li> <li><code>travel</code></li> <li><code>lifestyle</code></li> <li><code>home</code></li> <li><code>kids</code></li> <li><code>other</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>social_links</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="social_links[0]"                data-endpoint="POSTapi-v1-admin-influencers"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="social_links[1]"                data-endpoint="POSTapi-v1-admin-influencers"
+               data-component="body">
+    <br>
+<p>Must not be greater than 255 characters.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>followers_count</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="followers_count"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="7"
+               data-component="body">
+    <br>
+<p>Must be at least 0. Must not be greater than 2000000000. Example: <code>7</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>engagement_rate</code></b>&nbsp;&nbsp;
+<small>number</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="engagement_rate"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="16"
+               data-component="body">
+    <br>
+<p>Must be at least 0. Must not be greater than 100. Example: <code>16</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>primary_platform</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="primary_platform"                data-endpoint="POSTapi-v1-admin-influencers"
+               value="m"
+               data-component="body">
+    <br>
+<p>Must not be greater than 32 characters. Example: <code>m</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>category_ids</code></b>&nbsp;&nbsp;
+<small>integer[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="category_ids[0]"                data-endpoint="POSTapi-v1-admin-influencers"
+               data-component="body">
+        <input type="number" style="display: none"
+               name="category_ids[1]"                data-endpoint="POSTapi-v1-admin-influencers"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value.</p>
+        </div>
+        </form>
+
+                    <h2 id="endpoints-GETapi-v1-admin-influencers-users-search">بحث الأدمن عن مستخدم لربطه بملف مشهور.</h2>
+
+<p>
+</p>
+
+<p>الاستعلام <strong>اختياري</strong>: بدون <code>search</code> ترجع أحدث 10 مستخدمين. هذا مقصود
+لواجهة الاختيار — كان الحقل يمسح قائمته تحت حدّ حرفين فيبقى على الأدمن
+الضغط على قائمة فارغة ⇒ توهّم أنها لا تفتح.</p>
+<p><code>has_influencer</code> يُرسَل مع كل عنصر حتى تُخفي الواجهة من له ملف أصلاً
+بدل أن يصطدم الطلب بـ409 «له ملف مشهور بالفعل» بعد تعبئة كل الحقول.</p>
+
+<span id="example-requests-GETapi-v1-admin-influencers-users-search">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/admin/influencers/users/search?status=architecto&amp;is_hidden=&amp;search=architecto&amp;sort=architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/influencers/users/search"
+);
+
+const params = {
+    "status": "architecto",
+    "is_hidden": "0",
+    "search": "architecto",
+    "sort": "architecto",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-influencers-users-search">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-influencers-users-search" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-influencers-users-search"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-influencers-users-search"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-influencers-users-search" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-influencers-users-search">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-influencers-users-search" data-method="GET"
+      data-path="api/v1/admin/influencers/users/search"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-influencers-users-search', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-influencers-users-search"
+                    onclick="tryItOut('GETapi-v1-admin-influencers-users-search');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-influencers-users-search"
+                    onclick="cancelTryOut('GETapi-v1-admin-influencers-users-search');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-influencers-users-search"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/influencers/users/search</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-influencers-users-search"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-influencers-users-search"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-v1-admin-influencers-users-search"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>فلترة الحالة (منها المخفي والموقوف). Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>is_hidden</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="GETapi-v1-admin-influencers-users-search" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="1"
+                   data-endpoint="GETapi-v1-admin-influencers-users-search"
+                   data-component="query"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="GETapi-v1-admin-influencers-users-search" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="0"
+                   data-endpoint="GETapi-v1-admin-influencers-users-search"
+                   data-component="query"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>عرض المخفي فقط. Example: <code>false</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="GETapi-v1-admin-influencers-users-search"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>بحث بالاسم أو المعرّف. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sort"                data-endpoint="GETapi-v1-admin-influencers-users-search"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>platform|followers|joined|newest. Example: <code>architecto</code></p>
+            </div>
+                </form>
+
+                    <h2 id="endpoints-POSTapi-v1-admin-influencers-users">إنشاء مستخدم جديد لربطه بمشهور (للأدمن الذي يملك صلاحية إدارة المشاهير)</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-admin-influencers-users">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/admin/influencers/users?status=architecto&amp;is_hidden=&amp;search=architecto&amp;sort=architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"b\",
+    \"email\": \"zbailey@example.net\",
+    \"password\": \"-0pBNvYgxw\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/influencers/users"
+);
+
+const params = {
+    "status": "architecto",
+    "is_hidden": "0",
+    "search": "architecto",
+    "sort": "architecto",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "b",
+    "email": "zbailey@example.net",
+    "password": "-0pBNvYgxw"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-admin-influencers-users">
+</span>
+<span id="execution-results-POSTapi-v1-admin-influencers-users" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-admin-influencers-users"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-influencers-users"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-admin-influencers-users" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-admin-influencers-users">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-admin-influencers-users" data-method="POST"
+      data-path="api/v1/admin/influencers/users"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-influencers-users', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-admin-influencers-users"
+                    onclick="tryItOut('POSTapi-v1-admin-influencers-users');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-admin-influencers-users"
+                    onclick="cancelTryOut('POSTapi-v1-admin-influencers-users');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-admin-influencers-users"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/admin/influencers/users</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-influencers-users"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-admin-influencers-users"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="POSTapi-v1-admin-influencers-users"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>فلترة الحالة (منها المخفي والموقوف). Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>is_hidden</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-admin-influencers-users" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="1"
+                   data-endpoint="POSTapi-v1-admin-influencers-users"
+                   data-component="query"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-admin-influencers-users" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="0"
+                   data-endpoint="POSTapi-v1-admin-influencers-users"
+                   data-component="query"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>عرض المخفي فقط. Example: <code>false</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="POSTapi-v1-admin-influencers-users"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>بحث بالاسم أو المعرّف. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sort"                data-endpoint="POSTapi-v1-admin-influencers-users"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>platform|followers|joined|newest. Example: <code>architecto</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="POSTapi-v1-admin-influencers-users"
+               value="b"
+               data-component="body">
+    <br>
+<p>Must not be greater than 255 characters. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="email"                data-endpoint="POSTapi-v1-admin-influencers-users"
+               value="zbailey@example.net"
+               data-component="body">
+    <br>
+<p>Must be a valid email address. Must not be greater than 255 characters. Example: <code>zbailey@example.net</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="password"                data-endpoint="POSTapi-v1-admin-influencers-users"
+               value="-0pBNvYgxw"
+               data-component="body">
+    <br>
+<p>Must be at least 8 characters. Example: <code>-0pBNvYgxw</code></p>
+        </div>
+        </form>
+
+                    <h2 id="endpoints-GETapi-v1-admin-influencers--public_id-">GET api/v1/admin/influencers/{public_id}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-influencers--public_id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/admin/influencers/34?status=architecto&amp;is_hidden=&amp;search=architecto&amp;sort=architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/influencers/34"
+);
+
+const params = {
+    "status": "architecto",
+    "is_hidden": "0",
+    "search": "architecto",
+    "sort": "architecto",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-influencers--public_id-">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {},
+    &quot;meta&quot;: {},
+    &quot;errors&quot;: [
+        {
+            &quot;code&quot;: &quot;unauthenticated&quot;,
+            &quot;message&quot;: &quot;Unauthenticated.&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-influencers--public_id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-influencers--public_id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-influencers--public_id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-influencers--public_id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-influencers--public_id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-influencers--public_id-" data-method="GET"
+      data-path="api/v1/admin/influencers/{public_id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-influencers--public_id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-influencers--public_id-"
+                    onclick="tryItOut('GETapi-v1-admin-influencers--public_id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-influencers--public_id-"
+                    onclick="cancelTryOut('GETapi-v1-admin-influencers--public_id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-influencers--public_id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/influencers/{public_id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-influencers--public_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-influencers--public_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>public_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="public_id"                data-endpoint="GETapi-v1-admin-influencers--public_id-"
+               value="34"
+               data-component="url">
+    <br>
+<p>The ID of the public. Example: <code>34</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-v1-admin-influencers--public_id-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>فلترة الحالة (منها المخفي والموقوف). Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>is_hidden</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="GETapi-v1-admin-influencers--public_id-" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="1"
+                   data-endpoint="GETapi-v1-admin-influencers--public_id-"
+                   data-component="query"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="GETapi-v1-admin-influencers--public_id-" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="0"
+                   data-endpoint="GETapi-v1-admin-influencers--public_id-"
+                   data-component="query"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>عرض المخفي فقط. Example: <code>false</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="GETapi-v1-admin-influencers--public_id-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>بحث بالاسم أو المعرّف. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sort"                data-endpoint="GETapi-v1-admin-influencers--public_id-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>platform|followers|joined|newest. Example: <code>architecto</code></p>
+            </div>
+                </form>
+
+                    <h2 id="endpoints-PUTapi-v1-admin-influencers--public_id-">تعديل حقول الملف من طرف الأدمن — بيانات العرض لا قرارات المنصة.</h2>
+
+<p>
+</p>
+
+<p>منفصل عن <code>curate</code> عمدًا: <code>curate</code> قرار عرض (إخفاء/تمييز/ترتيب) ويمرّ
+بآلة الحالات، وتعديل الاسم أو النبذة <strong>ليس</strong> قراراً ولا يُسجَّل في
+<code>status_history</code>. خلطهما يجعل كل تصحيح إملائي «قراراً».</p>
+<p><code>@response 200 scenario="حُفظ" {"data":{"public_id":"..."},"meta":{},"errors":[]}</code></p>
+
+<span id="example-requests-PUTapi-v1-admin-influencers--public_id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://localhost:8000/api/v1/admin/influencers/34?status=architecto&amp;is_hidden=&amp;search=architecto&amp;sort=architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"username\": \"b\",
+    \"display_name\": \"n\",
+    \"bio\": \"g\",
+    \"country_code\": \"zm\",
+    \"primary_platform\": \"i\",
+    \"social_links\": [
+        \"y\"
+    ],
+    \"category_ids\": [
+        16
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/influencers/34"
+);
+
+const params = {
+    "status": "architecto",
+    "is_hidden": "0",
+    "search": "architecto",
+    "sort": "architecto",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "username": "b",
+    "display_name": "n",
+    "bio": "g",
+    "country_code": "zm",
+    "primary_platform": "i",
+    "social_links": [
+        "y"
+    ],
+    "category_ids": [
+        16
+    ]
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-admin-influencers--public_id-">
+</span>
+<span id="execution-results-PUTapi-v1-admin-influencers--public_id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-admin-influencers--public_id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-admin-influencers--public_id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-admin-influencers--public_id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-admin-influencers--public_id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-admin-influencers--public_id-" data-method="PUT"
+      data-path="api/v1/admin/influencers/{public_id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-admin-influencers--public_id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-admin-influencers--public_id-"
+                    onclick="tryItOut('PUTapi-v1-admin-influencers--public_id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-admin-influencers--public_id-"
+                    onclick="cancelTryOut('PUTapi-v1-admin-influencers--public_id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-admin-influencers--public_id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/admin/influencers/{public_id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>public_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="public_id"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               value="34"
+               data-component="url">
+    <br>
+<p>The ID of the public. Example: <code>34</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>فلترة الحالة (منها المخفي والموقوف). Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>is_hidden</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-v1-admin-influencers--public_id-" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="1"
+                   data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+                   data-component="query"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-admin-influencers--public_id-" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="0"
+                   data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+                   data-component="query"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>عرض المخفي فقط. Example: <code>false</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>بحث بالاسم أو المعرّف. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sort"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>platform|followers|joined|newest. Example: <code>architecto</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>username</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="username"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               value="b"
+               data-component="body">
+    <br>
+<p>Must match the regex /^[a-z0-9_.]+$/. Must be at least 3 characters. Must not be greater than 40 characters. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>display_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="display_name"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               value="n"
+               data-component="body">
+    <br>
+<p>Must be at least 2 characters. Must not be greater than 120 characters. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>bio</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="bio"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 2000 characters. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>country_code</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="country_code"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               value="zm"
+               data-component="body">
+    <br>
+<p>Must contain only letters. Must be 2 characters. Example: <code>zm</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>primary_platform</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="primary_platform"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               value="i"
+               data-component="body">
+    <br>
+<p>Must not be greater than 32 characters. Example: <code>i</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>social_links</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="social_links[0]"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="social_links[1]"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               data-component="body">
+    <br>
+<p>Must not be greater than 255 characters.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>category_ids</code></b>&nbsp;&nbsp;
+<small>integer[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="category_ids[0]"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               data-component="body">
+        <input type="number" style="display: none"
+               name="category_ids[1]"                data-endpoint="PUTapi-v1-admin-influencers--public_id-"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value.</p>
+        </div>
+        </form>
+
+                    <h2 id="endpoints-PATCHapi-v1-admin-influencers--influencer_public_id-">قرار curation: إخفاء/إظهار، تمييز، ترتيب، تعليق/إعادة.</h2>
+
+<p>
+</p>
+
+<p>قرار واحد لكل الحقول؛ <code>status</code> يمرّ بآلة الحالات فتُسجَّل الحالة.</p>
+
+<span id="example-requests-PATCHapi-v1-admin-influencers--influencer_public_id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PATCH \
+    "http://localhost:8000/api/v1/admin/influencers/34?status=architecto&amp;is_hidden=&amp;search=architecto&amp;sort=architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"is_hidden\": true,
+    \"hidden_reason\": \"b\",
+    \"is_featured\": true,
+    \"platform_rank\": 22,
+    \"status\": \"architecto\",
+    \"status_note\": \"n\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/influencers/34"
+);
+
+const params = {
+    "status": "architecto",
+    "is_hidden": "0",
+    "search": "architecto",
+    "sort": "architecto",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "is_hidden": true,
+    "hidden_reason": "b",
+    "is_featured": true,
+    "platform_rank": 22,
+    "status": "architecto",
+    "status_note": "n"
+};
+
+fetch(url, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PATCHapi-v1-admin-influencers--influencer_public_id-">
+</span>
+<span id="execution-results-PATCHapi-v1-admin-influencers--influencer_public_id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PATCHapi-v1-admin-influencers--influencer_public_id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PATCHapi-v1-admin-influencers--influencer_public_id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PATCHapi-v1-admin-influencers--influencer_public_id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PATCHapi-v1-admin-influencers--influencer_public_id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PATCHapi-v1-admin-influencers--influencer_public_id-" data-method="PATCH"
+      data-path="api/v1/admin/influencers/{influencer_public_id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PATCHapi-v1-admin-influencers--influencer_public_id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PATCHapi-v1-admin-influencers--influencer_public_id-"
+                    onclick="tryItOut('PATCHapi-v1-admin-influencers--influencer_public_id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PATCHapi-v1-admin-influencers--influencer_public_id-"
+                    onclick="cancelTryOut('PATCHapi-v1-admin-influencers--influencer_public_id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PATCHapi-v1-admin-influencers--influencer_public_id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-purple">PATCH</small>
+            <b><code>api/v1/admin/influencers/{influencer_public_id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>influencer_public_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="influencer_public_id"                data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+               value="34"
+               data-component="url">
+    <br>
+<p>The ID of the influencer public. Example: <code>34</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>فلترة الحالة (منها المخفي والموقوف). Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>is_hidden</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="1"
+                   data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+                   data-component="query"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="0"
+                   data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+                   data-component="query"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>عرض المخفي فقط. Example: <code>false</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>بحث بالاسم أو المعرّف. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sort"                data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>platform|followers|joined|newest. Example: <code>architecto</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>is_hidden</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="true"
+                   data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="false"
+                   data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>hidden_reason</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="hidden_reason"                data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+               value="b"
+               data-component="body">
+    <br>
+<p>Must not be greater than 500 characters. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>is_featured</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-" style="display: none">
+            <input type="radio" name="is_featured"
+                   value="true"
+                   data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-" style="display: none">
+            <input type="radio" name="is_featured"
+                   value="false"
+                   data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>platform_rank</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="platform_rank"                data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+               value="22"
+               data-component="body">
+    <br>
+<p>Must be at least 0. Must not be greater than 9999. Example: <code>22</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>Example: <code>architecto</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>draft</code></li> <li><code>pending_review</code></li> <li><code>active</code></li> <li><code>rejected</code></li> <li><code>suspended</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status_note</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status_note"                data-endpoint="PATCHapi-v1-admin-influencers--influencer_public_id-"
+               value="n"
+               data-component="body">
+    <br>
+<p>Must not be greater than 500 characters. Example: <code>n</code></p>
+        </div>
+        </form>
+
+                    <h2 id="endpoints-POSTapi-v1-admin-influencers--influencer_public_id--review">مراجعة طلب الانضمام: اعتماد أو رفض.</h2>
+
+<p>
+</p>
+
+<p>نقطة مستقلة عن <code>curate</code> عمدًا: الاعتماد/Reject <strong>قرار مراجعة</strong> لا
+قرار عرض، فلا تختلطان في طلب واحد يفتح طريقًا لمنع الملف بلا مراجعة.</p>
+
+<span id="example-requests-POSTapi-v1-admin-influencers--influencer_public_id--review">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/admin/influencers/34/review?status=architecto&amp;is_hidden=&amp;search=architecto&amp;sort=architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/admin/influencers/34/review"
+);
+
+const params = {
+    "status": "architecto",
+    "is_hidden": "0",
+    "search": "architecto",
+    "sort": "architecto",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-admin-influencers--influencer_public_id--review">
+</span>
+<span id="execution-results-POSTapi-v1-admin-influencers--influencer_public_id--review" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-admin-influencers--influencer_public_id--review"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-influencers--influencer_public_id--review"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-admin-influencers--influencer_public_id--review" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-admin-influencers--influencer_public_id--review">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-admin-influencers--influencer_public_id--review" data-method="POST"
+      data-path="api/v1/admin/influencers/{influencer_public_id}/review"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-influencers--influencer_public_id--review', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-admin-influencers--influencer_public_id--review"
+                    onclick="tryItOut('POSTapi-v1-admin-influencers--influencer_public_id--review');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-admin-influencers--influencer_public_id--review"
+                    onclick="cancelTryOut('POSTapi-v1-admin-influencers--influencer_public_id--review');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-admin-influencers--influencer_public_id--review"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/admin/influencers/{influencer_public_id}/review</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-influencers--influencer_public_id--review"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-admin-influencers--influencer_public_id--review"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>influencer_public_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="influencer_public_id"                data-endpoint="POSTapi-v1-admin-influencers--influencer_public_id--review"
+               value="34"
+               data-component="url">
+    <br>
+<p>The ID of the influencer public. Example: <code>34</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="POSTapi-v1-admin-influencers--influencer_public_id--review"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>فلترة الحالة (منها المخفي والموقوف). Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>is_hidden</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-admin-influencers--influencer_public_id--review" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="1"
+                   data-endpoint="POSTapi-v1-admin-influencers--influencer_public_id--review"
+                   data-component="query"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-admin-influencers--influencer_public_id--review" style="display: none">
+            <input type="radio" name="is_hidden"
+                   value="0"
+                   data-endpoint="POSTapi-v1-admin-influencers--influencer_public_id--review"
+                   data-component="query"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>عرض المخفي فقط. Example: <code>false</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="POSTapi-v1-admin-influencers--influencer_public_id--review"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>بحث بالاسم أو المعرّف. Example: <code>architecto</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="sort"                data-endpoint="POSTapi-v1-admin-influencers--influencer_public_id--review"
+               value="architecto"
+               data-component="query">
+    <br>
+<p>platform|followers|joined|newest. Example: <code>architecto</code></p>
+            </div>
+                </form>
 
                 <h1 id="merchant-orders">Merchant Orders</h1>
 
@@ -14967,7 +21925,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --data "{
     \"address_id\": 16,
     \"payment_method\": \"architecto\",
-    \"notes\": \"architecto\"
+    \"notes\": \"architecto\",
+    \"tracking_ref\": \"g\"
 }"
 </code></pre></div>
 
@@ -14985,7 +21944,8 @@ const headers = {
 let body = {
     "address_id": 16,
     "payment_method": "architecto",
-    "notes": "architecto"
+    "notes": "architecto",
+    "tracking_ref": "g"
 };
 
 fetch(url, {
@@ -15146,6 +22106,18 @@ You can check the Dev Tools console for debugging information.</code></pre>
                data-component="body">
     <br>
 <p>ملاحظات الطلب. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>tracking_ref</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="tracking_ref"                data-endpoint="POSTapi-v1-account-orders"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 100 characters. Example: <code>g</code></p>
         </div>
         </form>
 
@@ -17057,12 +24029,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "variants[][price_prev]=17"\
     --form "variants[][stock]=8"\
     --form "variants[][stock_alert]=76"\
-    --form "variants[][is_active]="\
+    --form "variants[][is_active]=1"\
     --form "videos[][url]=http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html"\
-    --form "main_image=@C:\Users\ESSAM\AppData\Local\Temp\phpDEEB.tmp" \
-    --form "images[]=@C:\Users\ESSAM\AppData\Local\Temp\phpDEEC.tmp" \
-    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpDEED.tmp" \
-    --form "videos[][thumbnail]=@C:\Users\ESSAM\AppData\Local\Temp\phpDEEE.tmp" </code></pre></div>
+    --form "main_image=@C:\Users\dell\AppData\Local\Temp\php8E83.tmp" \
+    --form "images[]=@C:\Users\dell\AppData\Local\Temp\php8E84.tmp" \
+    --form "variants[][image]=@C:\Users\dell\AppData\Local\Temp\php8E85.tmp" \
+    --form "videos[][thumbnail]=@C:\Users\dell\AppData\Local\Temp\php8E86.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -17103,7 +24075,7 @@ body.append('variants[][price]', '16');
 body.append('variants[][price_prev]', '17');
 body.append('variants[][stock]', '8');
 body.append('variants[][stock_alert]', '76');
-body.append('variants[][is_active]', '');
+body.append('variants[][is_active]', '1');
 body.append('videos[][url]', 'http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html');
 body.append('main_image', document.querySelector('input[name="main_image"]').files[0]);
 body.append('images[]', document.querySelector('input[name="images[]"]').files[0]);
@@ -17517,7 +24489,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDEEB.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php8E83.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -17633,7 +24605,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>image</code></b>&nbsp;&nbsp;
@@ -17645,7 +24617,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDEED.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php8E85.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -17695,7 +24667,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDEEE.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php8E86.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -17918,12 +24890,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "variants[][price_prev]=17"\
     --form "variants[][stock]=8"\
     --form "variants[][stock_alert]=76"\
-    --form "variants[][is_active]=1"\
+    --form "variants[][is_active]="\
     --form "videos[][url]=http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html"\
-    --form "main_image=@C:\Users\ESSAM\AppData\Local\Temp\phpDF4D.tmp" \
-    --form "images[]=@C:\Users\ESSAM\AppData\Local\Temp\phpDF4E.tmp" \
-    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpDF5E.tmp" \
-    --form "videos[][thumbnail]=@C:\Users\ESSAM\AppData\Local\Temp\phpDF5F.tmp" </code></pre></div>
+    --form "main_image=@C:\Users\dell\AppData\Local\Temp\php8ED5.tmp" \
+    --form "images[]=@C:\Users\dell\AppData\Local\Temp\php8ED6.tmp" \
+    --form "variants[][image]=@C:\Users\dell\AppData\Local\Temp\php8ED7.tmp" \
+    --form "videos[][thumbnail]=@C:\Users\dell\AppData\Local\Temp\php8ED8.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -17965,7 +24937,7 @@ body.append('variants[][price]', '16');
 body.append('variants[][price_prev]', '17');
 body.append('variants[][stock]', '8');
 body.append('variants[][stock_alert]', '76');
-body.append('variants[][is_active]', '1');
+body.append('variants[][is_active]', '');
 body.append('videos[][url]', 'http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html');
 body.append('main_image', document.querySelector('input[name="main_image"]').files[0]);
 body.append('images[]', document.querySelector('input[name="images[]"]').files[0]);
@@ -18404,7 +25376,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDF4D.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php8ED5.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -18532,7 +25504,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>image</code></b>&nbsp;&nbsp;
@@ -18544,7 +25516,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDF5E.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php8ED7.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -18594,7 +25566,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDF5F.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php8ED8.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -19633,8 +26605,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "variants[][price_prev]=17"\
     --form "variants[][stock]=8"\
     --form "variants[][stock_alert]=76"\
-    --form "variants[][is_active]=1"\
-    --form "variants[][image]=@C:\Users\ESSAM\AppData\Local\Temp\phpDFCE.tmp" </code></pre></div>
+    --form "variants[][is_active]="\
+    --form "variants[][image]=@C:\Users\dell\AppData\Local\Temp\php8F37.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -19655,7 +26627,7 @@ body.append('variants[][price]', '16');
 body.append('variants[][price_prev]', '17');
 body.append('variants[][stock]', '8');
 body.append('variants[][stock_alert]', '76');
-body.append('variants[][is_active]', '1');
+body.append('variants[][is_active]', '');
 body.append('variants[][image]', document.querySelector('input[name="variants[][image]"]').files[0]);
 
 fetch(url, {
@@ -19933,7 +26905,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>image</code></b>&nbsp;&nbsp;
@@ -19945,7 +26917,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDFCE.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php8F37.tmp</code></p>
                     </div>
                                     </details>
         </div>
@@ -19976,8 +26948,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --data "{
     \"q\": \"b\",
-    \"type\": \"all\",
-    \"sort\": \"price_desc\",
+    \"type\": \"products\",
+    \"sort\": \"newest\",
     \"min_price\": 39,
     \"max_price\": 84,
     \"brand_id\": 66,
@@ -20012,8 +26984,8 @@ const headers = {
 
 let body = {
     "q": "b",
-    "type": "all",
-    "sort": "price_desc",
+    "type": "products",
+    "sort": "newest",
     "min_price": 39,
     "max_price": 84,
     "brand_id": 66,
@@ -20262,10 +27234,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="GETapi-v1-search"
-               value="all"
+               value="products"
                data-component="body">
     <br>
-<p>Example: <code>all</code></p>
+<p>Example: <code>products</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>all</code></li> <li><code>products</code></li> <li><code>stores</code></li> <li><code>categories</code></li> <li><code>brands</code></li></ul>
         </div>
@@ -20276,10 +27248,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="sort"                data-endpoint="GETapi-v1-search"
-               value="price_desc"
+               value="newest"
                data-component="body">
     <br>
-<p>Example: <code>price_desc</code></p>
+<p>Example: <code>newest</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>relevance</code></li> <li><code>price_asc</code></li> <li><code>price_desc</code></li> <li><code>newest</code></li></ul>
         </div>
@@ -20914,8 +27886,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=architecto"\
     --form "is_active="\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpE02F.tmp" \
-    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpE03F.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\dell\AppData\Local\Temp\php8F88.tmp" \
+    --form "image_mobile=@C:\Users\dell\AppData\Local\Temp\php8F99.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21064,7 +28036,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الشاشات الكبيرة. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE02F.tmp</code></p>
+<p>صورة الشاشات الكبيرة. Example: <code>C:\Users\dell\AppData\Local\Temp\php8F88.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -21076,7 +28048,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة الموبايل. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE03F.tmp</code></p>
+<p>صورة الموبايل. Example: <code>C:\Users\dell\AppData\Local\Temp\php8F99.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -21296,8 +28268,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "link=g"\
     --form "is_active=1"\
     --form "sort_order=16"\
-    --form "image_desktop=@C:\Users\ESSAM\AppData\Local\Temp\phpE05F.tmp" \
-    --form "image_mobile=@C:\Users\ESSAM\AppData\Local\Temp\phpE060.tmp" </code></pre></div>
+    --form "image_desktop=@C:\Users\dell\AppData\Local\Temp\php8FA9.tmp" \
+    --form "image_mobile=@C:\Users\dell\AppData\Local\Temp\php8FBA.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21471,7 +28443,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE05F.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php8FA9.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_mobile</code></b>&nbsp;&nbsp;
@@ -21483,7 +28455,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE060.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php8FBA.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>link</code></b>&nbsp;&nbsp;
@@ -22002,7 +28974,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "name=architecto"\
     --form "category_id=16"\
     --form "is_active="\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpE14D.tmp" </code></pre></div>
+    --form "logo=@C:\Users\dell\AppData\Local\Temp\php922D.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -22136,7 +29108,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE14D.tmp</code></p>
+<p>شعار العلامة (jpeg|png|webp|gif حتى 5MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php922D.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
@@ -22341,8 +29313,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --form "name=b"\
     --form "category_id=16"\
-    --form "is_active=1"\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpE16D.tmp" </code></pre></div>
+    --form "is_active="\
+    --form "logo=@C:\Users\dell\AppData\Local\Temp\php923E.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -22358,7 +29330,7 @@ const headers = {
 const body = new FormData();
 body.append('name', 'b');
 body.append('category_id', '16');
-body.append('is_active', '1');
+body.append('is_active', '');
 body.append('logo', document.querySelector('input[name="logo"]').files[0]);
 
 fetch(url, {
@@ -22501,7 +29473,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpE16D.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php923E.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category_id</code></b>&nbsp;&nbsp;
@@ -22535,7 +29507,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
         </form>
 
@@ -24643,7 +31615,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "warranty_policy=w"\
     --form "commercial_registration=p"\
     --form "categories[]=16"\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpDDEF.tmp" </code></pre></div>
+    --form "logo=@C:\Users\dell\AppData\Local\Temp\php8D78.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -24851,7 +31823,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDDEF.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php8D78.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>cover_path</code></b>&nbsp;&nbsp;
@@ -25046,7 +32018,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "slug=architecto"\
     --form "description=Eius et animi quos velit et."\
     --form "logo_remove=1"\
-    --form "logo=@C:\Users\ESSAM\AppData\Local\Temp\phpDE1F.tmp" </code></pre></div>
+    --form "logo=@C:\Users\dell\AppData\Local\Temp\php8D88.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -25241,7 +32213,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDE1F.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\dell\AppData\Local\Temp\php8D88.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>logo_remove</code></b>&nbsp;&nbsp;
@@ -26343,7 +33315,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     "http://localhost:8000/api/v1/profile/avatar" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --form "avatar=@C:\Users\ESSAM\AppData\Local\Temp\phpDC09.tmp" </code></pre></div>
+    --form "avatar=@C:\Users\dell\AppData\Local\Temp\php89DD.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -26472,7 +33444,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>صورة (jpeg|png|webp، حتى 2MB). Example: <code>C:\Users\ESSAM\AppData\Local\Temp\phpDC09.tmp</code></p>
+<p>صورة (jpeg|png|webp، حتى 2MB). Example: <code>C:\Users\dell\AppData\Local\Temp\php89DD.tmp</code></p>
         </div>
         </form>
 
@@ -26655,6 +33627,7 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -27590,6 +34563,7 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 access-control-allow-origin: http://localhost:3000
+access-control-allow-credentials: true
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{

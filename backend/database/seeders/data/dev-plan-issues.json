@@ -1,0 +1,610 @@
+{
+  "repository": "zcodegeniusorg/SHBKNY",
+  "exported_at": "2026-10-05",
+  "note": "لقطة استيرادية لقائمة العمل عند بناء صفحة خطة التطوير. لا تُستخدم للمزامنة مع GitHub ولا تُحدَّث آليًا.",
+  "issues": [
+    {
+      "number": 1,
+      "title": "تغيير كلمة مرور الأدمن وإبطال التوكنات المكشوفة",
+      "body": "السكربت `backend/reset-admin-password.php` (حُذف من تاريخ git في 2026-09-28) كان يضبط كلمة مرور `admin@shbkny.com` على قيمة مكتوبة فيه نصًّا، وهي ما زالت كلمة المرور الفعلية. كما كان ملف `shbkny_database.sql` يحمل جدول `personal_access_tokens`.\n\nالمطلوب:\n- [ ] تغيير كلمة مرور الأدمن من لوحة التحكم على كل بيئة فيها القاعدة.\n- [ ] إبطال التوكنات والجلسات: `delete from auth_sessions; delete from personal_access_tokens;`\n",
+      "state": "closed",
+      "milestone": "المرحلة 1 — الأساس والهوية",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/1",
+      "labels": [
+        "sev:critical",
+        "area:security",
+        "state:owner-action"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "حذف الـ commit القديم 2120775 من ذاكرة GitHub",
+      "body": "بعد إعادة كتابة التاريخ (2026-09-28) لم يعد `2120775` في أي فرع، لكن GitHub ما زال يعرضه بالرابط المباشر (تحقق عبر `gh api repos/zcodegeniusorg/SHBKNY/commits/2120775...`). المستودع خاص فالخطر محدود.\n\n- [ ] طلب من GitHub Support حذف الـ commits المعلّقة للمستودع مع ذكر المعرّف `2120775d869ea45706e1f0a9999e4f34362f2857`.\n- [ ] التأكد أن كل الزملاء أعادوا الـ clone بعد إعادة كتابة التاريخ.\n",
+      "state": "open",
+      "milestone": "المرحلة 1 — الأساس والهوية",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/2",
+      "labels": [
+        "sev:low",
+        "area:security",
+        "state:owner-action"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "قرار: حدود الدومينات — Models لكل دومين أم مشتركة",
+      "body": "المعيار (`last plan.md` + TASKS 1.1) ينص على مجلد `Models/` داخل كل دومين، ومنع أي كنترولر من استدعاء موديل دومين آخر (التواصل عبر Actions/Events).\n\nالواقع (فحص 2026-09-28): 33 من 35 موديلًا في `backend/app/Models` المشترك، و20 كنترولرًا على الأقل تستورد `Store`/`Product`/`Order` مباشرة من خارج دومينها.\n\nالقرار مطلوب **قبل** بدء Payments (#14) وFinance (#15):\n1. تطبيق القاعدة: نقل الموديلات إلى دوميناتها + اختبار معماري آلي يمنع الاستيراد العابر.\n2. تعديل المعيار ليطابق الواقع (موديلات مشتركة، والعزل على مستوى Actions/Services فقط).",
+      "state": "open",
+      "milestone": "المرحلة 3 — السلة والطلبات والدفع والـ Ledger",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/3",
+      "labels": [
+        "sev:high",
+        "area:architecture",
+        "state:awaiting-decision"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "توسيع CI: Larastan وESLint وbuild وpaths filter",
+      "body": "CI الحالي (`.github/workflows/ci.yml`) يشغّل: Pint + Pest (Backend)، وtypecheck + Vitest (Web). بقية بند PLAN 1.1:\n- [ ] Larastan (level 5+).\n- [ ] ESLint للواجهة.\n- [ ] `npm run build` للواجهة.\n- [ ] `paths:` filter (backend/** | web/**).\n- [ ] اختبارات التزامن على MySQL (`phpunit-concurrency.xml`) كـ job منفصل بخدمة MySQL.\n",
+      "state": "open",
+      "milestone": "المرحلة 1 — الأساس والهوية",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/4",
+      "labels": [
+        "sev:medium",
+        "area:infra"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Git Flow: main ← staging ← feature/*",
+      "body": "من PLAN 1.1 [7]: فرع `staging` + فروع `feature/{domain}-{desc}` + PR لكل نطاق + Conventional Commits. مؤجل بطلب المالك.\n",
+      "state": "open",
+      "milestone": "المرحلة 1 — الأساس والهوية",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/5",
+      "labels": [
+        "sev:low",
+        "area:infra",
+        "state:deferred"
+      ]
+    },
+    {
+      "number": 6,
+      "title": "البيئات: Staging وProduction",
+      "body": "من PLAN 1.1 [6]: Local / Staging (نسخة طبق الأصل ببيانات تجريبية) / Production، واعتماد يدوي للإنتاج. ينتظر قرار الاستضافة.\n",
+      "state": "open",
+      "milestone": "المرحلة 1 — الأساس والهوية",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/6",
+      "labels": [
+        "sev:medium",
+        "area:infra",
+        "state:awaiting-decision"
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Sentry للـ Backend والواجهة",
+      "body": "من PLAN 1.1 [6]: Endpoint `/api/v1/health` منجز؛ Sentry ينتظر DSN من المالك (لا تُوضع قيمة تجريبية في الكود).\n",
+      "state": "open",
+      "milestone": "المرحلة 1 — الأساس والهوية",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/7",
+      "labels": [
+        "sev:medium",
+        "area:infra",
+        "state:owner-action"
+      ]
+    },
+    {
+      "number": 8,
+      "title": "النسخ الاحتياطي والاستعادة",
+      "body": "من PLAN 1.1 (قسم 119): نسخ يومي (DB + Files) + سياسة احتفاظ + اختبار Restore دوري. يعتمد على قرار البيئات.\n",
+      "state": "open",
+      "milestone": "المرحلة 1 — الأساس والهوية",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/8",
+      "labels": [
+        "sev:medium",
+        "area:infra"
+      ]
+    },
+    {
+      "number": 9,
+      "title": "استعادة قيمة IDENTITY_HASH_SALT الأصلية على بيئة التطوير",
+      "body": "هاشات `email_hash`/`phone_hash` في قاعدة `shbkny` المحلية لا تطابق `change-me-in-production` ولا `shbkny-dev`. الكود لا يبحث بها حاليًّا (لا تأثير على الدخول)، لكن أي ميزة مستقبلية تعتمد عليها ستفشل. المطلوب أخذ القيمة الأصلية من المطوّر الذي أنشأ القاعدة ووضعها في `backend/.env`.\n",
+      "state": "open",
+      "milestone": "المرحلة 1 — الأساس والهوية",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/9",
+      "labels": [
+        "sev:low",
+        "area:infra",
+        "state:owner-action"
+      ]
+    },
+    {
+      "number": 10,
+      "title": "تجربة سجل الطلب وإعدادات الأقسام في المتصفح",
+      "body": "ميزتان تحقّق منهما بالاختبارات فقط (commits `6d5a79e` و`faf450d`):\n- [ ] إعدادات أقسام المتجر: إخفاء قسم → حفظ → إعادة تحميل → يبقى مخفيًّا.\n- [ ] سجل حالة الطلب (Timeline) عند العميل والتاجر: الترتيب، والجهة، والملاحظات، واسم المتجر، وشكل RTL.\n",
+      "state": "open",
+      "milestone": "المرحلة 3 — السلة والطلبات والدفع والـ Ledger",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/10",
+      "labels": [
+        "sev:medium",
+        "area:commerce",
+        "state:awaiting-field-proof"
+      ]
+    },
+    {
+      "number": 11,
+      "title": "README: تعليمات التشغيل المحلي",
+      "body": "`README.md` فارغ. المطلوب: المتطلبات (PHP 8.3، MySQL، Node 22.22+)، وإعداد Laragon (`shbkny.test` → `backend/public`)، و`backend/.env` و`web/.env`، و`QUEUE_CONNECTION`/`SCOUT_DRIVER` للتطوير، وأوامر الاختبار، وتوليد التوثيق بـ `APP_URL=http://localhost:8000`.\n",
+      "state": "open",
+      "milestone": "المرحلة 1 — الأساس والهوية",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/11",
+      "labels": [
+        "sev:low",
+        "area:docs"
+      ]
+    },
+    {
+      "number": 12,
+      "title": "توثيق Scribe: bodyParameters ناقصة في Form Requests",
+      "body": "`composer docs:generate` يحذّر `No bodyParameters() method found` لعدة Requests (مثل `StoreCategoryRequest`، `UpdateBrandRequest`، `UpdateStoreStatusRequest`، `UpdateReportStatusRequest`)، فيخرج التوثيق بلا وصف للحقول.\n",
+      "state": "open",
+      "milestone": "المرحلة 1 — الأساس والهوية",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/12",
+      "labels": [
+        "sev:low",
+        "area:docs"
+      ]
+    },
+    {
+      "number": 13,
+      "title": "تقسيم ملفات Vue الكبيرة",
+      "body": "ملفات تتجاوز 600 سطر يصعب مراجعتها: `layouts/default.vue` (731)، `stores/[slug].vue` (~645)، `products/[public_id].vue` (~643)، `MerchantProductForm.vue` (611). تُقسَّم إلى مكوّنات عند لمسها في عمل آخر.\n",
+      "state": "open",
+      "milestone": "المرحلة 1 — الأساس والهوية",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/13",
+      "labels": [
+        "sev:low",
+        "area:architecture"
+      ]
+    },
+    {
+      "number": 14,
+      "title": "3.3 — الدفع وتعدد البوابات (Domain: Payments)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 490](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L490) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 3.3 — الدفع وتعدد البوابات (Domain: Payments)\nالدفع الان يكون مجرد دفع وهمي يعني فورم تقبل اي شئ وكأننا دفعنا\n**الغرض:** قسم 38 (طبقة متعددة البوابات).\n\n- [ ] `PaymentGateway` interface + Strategy: KNET/Tap/MyFatoorah... (تُفعّل حسب توفر الأرقام؛ لا شعارات غير مفعلة [38]).\n- [ ] `payment_providers` (code, name, country, is_active, config مشفّر) [38/113].\n- [ ] `payment_transactions` (attempt_number + قفل الحقول الجوهرية + State Machine [2.2.1/2.8]): `initiated → pending → authorized → captured | failed, cancelled, refunded, partially_refunded`.\n- [ ] الفشل → صف جديد `attempt_number`؛ الفاشل يبقى للأبد [2.2.1].\n- [ ] Idempotency middleware على pay/confirm [2.5.1].\n- [ ] Webhook + Return handlers (دعم عودة iOS/Android في 102/103).\n- [ ] نجاح الدفع → قيد Ledger داخل `DB::transaction` [2.2.5] (راجع 3.4).\n- [ ] Rate limiting + لا بيانات حساسة في Logs [5].\n\n### Frontend\n- [ ] اختيار وسيلة دفع (مفعّلة فقط) + معالجة العودة من البوابة + صفحات الفشل/المعلق (قسم 120).\n\n### اختبارات\n- [ ] Unit: Drivers Mock (Sandbox) + attempt increment.\n- [ ] Feature: دفع كامل Sandbox + Idempotency (نفس key → نفس النتيجة / 409) + Webhook signature.\n- [ ] **E2E (قبل اعتماد المرحلة 3):** Checkout→دفع(Mock)→عودة→تأكيد→قيد Ledger [4].\n- [ ] Contract.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 3 — السلة والطلبات والدفع والـ Ledger",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/14",
+      "labels": [
+        "area:payments",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 15,
+      "title": "3.4 — السجل المالي (Domain: Finance)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 512](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L512) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 3.4 — السجل المالي (Domain: Finance)\n\n**الغرض:** قسم 39 (Ledger حقيقي) + [2.2.1].\n\n- [ ] `financial_ledger` Immutable (INSERT فقط): transaction_id, order_id, user_id, store_id, marketer_id, amount_minor, platform_fee_minor, marketer_commission_minor, refund/adjustment, status, reference, currency, time [39/2.2.1].\n- [ ] Observer يرفض UPDATE/DELETE [2.2.1].\n- [ ] نمط التصحيح: Reversal (نفس المبلغ بالسالب + `reversal_of_id`) + Correct Entry [2.2.1].\n- [ ] Constraints: `CHECK(amount_minor != 0)` [2.2.3].\n- [ ] عزل: Finance/owner فقط.\n\n### اختبارات\n- [ ] Unit: Observer يرفض تعديل/حذف؛ حساب سلسلة الـ Reversal.\n- [ ] Feature: دفع يولّد قيدًا صحيحًا داخل transaction [2.2.5].\n\n",
+      "state": "open",
+      "milestone": "المرحلة 3 — السلة والطلبات والدفع والـ Ledger",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/15",
+      "labels": [
+        "area:payments",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 16,
+      "title": "3.5 — الشحن والاسترجاع والاسترداد (Shipping + Refunds)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 526](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L526) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 3.5 — الشحن والاسترجاع والاسترداد (Shipping + Refunds)\n\n**الغرض:** قسم 40 + جزء من 35.\n\n- [ ] `shipping_methods` (per store/regions؛ стоимость_minor, free-threshold, restrictions) + tracking (carrier/tracking_number) على sub_order.\n- [ ] `refund_transactions` (order, sub_order, سبب, تفاصيل, أدلة, رد التاجر, حالة، full/partial, amount_minor) + State Machine Refund [2.8].\n- [ ] مسار Refund: request → merchant accept/reject(سبب) → finance decision → Gateway refund → reversal قيد داخل transaction [2.2.5] → إعادة حساب عمولة/نقاط [61/91].\n- [ ] RESTRICT على السجلات المالية؛ لا حذف نهائي (قسم 118).\n\n### Frontend\n- [ ] صفحة طلب استرجاع (سبب/تفاصيل/أدلة صور) + صفحة التاجر (قبول/رفض/رد) + حالة المستخدم.\n\n### اختبارات\n- [ ] Feature: طلب→رد→refund جزئي/كامل→عكس ledger/commission/points.\n- [ ] Contract.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 3 — السلة والطلبات والدفع والـ Ledger",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/16",
+      "labels": [
+        "area:payments",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 17,
+      "title": "4.1 — المفضلة والمتابعة المتكاملة",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 550](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L550) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 4.1 — المفضلة والمتابعة المتكاملة\n\n**الغرض:** قسم 31 (منتج/متجر/مسوق/Collection) + 16 + 65 + مزامنة الأجهزة (104).\n\n- [ ] جداول: `favorites` (polymorphic: product/store/marketer/collection) + `follows` (polymorphic) — UNIQUE pairs [2.2.3].\n- [ ] API: favorite/unfavorite/list + follow/unfollow + أحداث لمحرك الإشعارات (4.4).\n\n### Frontend\n- [ ] صفحة `account/favorites` + مفضلة لكل كيان + حالات العرض [3.4].\n\n### اختبارات\n- [ ] Feature + Contract + UNIQUE.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 4 — المجتمع والتفاعل",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/17",
+      "labels": [
+        "area:community",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 18,
+      "title": "4.2 — التقييمات والتعليقات والأسئلة",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 563](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L563) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 4.2 — التقييمات والتعليقات والأسئلة\n\n**الغرض:** قسم 27 + 28 + 29 + 30 (مكافحة المزيف).\n\n- [ ] `reviews` (1-5 نجوم + جودة/مطابقة/تغليف/خدمة [27] + مرتبطة بـ order_item + `verified_purchase` + UNIQUE(order_item, user) منع التكرار [30/2.2.3]).\n- [ ] `review_comments` (نص/صور/رد تاجر/إعجاب/إبلاغ) [28].\n- [ ] Moderation: مراجعة/حجب + سبب + Audit [30/106].\n- [ ] `questions` (product, asker, text) + `question_answers` (رد تاجر) + الأسئلة المفيدة ظاهرة [29].\n- [ ] Aggregate التقييم ليس يدويًا — عبر Query/cache [2.9].\n- [ ] API: create review (gated بشراء موثق), list (الأحدث/الأكثر فائدة), رد التاجر, question/answer, report.\n\n### Frontend\n- [ ] بطاقات تقييم في صفحات المنتج/المتجر + نموذج تقييم gated + رد التاجر + قسم الأسئلة.\n\n### اختبارات\n- [ ] Unit: منع تكرار تقييم لنفس order_item.\n- [ ] Feature: غير المشتري لا ينتج verified؛ moderation؛ report.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 4 — المجتمع والتفاعل",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/18",
+      "labels": [
+        "area:community",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 19,
+      "title": "4.3 — الرسائل (Domain: Messaging)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 581](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L581) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 4.3 — الرسائل (Domain: Messaging)\n\n**الغرض:** قسم 98 (عميل↔متجر، تاجر↔مسوق).\n\n- [ ] `conversations` (type: buyer-store/merchant-marketer + الطرفان) + `messages` (text + مرفقات آمنة [2.7] + read_status) + archive + block + report.\n- [ ] Base غير حاجبة + خيار WebSocket (Pusher) لاحقًا.\n- [ ] API: threads create/list, send, read-status, archive, report, block.\n- [ ] صلاحيات: طرفا المحادثة فقط [2.1/5].\n\n### Frontend\n- [ ] Inbox (قائمة + thread view) + زر مراسلة في المتجر/المسوق.\n\n### اختبارات\n- [ ] Feature: غير الطرف → 403؛ إرسال/قراءة/أرشفة/إبلاغ/حظر.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 4 — المجتمع والتفاعل",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/19",
+      "labels": [
+        "area:community",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 20,
+      "title": "4.4 — الإشعارات (Domain: Notifications)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 596](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L596) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 4.4 — الإشعارات (Domain: Notifications)\n\n**الغرض:** قسم 99 + 100 + Badge [7].\n\n- [ ] `notifications` (user, type, channel(s), payload, read_at) + إعدادات المستخدم per channel [100].\n- [ ] أنواع الإشعارات كاملة (عميل/تاجر/مسوق — قسم 99).\n- [ ] Channels: In-App (DB) + Push (Queue — FCM/APNs لاحقًا) + Email + SMS (Flag) [100].\n- [ ] الأمنية/الضرورية لا تُلغى (منفصلة عن تسويقية) [100].\n- [ ] API: قائمة/قراءة/تحديد-الكل + unread count (Badge).\n- [ ] أحداث كل القسم السابق → Listeners تولّد إشعارات [2.5].\n\n### Frontend\n- [ ] مركز إشعارات (dropdown + قائمة + badge) + صفحة إعدادات القنوات.\n\n### اختبارات\n- [ ] Feature: توليد لكل type + صلاحيات + unread + settings.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 4 — المجتمع والتفاعل",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/20",
+      "labels": [
+        "area:community",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 21,
+      "title": "4.5 — البلاغات وأدوات الإشراف (Reports & Moderation)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 613](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L613) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 4.5 — البلاغات وأدوات الإشراف (Reports & Moderation)\n\n**الغرض:** قسم 109 + 106.\n\n> **As-Built (Backend جزئي منفّذ قبل أوانه — لا يُغلق النطاق):** مرجع: `reports` (polymorphic target) + إجراء admin + بداية AdminModerationTest. **الاكتمال الكامل للنطاق (queue + سبب إلزامي + Audit + إشعار + Rate limit + Tab Admin) مؤجل لمكانه هنا.**\n\n- [ ] `reports` (polymorphic target + نوع/سبب/تفاصيل/مرفقات/حالة/قرار) [109].\n- [ ] Admin queue: حجب/حذف + سبب إلزامي + Audit [117] + إشعار للمحتوى المُبلَّغ عنه.\n- [ ] Rate limit على الإبلاغ [5].\n\n### Frontend\n- [ ] Tab Admin \"Reports\" (قائمة + review + قرار + سبب).\n\n### اختبارات\n- [ ] Feature: تقديم بلاغ (rate limit)، قرار، سجل تدقيق.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 4 — المجتمع والتفاعل",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/21",
+      "labels": [
+        "area:community",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 22,
+      "title": "5.1 — حسابات المسوقين وملفاتهم (Domain: Marketers)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 638](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L638) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 5.1 — حسابات المسوقين وملفاتهم (Domain: Marketers)\n\n**الغرض:** قسم 43 + 45 (خصوصية) + 42.\n\n- [ ] `marketers` (user_id, username فريد, نبذة, دولة, تخصص, تصنيفات, صورة, تاريخ انضمام + بيانات تحقق سرية — bank_details مشفّرة [5.1]).\n- [ ] Username → مسار `/{@username}` فريد + history redirect [63/13].\n- [ ] Role marketer (مستخدم يملكه) [4].\n- [ ] API: public profile (لا يكشف رصيد/أرباح/بنك/سحب [45]) + update + settings.\n- [ ] لا تحرير مباشر لأي Score من المسوق [19/48 — في 7].\n\n### Frontend\n- [ ] صفحة `@username` عامة + إعدادات + لوحة المسوق (بناء تدريجي مع 5.2→5.5).\n\n### اختبارات\n- [ ] Feature: username فريد + خصوصية البيانات العامة + Auth.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 5 — المسوقون والحملات والعمولات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/22",
+      "labels": [
+        "area:marketing",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 23,
+      "title": "5.2 — سوق المسوقين والفرص وطلبات التعاون",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 654](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L654) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 5.2 — سوق المسوقين والفرص وطلبات التعاون\n\n**الغرض:** قسم 50 + 51 + 52.\n\n- [ ] API `marketers` (فلاتر: تخصص/تصنيف/دولة/تقييم/Score/Conversion/مستوى + ترتيب) [50].\n- [ ] `collaboration_invites` (store, marketer, message, status: Pending/Accepted/Rejected/Cancelled/Expired + Job انتهاء الفترة) [51].\n- [ ] `opportunities` (store, product, commission type/value, duration, terms, coupon) [52].\n\n### Frontend\n- [ ] `marketers/index` + فرص المسوق + طلبات التعاون (من الطرفين).\n\n### اختبارات\n- [ ] Feature: إنشاء/اعتماد/انتهاء + عزل بيانات المتجر + صلاحيات.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 5 — المسوقون والحملات والعمولات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/23",
+      "labels": [
+        "area:marketing",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 24,
+      "title": "5.3 — الحملات التسويقية (Domain: Campaigns)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 668](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L668) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 5.3 — الحملات التسويقية (Domain: Campaigns)\n\n**الغرض:** قسم 53 + 55 (قواعد العمولة) + 86 (ربط الإعلان لاحقًا).\n\n- [ ] `campaigns` (store, name, products, مؤهلون, commission_type (percentage/fixed [54]), value_minor, start/end, terms, coupon optional, limit) [53].\n- [ ] `commission_rules` (قبل/بعد خصم، استثناء شحن/ضرائب، Refund/Partial، متى تستحق) [55، 132].\n- [ ] API: merchant campaigns CRUD + publish (يظهر كفرصة [52]).\n\n### Frontend\n- [ ] صفحة إدارة الحملات (تاجر) + عرض فرص الحملة (مسوق).\n\n### اختبارات\n- [ ] Unit: قواعد العمولة boundaries.\n- [ ] Feature: إنشاء/نشر/صلاحيات + Contract.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 5 — المسوقون والحملات والعمولات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/24",
+      "labels": [
+        "area:marketing",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 25,
+      "title": "5.4 — Tracking Links وAttribution (Domain: Attribution)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 683](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L683) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 5.4 — Tracking Links وAttribution (Domain: Attribution)\n\n**الغرض:** قسم 56 + 57 + 58.\n\n- [ ] `tracking_links` (marketer, campaign/product, slug فريد `/{@username}/{code}` + public_id [2.2.2]).\n- [ ] تتبع المسار: Click → Session → User/Device → Product → Store → Marketer → Order → Commission في `attribution_events` [57].\n- [ ] `attribution_window` من settings + قواعد مسوق متعدد [58].\n- [ ] ربط Coupon per marketer [59] + UNIQUE مرجع Attribution [2.2.3].\n- [ ] Click jobs async [2.5].\n\n### Frontend\n- [ ] رفع العميل عبر link (session/storage) + مكونات الرفع.\n\n### اختبارات\n- [ ] Feature: نافذة الـ Attribution + multi-marketer + منع self-reference [62].\n\n",
+      "state": "open",
+      "milestone": "المرحلة 5 — المسوقون والحملات والعمولات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/25",
+      "labels": [
+        "area:marketing",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 26,
+      "title": "5.5 — العمولات (Domain: Commissions) — تفاصيل كاملة",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 699](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L699) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 5.5 — العمولات (Domain: Commissions) — تفاصيل كاملة\n\n**الغرض:** قسم 54 + 55 + 60 + 61 + 62 + مرجع [2.8/234].\n\n- [ ] `commissions` (marketer, order/sub_order, campaign, type, value_minor, status) + **State Machine** [2.8]: `pending → approved → payable → paid | rejected, reversed`.\n- [ ] حساب تلقائي عند تأكيد الطلب داخل transaction [2.2.5].\n- [ ] Payable فقط بعد: اكتمال الطلب + انتهاء فترة الاسترجاع (حسب السياسة) [60].\n- [ ] Refund كامل → عكس العمولة؛ Refund جزئي → إعادة حساب للمؤهل المتبقي [61].\n- [ ] **مكافحة الاحتيال (قسم 62):** self-referral, fake orders, duplicate accounts, click spam, coupon abuse, unusual conversion, excessive refunds, manipulated attribution → flag + تعليق العمولة للمراجعة + Admin.\n- [ ] قيد المسوق في ledger مرتبط بنفس العملية [2.2.1].\n- [ ] API: المسوق (Pending/Payable/Paid + تعليق), التاجر (isolation), Admin.\n\n### Frontend\n- [ ] لوحة المسوق: العمولات بحالاتها + تقارير.\n\n### اختبارات\n- [ ] Unit: حساب/عكس/إعادة حساب + حدود احتيال.\n- [ ] Feature: payable بعد شروطها؛ flag تعليق؛ ربط ledger.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 5 — المسوقون والحملات والعمولات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/26",
+      "labels": [
+        "area:marketing",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 27,
+      "title": "5.6 — Collections ومتابعة المسوقين والصفحة الشخصية",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 718](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L718) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 5.6 — Collections ومتابعة المسوقين والصفحة الشخصية\n\n**الغرض:** قسم 63 + 64 + 65 + 44.\n\n- [ ] `collections` (marketer, title, products, رابط مشاركة + ترتيب) [64].\n- [ ] متابعة المسوق (من 4.1 polymorphic) + إشعارات اختيارات المسوق [65].\n- [ ] بيانات الأداء العامة الحقيقية (حملات/مبيعات منسوبة/Conversion بعينة كافية) [44/121].\n\n### Frontend\n- [ ] صفحة `@username` كاملة (أداء + Collections + أزرار: متابعة/مشاركة/دعوة/مراسلة/إبلاغ) [44].\n\n### اختبارات\n- [ ] Feature: collections CRUD + مشاركة + متابعة.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 5 — المسوقون والحملات والعمولات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/27",
+      "labels": [
+        "area:marketing",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 28,
+      "title": "6.1 — الباقات والاشتراكات (Domain: Packages)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 740](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L740) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 6.1 — الباقات والاشتراكات (Domain: Packages)\n\n**الغرض:** قسم 66 + 67 + 68 + 69 + 70 + 71.\n\n- [ ] `packages` (name, price_minor, duration_days — كلها من DB لا Hardcode [132]) + `package_features` (feature key, ON/OFF | Limit [67]).\n- [ ] `subscriptions` (store, package, start/end, status) + `subscription_invoices`.\n- [ ] Upgrade/Downgrade بالـ Prorating؛ انتهاء الباقة = عودة للأساس + Read-only لبعض الخصائص + الاحتفاظ بالبيانات [69].\n- [ ] تنبيهات 30/7/3/1 يومًا (مدد قابلة للتعديل) [70] عبر Scheduled Tasks [2.5].\n- [ ] فصل تام: الباقة لا تمنح توثيقًا [71/124].\n- [ ] ربط حصص `store_daily_usage` بالباقة (2.3) عند تفعيل الباقات [2.3].\n- [ ] الدفع عبر طبقة البوابات (3.3).\n\n### Frontend\n- [ ] صفحة \"الباقات والترقية\" (مقارنة + الحالية + تواريخ + فواتير + أزرار [68]) + Admin باقات (CRUD).\n\n### اختبارات\n- [ ] Unit: proration/upgrade/downgrade + انتهاء→read-only بلا حذف.\n- [ ] Feature: اشتراك/تجديد/ترقية/تنبيهات + فصل عن التوثيق.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 6 — الباقات والنقاط والإعلانات والكوبونات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/28",
+      "labels": [
+        "area:monetization",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 29,
+      "title": "6.2 — النقاط والمكافآت (Domain: Points) [flag: points]",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 759](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L759) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 6.2 — النقاط والمكافآت (Domain: Points) [flag: points]\n\n**الغرض:** قسم 89 + 90 + 91 + فصل عن الخصم [92/124].\n\n- [ ] إعدادات النقاط من settings (قيمة/اكتساب/منتجات مؤهلة/حد أدنى استبدال/سقف استخدام/صلاحية/عروض مضاعفة) [89, 132].\n- [ ] `points_ledger` (user, order, type: earn/redeem/expire/refund/adjustment, value, reason, time) [90] — Ledger منفصل عن المال [124].\n- [ ] Earn عند طلب مؤهل مكتمل + Redeem في Checkout + Refund reversal + Expire job [91].\n- [ ] منع الاستغلال: طلب ملغى لا يكسب؛ لا تكرار؛ limits؛ سجل تعديلات Admin [91].\n\n### Frontend\n- [ ] صفحة نقاط العميل (رصيد/سجل/مكافآت) + الاستخدام في السلة/Checkout.\n\n### اختبارات\n- [ ] Unit: earn/redeem/expire/refund.\n- [ ] Feature: منع استغلال + ledger correctness (بالـ transaction [2.2.5]).\n\n",
+      "state": "open",
+      "milestone": "المرحلة 6 — الباقات والنقاط والإعلانات والكوبونات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/29",
+      "labels": [
+        "area:monetization",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 30,
+      "title": "6.3 — مركز الإعلانات وPlacements (Domain: Advertising)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 775](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L775) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 6.3 — مركز الإعلانات وPlacements (Domain: Advertising)\n\n**الغرض:** قسم 72 + 73 + 74 + 75 + 76 + 77 + 78 + 82 + 83 + 84 + 85 + 88.\n\n- [ ] `ad_placements` (top-banner/bottom-banner/category/search/featured-store/featured-product + غيرها [73]) — من DB [132].\n- [ ] `ad_durations` (من الإعدادات: 1/3/7/14/30 يومًا [80]).\n- [ ] `ad_pricing_rules` (placement, duration, country, category, season, demand [79]).\n- [ ] `advertisements` (campaign name, store, images desktop/mobile, title, desc, CTA, target, start, duration, placement, status: Draft/Pending Payment/Pending Review/Approved/Scheduled/Active/Paused/Completed/Rejected + سبب الرفض [83]).\n- [ ] **حجز المساحات قبل الدفع:** تحقق التوفر + اقتراح فترات بديلة [81].\n- [ ] مسار الشراء: اختيار→مكان→مدة→تصميم→معاينة→سعر→دفع→مراجعة→جدولة→نشر [82].\n- [ ] صور: أبعاد مقاس مطلوب + Preview (Desktop/Mobile) + Crop + Validation [78, 111, 2.7].\n- [ ] **Advertising Credit منفصل** (`ad_credit_ledger`) — لا يختلط بالنقاط/الرصيد/العمولة [87, 124].\n- [ ] علامة \"إعلان\"/\"مميز\" واضحة للمدفوع + لا أثر على Score/توثيق/ترتيب طبيعي [88/124].\n- [ ] إحصائيات حقيقية: impressions/reach/clicks/CTR/orders-sales attributed (من Analytics) [84].\n\n### Frontend\n- [ ] \"أعلن في SHBKNY\" زر رئيسي في لوحة التاجر [72] + أداة إنشاء إعلان بالخطوات [82] + \"حملاتي\" [85] + Admin (placements/durations/pricing/review).\n\n### اختبارات\n- [ ] Unit: حجز المساحات (تداخل → فشل + اقتراحات) + أسعار القواعد.\n- [ ] Feature: شراء كامل بدفعة Sandbox + موافقة/رفض + المدفوع لا يرفع Score [88].\n\n",
+      "state": "open",
+      "milestone": "المرحلة 6 — الباقات والنقاط والإعلانات والكوبونات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/30",
+      "labels": [
+        "area:monetization",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 31,
+      "title": "6.4 — الكوبونات (Domain: Coupons)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 797](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L797) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 6.4 — الكوبونات (Domain: Coupons)\n\n**الغرض:** قسم 93 + 59.\n\n- [ ] `coupons` (code فريد, type: percent/fixed, scope: store/product/category/campaign/marketer [93], start/end, min_order, usage_limit, per_user_limit, قواعد الجمع).\n- [ ] تكامل مع Checkout: apply/remove/validate + **atomic increment** للاستخدام (منع التجاوز في التزامن) [2.2.4].\n- [ ] سجلات استخدام الكوبون (منع abuse) [62].\n\n### Frontend\n- [ ] حقل كوبون في السلة/Checkout + صفحة إدارة كوبونات التاجر + Admin.\n\n### اختبارات\n- [ ] Unit: حدود الحساب (percent/fixed/min/جمع).\n- [ ] Feature: limit لمرة واحدة عند التزامن + منتهي/scope.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 6 — الباقات والنقاط والإعلانات والكوبونات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/31",
+      "labels": [
+        "area:monetization",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 32,
+      "title": "7.1 — Store Score + المستويات + الشارات (Domain: Trust)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 820](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L820) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 7.1 — Store Score + المستويات + الشارات (Domain: Trust)\n\n**الغرض:** قسم 19 + 20 + 21.\n\n- [ ] أوزان الـ Score من settings (rating/orders/cancellation/returns/disputes/response-speed/prep-speed/compliance/activity) [19, 132].\n- [ ] `store_scores`: درجة 0-100 من مصادر فعلية + Recompute عبر Scheduled Job + Cache [2.5/2.9]. التاجر لا يعدّل [19].\n- [ ] `store_levels` (New/Active/Pro/Elite حسب الأداء لا الشراء) [20/124].\n- [ ] `store_badges`: Performance vs Advertising منفصلة [21/124].\n- [ ] API: public score/level/badges + Admin weights.\n\n### Frontend\n- [ ] عرض Score/Level/Badges في البطاقة وصفحة المتجر (بيانات حقيقية [121]).\n\n### اختبارات\n- [ ] Unit: حساب Score بالأوزان + مصادر حقيقية.\n- [ ] Feature: تغيير الأوزان يعيد الحساب + تاجر يعدّل → 403.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 7 — الثقة والتحليلات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/32",
+      "labels": [
+        "area:trust",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 33,
+      "title": "7.2 — Marketer Score + المستويات + التوثيق",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 837](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L837) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 7.2 — Marketer Score + المستويات + التوثيق\n\n**الغرض:** قسم 46 + 47 + 48 + 49.\n\n- [ ] `marketer_score_weights` (valid sales/conversion/refund rate/collab reviews/activity/violations/quality [47]) + `marketer_scores` (Scheduled recompute [2.5]).\n- [ ] `marketer_levels` (New/Active/Pro/Elite [49]) + تقييمات التعاون [46].\n- [ ] `verifications` للمسوقين (مع المتاجر في 7.3): status machine [48/2.8].\n\n### Frontend\n- [ ] عرض Score/Level في صفحة المسوق.\n\n### اختبارات\n- [ ] Unit + Feature (weights/levels لا تحرير ذاتي).\n\n",
+      "state": "open",
+      "milestone": "المرحلة 7 — الثقة والتحليلات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/33",
+      "labels": [
+        "area:trust",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 34,
+      "title": "7.3 — التوثيق (Verification) للمتاجر والمسوقين",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 851](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L851) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 7.3 — التوثيق (Verification) للمتاجر والمسوقين\n\n**الغرض:** قسم 17 + 18 + 71.\n\n- [ ] `verifications` (polymorphic store/marketer) + State Machine: unverified → eligible → in_review → verified | suspended, revoked [17, 2.8].\n- [ ] شروط التوثيق من settings (عدد طلبات/مدة نشاط/حد أدنى تقييم/سقف إلغاء/سقف نزاعات/فحوصات) [18, 132].\n- [ ] أهلية تلقائية + مراجعة إدارية (مستندات/أدلة) + قرار/سبب + Audit [117].\n- [ ] لا شراء للتوثيق إطلاقًا [71].\n\n### Frontend\n- [ ] صفحة حالة التوثيق (تاجر/مسوق) + Admin review queue.\n\n### اختبارات\n- [ ] Unit: حدود الأهلية قابلة للضبط.\n- [ ] Feature: أهلية→مراجعة→قرار (وثيق/رفض/سحب) + سجل.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 7 — الثقة والتحليلات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/34",
+      "labels": [
+        "area:trust",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 35,
+      "title": "7.4 — التحليلات المتقدمة (Analytics)",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 867](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L867) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 7.4 — التحليلات المتقدمة (Analytics)\n\n**الغرض:** قسم 95 + 96 + 97.\n\n- [ ] Rollups يومية: `analytics_daily_rollups` (sales/orders/visitors/views/CR/AOV/new-vs-returning/cancel-rate/refund-rate/top products-categories-marketers/sources/campaigns/ads) [95] عبر Queue [2.5].\n- [ ] مقارنة فترات + Export.\n- [ ] API: merchant dashboard (StoreScope isolation) + marketer reports (حسب السياسة [44]).\n- [ ] إحصائية بلا مصدر موثوق لا تُعرض [121].\n\n### Frontend\n- [ ] لوحة تحليلات التاجر (رسوم Charts عبر Lazy import [3.5]) + تقارير المسوق + Admin analytics.\n\n### اختبارات\n- [ ] Unit: rollup الحسابات.\n- [ ] Feature: عزل متجر من متجر في التقارير → تاجر غيره لا يرى بيانات [2.1] + Contract.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 7 — الثقة والتحليلات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/35",
+      "labels": [
+        "area:trust",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 36,
+      "title": "7.5 — مركز الثقة والسياسات التشغيلية",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 883](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L883) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 7.5 — مركز الثقة والسياسات التشغيلية\n\n**الغرض:** أقسام الثقة الشاملة (17-21 + 46-49) + تكامل سياسات الإدارة [122].\n\n- [ ] صفحة مركز الثقة العامة (مبادئ التوثيق/الدرجات/السياسات — تحديثية من البيانات الفعلية) [134].\n- [ ] لوحات Admin لإدارة: weights, levels, verification rules, badges [122/132].\n\n### Frontend\n- [ ] صفحة مركز الثقة للزائر + روابطها في الفوتر (1.8).\n\n### اختبارات\n- [ ] Feature: عرض بيانات مركز الثقة الحقيقية + صلاحيات Admin.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 7 — الثقة والتحليلات",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/36",
+      "labels": [
+        "area:trust",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 37,
+      "title": "8.1 — الكاش باك (Cashback) — بنية معزولة [flag: cashback]",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 904](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L904) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 8.1 — الكاش باك (Cashback) — بنية معزولة [flag: cashback]\n\n**الغرض:** قسم 92 — خدمة مستقلة لا تختلط بالنقاط.\n\n- [ ] `cashback_rules` (قواعد من Admin: شروط البرنامج/المنتجات المؤهلة/الأعلى) [92].\n- [ ] `cashback_ledger` (user/order/reason/value/time — Ledger مستقل عن Points والمال) [92/124].\n- [ ] Earn مع تأكيد الطلب المؤهل + Redeem/عمليات.\n\n### Frontend\n- [ ] صفحة كاش باك (رصيد/شروط/سجل) عند تفعيل flag.\n\n### اختبارات\n- [ ] Unit + Feature (اكتساب/استرداد + فصل عن النقاط) + Contract.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 8 — الخدمات المتقدمة والتوسع",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/37",
+      "labels": [
+        "area:expansion",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 38,
+      "title": "8.2 — خصائص الذكاء الاصطناعي (عند اعتمادها) [flag: ai]",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 918](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L918) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 8.2 — خصائص الذكاء الاصطناعي (عند اعتمادها) [flag: ai]\n\n**الغرض:** قسم 123 + 134 — كبنية Flag فقط، لا تُبنى إلا بقرار معتمد.\n\n- [ ] واجهات/بوابات AI بحالتي: OFF افتراضي؛ عند التفعيل: توصيات مخصصة، وصف منتجات مساعد، دعم ذكي.\n- [ ] لا تعتمد بنية الأعمال على AI (أي ميزة قابلة للإيقاف بدون كسر) [123].\n\n### اختبارات\n- [ ] Smoke: الفلاغ OFF لا يغيّر شيئًا؛ ON يعمل عبر прокс.\n\n",
+      "state": "open",
+      "milestone": "المرحلة 8 — الخدمات المتقدمة والتوسع",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/38",
+      "labels": [
+        "area:expansion",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 39,
+      "title": "8.3 — توسع الأسواق والخدمات",
+      "body": "> منقول حرفيًّا من [`PLAN.md` السطر 928](https://github.com/zcodegeniusorg/SHBKNY/blob/32d4f673cf85d101032ce6b9702174413371189f/PLAN.md#L928) عند التحويل إلى issues (2026-09-29). النص أدناه هو المواصفة؛ يُفصَّل إلى issues أصغر حين يحين دوره.\n\n## النطاق 8.3 — توسع الأسواق والخدمات\n\n**الغرض:** قسم 113 (دول/عملات/لغات/ضرائب/شحن/بوابات متعددة) + 134.\n\n- [ ] Multi-currency (عبر `currencies` + FX service [2.2.6]) + multi-language (i18n) + multi-country (تواريخ/قوانين/إعدادات سوق) [113].\n- [ ] Tax النظام (قواعد حالة/دولة) [113/132].\n- [ ] بوابات دفع إضافية عبر Strategy [38/113].\n- [ ] خدمات إضافية قابلة للإضافة دون إعادة بناء (Foundation جاهز) [3/134].\n\n### اختبارات\n- [ ] Feature: عملة لكل متجر/مدفع + لغة + حالة سوق.\n\n---\n\n",
+      "state": "open",
+      "milestone": "المرحلة 8 — الخدمات المتقدمة والتوسع",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/39",
+      "labels": [
+        "area:expansion",
+        "type:scope"
+      ]
+    },
+    {
+      "number": 40,
+      "title": "Checkout: الخطوات التدريجية وحساب الشحن والكوبون والنقاط والضريبة",
+      "body": "بقية النطاق 3.2 (قسم 34): Checkout منفّذ كـ create مجمّع بخطوة واحدة، والشحن/الخصم/الكوبون/النقاط/الضريبة قيمها 0.\n\n- [ ] خطوات تدريجية: address → shipping → coupon/points → payment → review → confirm.\n- [ ] حساب الشحن — يعتمد على #16.\n- [ ] الدفع الفعلي — يعتمد على #14.\n- [ ] الكوبونات — يعتمد على #31.\n- [ ] النقاط — يعتمد على #29.\n- [ ] الضريبة — تحتاج قرارًا عن قواعدها.",
+      "state": "open",
+      "milestone": "المرحلة 3 — السلة والطلبات والدفع والـ Ledger",
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/40",
+      "labels": [
+        "sev:medium",
+        "area:commerce",
+        "state:blocked"
+      ]
+    },
+    {
+      "number": 41,
+      "title": "النشر على Hostinger: API عبر SSH + المتجر كـ Web App",
+      "body": "نشر SHBKNY على Hostinger (Cloud Professional) من GitHub.\n\n**التصميم المعتمد (29/09/2026):**\n- **API** على `api-shbkny.app-super.com` ← `public_html/shbkny-api/public`، workflow عبر SSH (منفذ 65002) ينشر `backend/` فقط، بلا migrations تلقائية.\n- **المتجر (Nuxt SSR)** على `shbkny.app-super.com` ← Hostinger Web App مربوط بفرع `deploy-web` يبنيه الـ CI من `main` (لأن `web/` يستورد `../packages/design-tokens` فلا يُبنى وحده على Hostinger).\n- النشر يبدأ فقط بعد نجاح CI على `main`.\n\n**حقائق مُتحقَّق منها على السيرفر:** PHP 8.3.33، Composer 2.9.8، **MariaDB 11.8** (نتصل بـ `DB_CONNECTION=mysql` كما في sweet — بـ `mariadb` تُتخطّى 11 migration مشروطة بـ `=== 'mysql'`)، لا Node في SSH، و`.htaccess` جذر `public_html` يحوّل كل الطلبات إلى `parlaman-central/public` فلا تُكشف ملفات المجلدات.\n\n**لم يُتحقَّق بعد:** تشغيل الـ migrations على MariaDB فعليًا، وسلوك Web App مع `.output` مبني مسبقًا.\n",
+      "state": "open",
+      "milestone": null,
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/41",
+      "labels": [
+        "sev:high",
+        "area:infra"
+      ]
+    },
+    {
+      "number": 42,
+      "title": "إنشاء أول super_admin في الإنتاج بلا Faker ولا كلمة سر معروفة",
+      "body": "لا توجد طريقة آمنة لإنشاء أول super_admin في الإنتاج.\n\n- `DatabaseSeeder` ينشئ الأدمن بـ `User::factory()` ← يعتمد على Faker (dev dependency، غير مثبّت مع `composer install --no-dev`) فيفشل على السيرفر، ولو نجح لأعطى كلمة سر المصنع المعروفة، ومعه مستخدم `test@example.com`.\n- لا يوجد أمر artisan لإنشاء أدمن (`app/Console/Commands` فيه 3 أوامر purge/rebuild فقط).\n\n**مطلوب قرار:** أمر artisan تفاعلي (يسأل عن البريد وكلمة السر ولا يقبلها كوسيط) أو طريقة أخرى. يحجب أول نشر (#41).\n",
+      "state": "open",
+      "milestone": null,
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/42",
+      "labels": [
+        "sev:high",
+        "area:security",
+        "state:awaiting-decision"
+      ]
+    },
+    {
+      "number": 43,
+      "title": "إزالة مجلد Meilisearch المحلي data.ms من المستودع",
+      "body": "مجلد `data.ms/` في جذر المستودع هو **قاعدة بيانات Meilisearch محلية** (`auth/data.mdb`, `tasks/data.mdb`, `instance-uid`)، متتبَّع منذ commit `03ed9f6 'uppload'`.\n\n- `auth/data.mdb` يحفظ مفاتيح Meilisearch لتلك النسخة المحلية.\n- لا مكان له في المستودع: يُحذف من التتبع (`git rm -r --cached data.ms`)، ويُضاف `data.ms/` إلى `.gitignore`، ويُضاف إلى نمط فحص `Repository guard` في `ci.yml`.\n- إن كانت نسخة Meilisearch تلك تُستخدم بمفتاح master حقيقي في أي مكان، يُغيَّر.\n\nظهر أثناء إعداد Web App في Hostinger (#41).\n",
+      "state": "open",
+      "milestone": null,
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/43",
+      "labels": [
+        "sev:medium",
+        "area:security"
+      ]
+    },
+    {
+      "number": 44,
+      "title": "المتجر المنشور يرسل طلبات الـ API إلى localhost:8000",
+      "body": "**العَرَض (30/09/2026):** على https://shbkny.app-super.com فشل تحميل الرئيسية من السيرفر بخطأ `[GET] \"http://localhost:8000/api/v1/home\": <no response> fetch failed`. ملف المتصفح `/_nuxt/rdAJFkuf.js` يحوي `localhost:8000`، ولا يوجد `api-shbkny` في أي ملف JS على الموقع.\n\n**السبب:** `web/app/utils/http.ts:6-7` كان يقرأ `import.meta.env.NUXT_PUBLIC_API_BASE` و`NUXT_PUBLIC_SPA_COOKIE`. Vite لا يمرّر إلى `import.meta.env` إلا متغيرات `VITE_*`، فكل build استعمل القيمة الاحتياطية `http://localhost:8000`. بقية الكود يستعمل `useRuntimeConfig().public.apiBase` وقيمته صحيحة.\n\n**الإصلاح:** `http.ts` يقرأ `apiBase`/`spaCookie` من `useRuntimeConfig()` عند كل طلب. على السيرفر، إن ضاع سياق Nuxt (بعد `await` داخل store)، يقرأ المتغيرات نفسها من `process.env`.\n\n**التحقق (محليًا):**\n- Vitest 191/191 — اختباران جديدان في `http.spec.ts` يفشلان على الكود القديم. typecheck بلا أخطاء.\n- build إنتاج بمتغيرات CI نفسها: لا يوجد `localhost:8000` في أي ملف تحت `.output/public/_nuxt`.\n- تشغيل `.output/server/index.mjs` على الـ API الحقيقي: `/` و`/products` و`/stores` و`/categories` ← 200 بلا `fetch failed`، والرئيسية تحمل المنتجات.\n\n**يبقى:** التحقق على الرابط الحي بعد الدفع وإعادة نشر Web App.\n\nRefs #41\n",
+      "state": "closed",
+      "milestone": null,
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/44",
+      "labels": [
+        "bug",
+        "sev:critical"
+      ]
+    },
+    {
+      "number": 45,
+      "title": "CI: تشغيل الـ migrations على MariaDB 11.8 (محرك الإنتاج)",
+      "body": "الإنتاج على Hostinger يعمل بـ **MariaDB 11.8** (تُحقق منه عبر SSH في 29/09)، بينما التطوير على MySQL 8 والـ CI على SQLite. الـ deploy يشغّل `migrate --force` تلقائيًا، فأي migration لا تعمل على MariaDB تُبقي الـ API في وضع الصيانة.\n\n- 11 migration مشروطة بـ `getDriverName() === 'mysql'`: قيود CHECK على المال والمخزون، وتبديل فهرس `cart_items`، وعمود العملة الافتراضية `storedAs`. تعمل لأن الإنتاج يتصل بـ `DB_CONNECTION=mysql` (والـ deploy يرفض غيره). لو ضُبط `mariadb` لتُخطّيت بصمت.\n- **المقترح:** job في `ci.yml` بخدمة `mariadb:11.8` يشغّل `migrate:fresh` (وربما Pest) بـ `DB_CONNECTION=mysql`.\n- ينتظر موافقة المالك لأنه تغيير في CI.\n\nمرتبط بـ #4 و#41.\n",
+      "state": "open",
+      "milestone": null,
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/45",
+      "labels": [
+        "sev:medium",
+        "area:infra",
+        "state:awaiting-decision"
+      ]
+    },
+    {
+      "number": 46,
+      "title": "ترتيب البنود حسب الأهمية — فحص 2026-09-30",
+      "body": "<div dir=\"rtl\">\n\n### الطريقة\n\n- **الدرجة من 100** بخمسة أجزاء: الضرر 40، والصمت 15، والانتشار 20، والنشاط الآن 15، وسهولة الإصلاح 10.\n- **الفحص:** قُيِّم كل بند عند `9132d97` بتاريخ 2026-09-30، من الكود والمستودع ومن فحص الإنتاج الحي على Hostinger.\n- **«النشاط الآن» محسوب فعلًا** (بخلاف sweet)، لأن الإنتاج يعمل منذ 29/09 بقاعدة منسوخة من المحلية.\n- **التسجيل:** على كل بند تعليق فيه الحالة والدليل والأجزاء والفاحص، والدرجة في حقل «الأهمية» على اللوحة.\n- **ما لم يُقيَّم:** البنود الـ 26 الموسومة `type:scope` (#14–#39). هي نطاقات ميزات من الخطة لا أعطال، وترتيبها بالمراحل (milestones). تُقيَّم عند تقسيمها.\n\n### الترتيب\n\n| # | الدرجة | المشكلة بجملة |\n|---|---|---|\n| #1 | 95 | كلمة مرور الأدمن المكشوفة تعمل على الأرجح على الإنتاج الحي |\n| #8 | 82 | لا نسخ احتياطي ولا اختبار استعادة لقاعدة إنتاج فيها بيانات |\n| #41 | 69 | بقايا النشر: البريد لا يُرسل (`log`)، والـ cron غير مُتحقَّق منه، والخطة تنتهي 28/10 |\n| #45 | 64 | الـ migrations تُشغَّل على MariaDB في الإنتاج دون أن تُختبر عليها |\n| #7 | 62 | أخطاء الإنتاج لا يراها أحد (لا Sentry) |\n| #40 | 54 | Checkout بشحن وضريبة 0 وبلا دفع فعلي (محجوب بأربعة نطاقات) |\n| #6 | 52 | لا Staging: كل push إلى `main` يصل الإنتاج مباشرة |\n| #3 | 51 | قرار حدود الدومينات قبل Payments/Finance |\n| #4 | 49 | CI بلا Larastan/ESLint/build على الـ PRs |\n| #5 | 48 | لا حماية فروع (خطة Free) و`main` مربوط بالإنتاج |\n| #2 | 43 | الـ commits المسرّبة ما زالت تُفتح بالرابط المباشر |\n| #9 | 43 | الملح `IDENTITY_HASH_SALT` الأصلي مجهول وقاعدة الإنتاج مبنية عليه |\n| #10 | 43 | سجل الطلب وإعدادات الأقسام لم تُجرَّبا في المتصفح (← «ينتظر تحقّقاً ميدانياً») |\n| #43 | 35 | بيانات Meilisearch المحلية `data.ms` في المستودع |\n| #42 | 35 | لا طريقة آمنة لإنشاء أول أدمن في بيئة جديدة |\n| #11 | 25 | README فارغ |\n| #12 | 24 | Scribe بلا `bodyParameters` (0 من 45) |\n| #13 | 18 | ملفات Vue فوق 600 سطر |\n\n### ما يُبدأ به\n\n1. **#1 الآن:** تغيير كلمة مرور الأدمن على الإنتاج وحذف التوكنات. دقائق، وهي أعلى خطر.\n2. **#8:** التحقق من نسخ Hostinger الاحتياطي في hPanel، ثم تجربة استعادة واحدة.\n3. **#41:** بيانات SMTP وإنشاء الـ cron.\n4. **#45** قبل أي migration جديدة.\n\n### المحلول في الكود\n\n- **#10:** نُقل إلى «ينتظر تحقّقاً ميدانياً»، ولم يُغلق.\n- **#44:** أُغلق بعد التحقق الحي.\n\n### قاعدة للبنود الجديدة\n\nكل بند جديد يُفتح بوسم `state:needs-triage`، ويُزال الوسم بعد تعليق التقييم وتعبئة «الأهمية».\n\n</div>\n",
+      "state": "open",
+      "milestone": null,
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/46",
+      "labels": [
+        "documentation"
+      ]
+    },
+    {
+      "number": 47,
+      "title": "التحقق من الهاتف يرفض الأرقام الكويتية المحلية (8 أرقام)",
+      "body": "المنصة كويتية، لكن التحقق من رقم الهاتف يرفض الأرقام الكويتية المحلية.\n\n- `RegisterRequest.php:20` و`UpdatePhoneRequest.php:17`: `regex:/^0?[1-9][0-9]{8,14}$/`، أي 9 أرقام على الأقل بعد الصفر الاختياري.\n- الرقم الكويتي 8 أرقام (مثل `55012345`)، فيُرفض عند التسجيل. لا يمر إلا بمفتاح الدولة (`96555012345`).\n\n**مطلوب قرار:** شكل الرقم المقبول والمخزّن. هل يُكتب محليًا (8 أرقام) ويُحفظ بصيغة دولية؟ أم يُشترط مفتاح الدولة؟ وما الدول المدعومة؟\n\nظهر أثناء إعداد البيانات التجريبية (30/09/2026).\n",
+      "state": "open",
+      "milestone": null,
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/47",
+      "labels": [
+        "bug",
+        "sev:medium",
+        "area:identity",
+        "state:awaiting-decision",
+        "state:needs-triage"
+      ]
+    },
+    {
+      "number": 48,
+      "title": "إعدادات الـ API على الجنيه المصري والمنصة بالدينار الكويتي",
+      "body": "عملة المنصة الافتراضية **KWD** بثلاث خانات: `CurrencySeeder` و`Money::code()`/`decimals()` تقرأ العملة الافتراضية من جدول `currencies`. لكن إعدادات الـ API ما زالت على الجنيه المصري:\n\n- `config/api.php:37-39`: القيم الافتراضية `API_CURRENCIES=EGP,USD,SAR` و`API_DEFAULT_CURRENCY=EGP`، وكذلك `backend/.env.example:86-87`.\n- `SetCurrency` middleware و`RegisterUserAction:46` يأخذان منها عملة المستخدم الافتراضية، فكل مستخدم جديد يُسجَّل بعملة `egp`.\n- `.env` الإنتاج أُعدّ من `.env.example` فورث القيم نفسها.\n\n**المقترح:** `API_CURRENCIES=KWD,SAR,USD` و`API_DEFAULT_CURRENCY=KWD`، في `config/api.php` و`.env.example` و`.env` الإنتاج.\n\nظهر أثناء إعداد البيانات التجريبية (30/09/2026).\n",
+      "state": "open",
+      "milestone": null,
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/48",
+      "labels": [
+        "bug",
+        "sev:medium",
+        "area:commerce",
+        "state:needs-triage"
+      ]
+    },
+    {
+      "number": 49,
+      "title": "بيانات عرض تجريبية للموقع: محاكاة منصة تعمل منذ شهرين",
+      "body": "**الهدف:** الموقع الحالي (`shbkny.app-super.com`) بيئة عرض وتجربة. من يدخله يجب أن يجد منصة تعمل منذ شهرين، لا موقعًا فارغًا.\n\n**الطريقة (قرار المالك 30/09):** تُعبَّأ القاعدة **محليًا**، ثم يرفعها المالك جاهزة. لا يُشغَّل أي أمر على قاعدة السيرفر من أداة آلية.\n\n**الجاهز:**\n- القاعدة المحلية `shbkny_demo` (MySQL في Laragon) معبّأة بـ `DemoDataSeeder` (commit `e5d04cd`).\n- 51 جدولًا، كلها بترميز `utf8mb4_unicode_ci`، بحجم 2.6MB.\n- الصور ملفات منفصلة، في `backend/storage/app/public`.\n\n**المحتوى:**\n- 6 متاجر: ملابس رجالية، وأزياء نسائية محتشمة، وعطور، وهواتف، وأدوات منزلية، وأحذية.\n- 60 منتجًا بالدينار الكويتي.\n- 6 تجار و20 عميلًا.\n- 35 طلبًا بحالاتها وسجلها.\n- بانرات ومتابعون.\n\n**الحسابات:** كلمة المرور لكلها `Shbkny@2026`.\n- الأدمن: `admin@shbkny.com`\n- التجار: `merchantN@shbkny.demo`\n- العملاء: `customerN@shbkny.demo`\n\n### الخطوات\n\n| # | الخطوة | على | الحالة |\n|---|---|---|---|\n| 1 | commit للـ seeder | Claude | ✅ `e5d04cd` |\n| 2 | push | المالك | ✅ |\n| 3 | تصدير `shbkny_demo` إلى SQL، وضغط مجلدات الصور (التفاصيل أدناه) | المالك | ✅ |\n| 4 | على السيرفر: حذف كل جداول القاعدة، ثم استيراد الـ SQL من phpMyAdmin | المالك | ✅ (+ `config:cache` بعد تعديل `.env`) |\n| 5 | رفع ملف الصور إلى `api-shbkny/storage/app/public` وفك ضغطه | المالك | ✅ |\n| 6 | في `.env` السيرفر: `API_CURRENCIES=KWD,SAR,USD` و`API_DEFAULT_CURRENCY=KWD` (#48)، ثم `php artisan config:cache` | المالك | ⏳ |\n| 7 | فحص الموقع الحي: الـ API ولقطات الصفحات | Claude | ✅ فحص الكود والـ API — 8 مشاكل، 7 أُصلحت في `33ec2cd`، والبحث (500) مفتوح |\n| 8 | جولة في الموقع بالحسابات التجريبية، وما يظهر يُسجَّل issues (يغطي #10) | المالك | ⏳ |\n\n### تفاصيل تمنع الأخطاء\n\n- **التصدير (الخطوة 3):**\n  - صدّر `shbkny_demo`، لا `shbkny`.\n  - صدّر **الجداول فقط**، بلا `CREATE DATABASE` ولا `USE`، لأن اسم القاعدة على السيرفر مختلف، والاستضافة لا تسمح بإنشاء قواعد.\n- **الصور:**\n  - اضغط محتويات `storage/app/public`، أي المجلدات `products` و`stores` و`banners` و`categories`، **لا** مجلد `public` نفسه. هكذا تنفك المجلدات في مكانها مباشرة.\n  - مجلد `brands` لا يلزم.\n- **ترتيب الخطوتين 4 و5 لا يهم،** لكن الموقع يظهر بلا صور حتى تكتمل الخطوة 5.\n- **بعد الخطوة 6:** تعديل `.env` لا يسري قبل `php artisan config:cache`، لأن النشر يخزّن الإعدادات.\n\n**أثر جانبي:** يُحل #1، لأن حساب الأدمن القديم بكلمة المرور المكشوفة يُمسح مع القاعدة.\n\n**لاحقًا (ليس في هذا البند):** اختبار آلي في المتصفح (Playwright) على هذه البيانات.",
+      "state": "open",
+      "milestone": null,
+      "url": "https://github.com/zcodegeniusorg/SHBKNY/issues/49",
+      "labels": [
+        "enhancement",
+        "area:infra"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+name: Analytics
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/analytics/collect
+    metadata:
+      custom: []
+      groupName: Analytics
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        جمع حدث تحليلي (عام — بدون مصادقة إلزامية).
+
+        نقطة جمع الأحداث من الواجهات (قسم 97). الحدث لا يُدخل مباشرة؛ يُجزَّأ إلى
+        Job غير متزامن [2.5] ثم يُكتب في `analytics_events`، والاستجابة 202 تعني
+        القبول والتأجيل وليس الكتابة الفورية. الأنواع المقبولة: product_view,
+        store_view, influencer_view, search, banner_impression, banner_click,
+        add_to_cart, remove_from_cart, checkout_started, purchase, refund,
+        affiliate_click, follow, unfollow, favorite, review.
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      type:
+        custom: []
+        name: type
+        description: 'نوع الحدث من القائمة أعلاه.'
+        required: true
+        example: product_view
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      session_id:
+        custom: []
+        name: session_id
+        description: 'اختياري معرّف جلسة العميل (ثابت عبر الجلسة).'
+        required: false
+        example: 9df2a1c4-b12c-4f6e-8a90-1122aa
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      device:
+        custom: []
+        name: device
+        description: 'اختياري وصف الجهاز/المتصفح.'
+        required: false
+        example: web
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      payload:
+        custom: []
+        name: payload
+        description: 'اختياري بيانات إضافية (حتى 32 مفتاحًا).'
+        required: false
+        example:
+          product_slug: macbook-air
+          qty: 1
+        type: object
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      type: product_view
+      session_id: 9df2a1c4-b12c-4f6e-8a90-1122aa
+      device: web
+      payload:
+        product_slug: macbook-air
+        qty: 1
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 202
+        content: '{"data":{},"meta":{},"errors":[]}'
+        headers: []
+        description: 'تم القبول'
+      -
+        custom: []
+        status: 422
+        content: '{"data":null,"meta":{},"errors":[{"code":"VALIDATION_ERROR","message":"The given data was invalid.","details":{"type":["نوع الحدث غير معروف."]}}]}'
+        headers: []
+        description: 'نوع غير معروف'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null

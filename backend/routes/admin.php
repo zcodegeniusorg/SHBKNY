@@ -11,6 +11,7 @@ use App\Domain\Catalog\Http\Controllers\AdminCategoryController;
 use App\Domain\Content\Http\Controllers\AdminBannerController;
 use App\Domain\Content\Http\Controllers\AdminHomeSectionController;
 use App\Domain\Content\Http\Controllers\AdminPromoStripController;
+use App\Domain\Developer\Http\Controllers\AdminDevPlanController;
 use App\Domain\Influencers\Http\Controllers\AdminInfluencerController;
 use App\Domain\Moderation\Http\Controllers\AdminReportController;
 use App\Domain\Stores\Http\Controllers\AdminStoreController;
@@ -204,4 +205,24 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::post('influencers/{influencer:public_id}/review', [AdminInfluencerController::class, 'review'])
         ->middleware('permission:influencers.manage,sanctum')
         ->name('admin.influencers.review');
+
+    /* ---- خطة التطوير (دور developer فقط — dev_plans.*) ---- */
+
+    Route::get('dev-plans', [AdminDevPlanController::class, 'index'])
+        ->middleware('permission:dev_plans.view,sanctum')
+        ->name('admin.dev-plans.index');
+    Route::patch('dev-plans/scopes/{scope}', [AdminDevPlanController::class, 'updateScope'])
+        ->middleware('permission:dev_plans.manage,sanctum')
+        ->name('admin.dev-plans.scopes.update');
+    Route::patch('dev-plans/items/{item}', [AdminDevPlanController::class, 'updateItem'])
+        ->middleware('permission:dev_plans.manage,sanctum')
+        ->name('admin.dev-plans.items.update');
+    /* issue محلي فقط: لا endpoint يقرأ أو يكتب GitHub. */
+    Route::post('dev-plans/issues', [AdminDevPlanController::class, 'storeIssue'])
+        ->middleware('permission:dev_plans.manage,sanctum')
+        ->name('admin.dev-plans.issues.store');
+    /* إنهاء/إعادة فتح — يعدّل local_status فقط ويبقى case GitHub كما استورد. */
+    Route::patch('dev-plans/issues/{issue}', [AdminDevPlanController::class, 'updateIssue'])
+        ->middleware('permission:dev_plans.manage,sanctum')
+        ->name('admin.dev-plans.issues.update');
 });

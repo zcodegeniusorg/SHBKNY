@@ -1,0 +1,455 @@
+name: Orders
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/account/orders
+    metadata:
+      custom: []
+      groupName: Orders
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'إنشاء طلب من سلة المستخدم الحالي (يخصم المخزون ويُفرّغ السلة، ويقسّم الطلبات الفرعية لكل متجر).'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      address_id:
+        custom: []
+        name: address_id
+        description: 'معرف عنوان الشحن (يجب أن يخص المستخدم).'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      payment_method:
+        custom: []
+        name: payment_method
+        description: 'طريقة الدفع (card|cod|wallet).'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      notes:
+        custom: []
+        name: notes
+        description: 'ملاحظات الطلب.'
+        required: false
+        example: architecto
+        type: string|null
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      tracking_ref:
+        custom: []
+        name: tracking_ref
+        description: 'Must not be greater than 100 characters.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      address_id: 16
+      payment_method: architecto
+      notes: architecto
+      tracking_ref: g
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"data":{"id":1,"order_number":"SHK-00000001","status":"pending_payment","payment_method":"cod","total_minor":100,"sub_orders":[]},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+      -
+        custom: []
+        status: 409
+        content: '{"data":{},"meta":{},"errors":[{"code":"insufficient_stock","message":"..."}]}'
+        headers: []
+        description: 'المخزون غير كافٍ'
+      -
+        custom: []
+        status: 422
+        content: ''
+        headers: []
+        description: 'سلة فارغة أو عنوان غير صالح'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/account/orders
+    metadata:
+      custom: []
+      groupName: Orders
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'طلبات المستخدم الحالي.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      page:
+        custom: []
+        name: page
+        description: 'رقم الصفحة.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'عدد النتائج.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      page: 16
+      per_page: 16
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":[{"id":1,"order_number":"SHK-00000001","status":"pending_payment","total_minor":100}],"meta":{"pagination":{}},"errors":[]}'
+        headers: []
+        description: تم
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/account/orders/{id}'
+    metadata:
+      custom: []
+      groupName: Orders
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'عرض تفاصيل طلب من طلبات المستخدم الحالي.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the order.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      order:
+        custom: []
+        name: order
+        description: |-
+          معرف الطلب.
+
+          يتضمن `status_history` (سجل الحالة مرتبًا من الأقدم): الفاعل يظهر كدور فقط (customer|merchant|admin|system).
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 1
+      order: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"id":1,"order_number":"SHK-00000001","items":[],"sub_orders":[],"status_history":[{"id":1,"sub_order_id":1,"from_status":null,"to_status":"pending_payment","actor":"system","note":null,"created_at":"2026-09-29T10:00:00+00:00"},{"id":2,"sub_order_id":null,"from_status":null,"to_status":"pending_payment","actor":"system","note":null,"created_at":"2026-09-29T10:00:00+00:00"},{"id":3,"sub_order_id":1,"from_status":"pending_payment","to_status":"paid","actor":"merchant","note":"تم استلام الدفعة","created_at":"2026-09-29T10:05:00+00:00"}]},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+      -
+        custom: []
+        status: 403
+        content: ''
+        headers: []
+        description: 'طلب يخص مستخدمًا آخر'
+    responseFields:
+      data.status_history.sub_order_id:
+        custom: []
+        name: data.status_history.sub_order_id
+        description: 'معرف الطلب الفرعي، وnull لسجل الطلب الأب.'
+        required: true
+        example: null
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/account/orders/{order_id}/cancel'
+    metadata:
+      custom: []
+      groupName: Orders
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'إلغاء طلب معلّق من العميل (كل الطلبات الفرعية النشطة يجب أن تكون pending_payment).'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      order_id:
+        custom: []
+        name: order_id
+        description: 'The ID of the order.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      order:
+        custom: []
+        name: order
+        description: 'معرف الطلب.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      order_id: 1
+      order: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"id":1,"status":"cancelled"},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+      -
+        custom: []
+        status: 409
+        content: '{"data":{},"meta":{},"errors":[{"code":"conflict","message":"..."}]}'
+        headers: []
+        description: 'بدأ التنفيذ لدى متجر'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/account/orders/{order_id}/complete'
+    metadata:
+      custom: []
+      groupName: Orders
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'تأكيد الاستلام من العميل — يكمل كل الطلبات الفرعية المسلَّمة (delivered → completed).'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      order_id:
+        custom: []
+        name: order_id
+        description: 'The ID of the order.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      order:
+        custom: []
+        name: order
+        description: 'معرف الطلب.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      order_id: 1
+      order: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"id":1,"status":"completed"},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+      -
+        custom: []
+        status: 409
+        content: ''
+        headers: []
+        description: 'الطلب لم يصل للتسليم بعد'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/account/orders/{order_id}/dispute'
+    metadata:
+      custom: []
+      groupName: Orders
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فتح نزاع من العميل على الطلب المسلَّم (delivered → disputed) مع ملاحظة اختيارية.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      order_id:
+        custom: []
+        name: order_id
+        description: 'The ID of the order.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      order:
+        custom: []
+        name: order
+        description: 'معرف الطلب.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      order_id: 1
+      order: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      note:
+        custom: []
+        name: note
+        description: 'وصف المشكلة (اختياري، بحد 500 حرف).'
+        required: false
+        example: architecto
+        type: string|null
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      note: architecto
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"id":1,"status":"disputed"},"meta":{},"errors":[]}'
+        headers: []
+        description: تم
+      -
+        custom: []
+        status: 409
+        content: ''
+        headers: []
+        description: 'الطلب لم يصل للتسليم بعد'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null

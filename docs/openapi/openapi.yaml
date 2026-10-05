@@ -564,6 +564,66 @@ paths:
       tags:
         - Admin
       security: []
+    post:
+      summary: 'إنشاء مستخدم جديد (للوحات الإدارية فقط).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    name: ...
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: ...
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'اسم المستخدم.'
+                  example: architecto
+                email:
+                  type: string
+                  description: 'البريد الإلكتروني.'
+                  example: gbailey@example.net
+                password:
+                  type: string
+                  description: 'كلمة المرور.'
+                  example: '|]|{+-'
+              required:
+                - name
+                - email
+                - password
+      security: []
   '/api/v1/admin/users/{id}':
     get:
       summary: 'عرض مستخدم واحد (للوحات الإدارية فقط).'
@@ -1306,7 +1366,7 @@ paths:
                       is_mandatory:
                         type: boolean
                         description: ''
-                        example: false
+                        example: true
                     required:
                       - key
                       - title
@@ -2022,6 +2082,378 @@ paths:
         required: true
         schema:
           type: integer
+  /api/v1/admin/dev-plans:
+    get:
+      summary: "شجرة خطة التطوير كاملة (للـdeveloper فقط): النطاقات وبنودها والـissues المرتبطة،\nمع الـissues المستقلة في `meta.standalone_issues`."
+      operationId: developerissuesissuesmetastandaloneIssues
+      description: ''
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'تصفية حسب الحالة: todo|in_progress|done|deferred.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'تصفية حسب الحالة: todo|in_progress|done|deferred.'
+            example: architecto
+        -
+          in: query
+          name: phase
+          description: 'تصفية حسب المرحلة 1..8 (مشتق من بادئة كود النطاق).'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'تصفية حسب المرحلة 1..8 (مشتق من بادئة كود النطاق).'
+            example: 16
+        -
+          in: query
+          name: issue_type
+          description: 'تصفية حسب تصنيف الـissue: scope|bug|enhancement|documentation.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'تصفية حسب تصنيف الـissue: scope|bug|enhancement|documentation.'
+            example: architecto
+        -
+          in: query
+          name: q
+          description: 'بحث نصي في عناوين النطاقات والبنود والـissues.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'بحث نصي في عناوين النطاقات والبنود والـissues.'
+            example: architecto
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 1
+                      code: '1.1'
+                      title: 'بنية المستودع'
+                      sort_order: 0
+                      status: done
+                      phase: 1
+                      items: []
+                  meta:
+                    counts:
+                      scopes: 44
+                      items: 388
+                      issues: 49
+                      done: 208
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        code: '1.1'
+                        title: 'بنية المستودع'
+                        sort_order: 0
+                        status: done
+                        phase: 1
+                        items: []
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        code:
+                          type: string
+                          example: '1.1'
+                        title:
+                          type: string
+                          example: 'بنية المستودع'
+                        sort_order:
+                          type: integer
+                          example: 0
+                        status:
+                          type: string
+                          example: done
+                        phase:
+                          type: integer
+                          example: 1
+                        items:
+                          type: array
+                          example: []
+                  meta:
+                    type: object
+                    properties:
+                      counts:
+                        type: object
+                        properties:
+                          scopes:
+                            type: integer
+                            example: 44
+                          items:
+                            type: integer
+                            example: 388
+                          issues:
+                            type: integer
+                            example: 49
+                          done:
+                            type: integer
+                            example: 208
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Admin
+      security: []
+  '/api/v1/admin/dev-plans/scopes/{id}':
+    patch:
+      summary: 'تعديل حالة نطاق في خطة التطوير (للمطور فقط).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    code: '1.1'
+                    status: done
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      code:
+                        type: string
+                        example: '1.1'
+                      status:
+                        type: string
+                        example: done
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  description: 'الحالة الجديدة: todo|in_progress|done|deferred.'
+                  example: architecto
+              required:
+                - status
+      security: []
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the scope.'
+        example: 2
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: scope
+        description: 'معرف النطاق.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/admin/dev-plans/items/{id}':
+    patch:
+      summary: 'تعديل حالة بند داخل نطاق؛ حالة النطاق تُعاد اشتقاقها تلقائيًا (للمطور فقط).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    code: 1.1.1
+                    status: done
+                    is_done: true
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      code:
+                        type: string
+                        example: 1.1.1
+                      status:
+                        type: string
+                        example: done
+                      is_done:
+                        type: boolean
+                        example: true
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  description: 'الحالة الجديدة: todo|in_progress|done|deferred.'
+                  example: architecto
+              required:
+                - status
+      security: []
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the item.'
+        example: 9
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: item
+        description: 'معرف البند.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/admin/dev-plans/issues:
+    post:
+      summary: 'إنشاء issue محلي داخل خطة التطوير (للمطور فقط). لا يُكتب في GitHub إطلاقًا.'
+      operationId: IssueGitHub
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 50
+                    source: local
+                    source_number: null
+                    title: 'بند جديد'
+                    local_status: todo
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 50
+                      source:
+                        type: string
+                        example: local
+                      source_number:
+                        type: string
+                        example: null
+                        nullable: true
+                      title:
+                        type: string
+                        example: 'بند جديد'
+                      local_status:
+                        type: string
+                        example: todo
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: 'عنوان الـissue.'
+                  example: architecto
+                body:
+                  type: string|null
+                  description: 'وصف الـissue.'
+                  example: architecto
+                  nullable: true
+                issue_type:
+                  type: string|null
+                  description: 'التصنيف: scope|bug|enhancement|documentation.'
+                  example: architecto
+                  nullable: true
+                local_status:
+                  type: string
+                  description: 'الحالة: todo|in_progress|done|deferred.'
+                  example: architecto
+                dev_plan_scope_id:
+                  type: int|null
+                  description: 'معرف النطاق؛ اتركه فارغًا لـissue مستقل.'
+                  example: architecto
+                  nullable: true
+                dev_plan_item_id:
+                  type: int|null
+                  description: 'معرف البند؛ النطاق يُستنتج منه.'
+                  example: architecto
+                  nullable: true
+                milestone:
+                  type: string|null
+                  description: 'اسم المرحلة.'
+                  example: architecto
+                  nullable: true
+              required:
+                - title
+                - local_status
+      security: []
   /api/v1/admin/categories:
     get:
       summary: 'قائمة جميع التصنيفات كشجرة إدارية (تشمل المعطّلة).'
@@ -2161,7 +2593,7 @@ paths:
                 is_active:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
               required:
                 - name
                 - slug
@@ -2707,7 +3139,7 @@ paths:
                 type:
                   type: string
                   description: ''
-                  example: recommended
+                  example: best_sellers
                   enum:
                     - categories
                     - featured_stores
@@ -2740,7 +3172,7 @@ paths:
                       type:
                         type: string
                         description: ''
-                        example: product
+                        example: custom
                         enum:
                           - product
                           - store
@@ -3571,8 +4003,8 @@ paths:
           type: integer
   /api/v1/analytics/collect:
     post:
-      summary: "جمع حدث تحليلي (عام — بدون مصادقة إلزامية).\n\nنقطة جمع الأحداث من الواجهات (قسم 97). الحدث لا يُدخل مباشرة؛ يُجزَّأ إلى\nJob غير متزامن [2.5] ثم يُكتب في `analytics_events`، والاستجابة 202 تعني\nالقبول والتأجيل وليس الكتابة الفورية. الأنواع المقبولة: product_view,\nstore_view, marketer_view, search, banner_impression, banner_click,\nadd_to_cart, remove_from_cart, checkout_started, purchase, refund,\naffiliate_click, follow, unfollow, favorite, review."
-      operationId: 97Job25analyticsEvents202ProductViewStoreViewMarketerViewSearchBannerImpressionBannerClickAddToCartRemoveFromCartCheckoutStartedPurchaseRefundAffiliateClickFollowUnfollowFavoriteReview
+      summary: "جمع حدث تحليلي (عام — بدون مصادقة إلزامية).\n\nنقطة جمع الأحداث من الواجهات (قسم 97). الحدث لا يُدخل مباشرة؛ يُجزَّأ إلى\nJob غير متزامن [2.5] ثم يُكتب في `analytics_events`، والاستجابة 202 تعني\nالقبول والتأجيل وليس الكتابة الفورية. الأنواع المقبولة: product_view,\nstore_view, influencer_view, search, banner_impression, banner_click,\nadd_to_cart, remove_from_cart, checkout_started, purchase, refund,\naffiliate_click, follow, unfollow, favorite, review."
+      operationId: 97Job25analyticsEvents202ProductViewStoreViewInfluencerViewSearchBannerImpressionBannerClickAddToCartRemoveFromCartCheckoutStartedPurchaseRefundAffiliateClickFollowUnfollowFavoriteReview
       description: ''
       parameters: []
       responses:
@@ -3758,7 +4190,7 @@ paths:
                 currency:
                   type: string
                   description: ''
-                  example: SAR
+                  example: EGP
                   enum:
                     - EGP
                     - USD
@@ -4883,7 +5315,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the item.'
-        example: 3
+        example: 16
         required: true
         schema:
           type: integer
@@ -5338,6 +5770,1405 @@ paths:
       tags:
         - Endpoints
       security: []
+  /api/v1/influencers:
+    get:
+      summary: ''
+      operationId: getApiV1Influencers
+      description: ''
+      parameters:
+        -
+          in: query
+          name: category_id
+          description: التصنيف.
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: التصنيف.
+            example: 16
+        -
+          in: query
+          name: country_code
+          description: 'رمز الدولة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'رمز الدولة.'
+            example: 16
+        -
+          in: query
+          name: tier
+          description: new|active|pro|elite.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: new|active|pro|elite.
+            example: architecto
+        -
+          in: query
+          name: search
+          description: 'بحث بالاسم أو المعرّف.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'بحث بالاسم أو المعرّف.'
+            example: architecto
+        -
+          in: query
+          name: sort
+          description: platform|followers|engagement|joined.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: platform|followers|engagement|joined.
+            example: architecto
+        -
+          in: query
+          name: page
+          description: 'رقم الصفحة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'رقم الصفحة.'
+            example: 16
+        -
+          in: query
+          name: per_page
+          description: 'عدد العناصر.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'عدد العناصر.'
+            example: 16
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: []
+                  meta:
+                    pagination:
+                      current_page: 16
+                      per_page: 16
+                      total: 0
+                      last_page: 1
+                      from: null
+                      to: null
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example: []
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties:
+                          current_page:
+                            type: integer
+                            example: 16
+                          per_page:
+                            type: integer
+                            example: 16
+                          total:
+                            type: integer
+                            example: 0
+                          last_page:
+                            type: integer
+                            example: 1
+                          from:
+                            type: string
+                            example: null
+                            nullable: true
+                          to:
+                            type: string
+                            example: null
+                            nullable: true
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/influencers/{username}':
+    get:
+      summary: 'الملف العام `/{@username}` [63].'
+      operationId: username63
+      description: "التوجيه بالـusername لا بالمعرّف الرقمي: الرابط قابل للمشاركة.\nإن كان الاسم قديمًا نوجّه 301 إلى الجديد بدل 404 [63/13]."
+      parameters:
+        -
+          in: query
+          name: category_id
+          description: التصنيف.
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: التصنيف.
+            example: 16
+        -
+          in: query
+          name: country_code
+          description: 'رمز الدولة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'رمز الدولة.'
+            example: 16
+        -
+          in: query
+          name: tier
+          description: new|active|pro|elite.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: new|active|pro|elite.
+            example: architecto
+        -
+          in: query
+          name: search
+          description: 'بحث بالاسم أو المعرّف.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'بحث بالاسم أو المعرّف.'
+            example: architecto
+        -
+          in: query
+          name: sort
+          description: platform|followers|engagement|joined.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: platform|followers|engagement|joined.
+            example: architecto
+        -
+          in: query
+          name: page
+          description: 'رقم الصفحة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'رقم الصفحة.'
+            example: 16
+        -
+          in: query
+          name: per_page
+          description: 'عدد العناصر.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'عدد العناصر.'
+            example: 16
+      responses:
+        404:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: not_found
+                      message: 'لا يوجد مشهور بهذا الاسم.'
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: not_found
+                        message: 'لا يوجد مشهور بهذا الاسم.'
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: not_found
+                        message:
+                          type: string
+                          example: 'لا يوجد مشهور بهذا الاسم.'
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: username
+        description: ''
+        example: 34
+        required: true
+        schema:
+          type: integer
+  /api/v1/influencer-campaigns:
+    get:
+      summary: 'List public active campaigns.'
+      operationId: listPublicActiveCampaigns
+      description: 'These are campaigns that are active and public to all influencers.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: lhUb5FQH52eP
+                      store:
+                        id: 01M3WFMHSW90T35GGG0HRZMBJR
+                        name: 'متجر الكوكي'
+                      name: 'حملة الكوكي'
+                      commission_type: percentage
+                      commission_value_minor: 1000
+                      starts_at: '2026-09-30T19:39:07+00:00'
+                      ends_at: '2026-11-01T19:39:07+00:00'
+                    -
+                      id: CUt7LKETcTTK
+                      store:
+                        id: 01M3WFKJRNZ277YZ2XSRZA7FBW
+                        name: 'متجر الكوكي'
+                      name: 'حملة الكوكي'
+                      commission_type: percentage
+                      commission_value_minor: 1000
+                      starts_at: '2026-09-30T19:38:35+00:00'
+                      ends_at: '2026-11-01T19:38:35+00:00'
+                    -
+                      id: 2k26YoJo8zLb
+                      store:
+                        id: 01M3WFGM3QVYGM04ZEKZKY55TN
+                        name: 'متجر الكوكي'
+                      name: 'حملة الكوكي'
+                      commission_type: percentage
+                      commission_value_minor: 1000
+                      starts_at: '2026-09-30T19:36:58+00:00'
+                      ends_at: '2026-11-01T19:36:58+00:00'
+                    -
+                      id: YT5BFeZ6Xztv
+                      store:
+                        id: 01M3WFF6DG1YHD12P1RTJQYJDW
+                        name: 'متجر التتبع'
+                      name: 'حملة التتبع'
+                      commission_type: percentage
+                      commission_value_minor: 1000
+                      starts_at: '2026-09-30T19:36:11+00:00'
+                      ends_at: '2026-11-01T19:36:11+00:00'
+                    -
+                      id: i1rcrbtRYKPS
+                      store:
+                        id: 01M3WFD7R4S3BEXHJ7C21AX5BY
+                        name: 'متجر الإسناد'
+                      name: 'حملة الإسناد'
+                      commission_type: percentage
+                      commission_value_minor: 1000
+                      starts_at: '2026-09-30T19:35:07+00:00'
+                      ends_at: '2026-11-01T19:35:07+00:00'
+                    -
+                      id: sNLtlPWFNkUC
+                      store:
+                        id: 01M3WFC0SV8DPTX1N1D082HJPC
+                        name: 'متجر الإسناد'
+                      name: 'حملة الإسناد'
+                      commission_type: percentage
+                      commission_value_minor: 1000
+                      starts_at: '2026-09-30T19:34:27+00:00'
+                      ends_at: '2026-11-01T19:34:27+00:00'
+                    -
+                      id: HaTpO7W1j5VL
+                      store:
+                        id: 01M3WFB4QVS4PBKX6SQHSQ3BV3
+                        name: 'متجر الإسناد'
+                      name: 'حملة الإسناد'
+                      commission_type: percentage
+                      commission_value_minor: 1000
+                      starts_at: '2026-09-30T19:33:58+00:00'
+                      ends_at: '2026-11-01T19:33:58+00:00'
+                    -
+                      id: soLafoY1Z72W
+                      store:
+                        id: 01M2Y6XVNZR0PH0CTPWK7PH2PK
+                        name: 'Store One'
+                      name: 'حملة مدارس'
+                      commission_type: percentage
+                      commission_value_minor: 1000
+                      starts_at: '2026-10-01T00:00:00+00:00'
+                      ends_at: '2026-10-22T00:00:00+00:00'
+                  meta:
+                    pagination:
+                      current_page: 1
+                      per_page: 12
+                      total: 8
+                      last_page: 1
+                      from: 1
+                      to: 8
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: lhUb5FQH52eP
+                        store:
+                          id: 01M3WFMHSW90T35GGG0HRZMBJR
+                          name: 'متجر الكوكي'
+                        name: 'حملة الكوكي'
+                        commission_type: percentage
+                        commission_value_minor: 1000
+                        starts_at: '2026-09-30T19:39:07+00:00'
+                        ends_at: '2026-11-01T19:39:07+00:00'
+                      -
+                        id: CUt7LKETcTTK
+                        store:
+                          id: 01M3WFKJRNZ277YZ2XSRZA7FBW
+                          name: 'متجر الكوكي'
+                        name: 'حملة الكوكي'
+                        commission_type: percentage
+                        commission_value_minor: 1000
+                        starts_at: '2026-09-30T19:38:35+00:00'
+                        ends_at: '2026-11-01T19:38:35+00:00'
+                      -
+                        id: 2k26YoJo8zLb
+                        store:
+                          id: 01M3WFGM3QVYGM04ZEKZKY55TN
+                          name: 'متجر الكوكي'
+                        name: 'حملة الكوكي'
+                        commission_type: percentage
+                        commission_value_minor: 1000
+                        starts_at: '2026-09-30T19:36:58+00:00'
+                        ends_at: '2026-11-01T19:36:58+00:00'
+                      -
+                        id: YT5BFeZ6Xztv
+                        store:
+                          id: 01M3WFF6DG1YHD12P1RTJQYJDW
+                          name: 'متجر التتبع'
+                        name: 'حملة التتبع'
+                        commission_type: percentage
+                        commission_value_minor: 1000
+                        starts_at: '2026-09-30T19:36:11+00:00'
+                        ends_at: '2026-11-01T19:36:11+00:00'
+                      -
+                        id: i1rcrbtRYKPS
+                        store:
+                          id: 01M3WFD7R4S3BEXHJ7C21AX5BY
+                          name: 'متجر الإسناد'
+                        name: 'حملة الإسناد'
+                        commission_type: percentage
+                        commission_value_minor: 1000
+                        starts_at: '2026-09-30T19:35:07+00:00'
+                        ends_at: '2026-11-01T19:35:07+00:00'
+                      -
+                        id: sNLtlPWFNkUC
+                        store:
+                          id: 01M3WFC0SV8DPTX1N1D082HJPC
+                          name: 'متجر الإسناد'
+                        name: 'حملة الإسناد'
+                        commission_type: percentage
+                        commission_value_minor: 1000
+                        starts_at: '2026-09-30T19:34:27+00:00'
+                        ends_at: '2026-11-01T19:34:27+00:00'
+                      -
+                        id: HaTpO7W1j5VL
+                        store:
+                          id: 01M3WFB4QVS4PBKX6SQHSQ3BV3
+                          name: 'متجر الإسناد'
+                        name: 'حملة الإسناد'
+                        commission_type: percentage
+                        commission_value_minor: 1000
+                        starts_at: '2026-09-30T19:33:58+00:00'
+                        ends_at: '2026-11-01T19:33:58+00:00'
+                      -
+                        id: soLafoY1Z72W
+                        store:
+                          id: 01M2Y6XVNZR0PH0CTPWK7PH2PK
+                          name: 'Store One'
+                        name: 'حملة مدارس'
+                        commission_type: percentage
+                        commission_value_minor: 1000
+                        starts_at: '2026-10-01T00:00:00+00:00'
+                        ends_at: '2026-10-22T00:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: lhUb5FQH52eP
+                        store:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 01M3WFMHSW90T35GGG0HRZMBJR
+                            name:
+                              type: string
+                              example: 'متجر الكوكي'
+                        name:
+                          type: string
+                          example: 'حملة الكوكي'
+                        commission_type:
+                          type: string
+                          example: percentage
+                        commission_value_minor:
+                          type: integer
+                          example: 1000
+                        starts_at:
+                          type: string
+                          example: '2026-09-30T19:39:07+00:00'
+                        ends_at:
+                          type: string
+                          example: '2026-11-01T19:39:07+00:00'
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties:
+                          current_page:
+                            type: integer
+                            example: 1
+                          per_page:
+                            type: integer
+                            example: 12
+                          total:
+                            type: integer
+                            example: 8
+                          last_page:
+                            type: integer
+                            example: 1
+                          from:
+                            type: integer
+                            example: 1
+                          to:
+                            type: integer
+                            example: 8
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/track/{code}':
+    get:
+      summary: ''
+      operationId: getApiV1TrackCode
+      description: ''
+      parameters: []
+      responses:
+        404:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: not_found
+                      message: 'Resource not found.'
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: not_found
+                        message: 'Resource not found.'
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: not_found
+                        message:
+                          type: string
+                          example: 'Resource not found.'
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: code
+        description: ''
+        example: architecto
+        required: true
+        schema:
+          type: string
+  /api/v1/account/influencer:
+    get:
+      summary: 'ملف المستخدم الحالي، أو `null` إن لم يكن مشهورًا.'
+      operationId: 'null'
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    post:
+      summary: 'تقديم طلب الانضمام. يردّ بالملف بحالة `pending_review`.'
+      operationId: pendingReview
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: 'Must match the regex /^[a-z0-9_.]+$/. Must be at least 3 characters. Must not be greater than 40 characters.'
+                  example: b
+                display_name:
+                  type: string
+                  description: 'Must be at least 2 characters. Must not be greater than 120 characters.'
+                  example: 'n'
+                bio:
+                  type: string
+                  description: 'Must not be greater than 2000 characters.'
+                  example: g
+                  nullable: true
+                country_code:
+                  type: string
+                  description: 'Must contain only letters. Must be 2 characters.'
+                  example: zm
+                  nullable: true
+                niche:
+                  type: string
+                  description: ''
+                  example: architecto
+                  enum:
+                    - fashion
+                    - beauty
+                    - food
+                    - tech
+                    - gaming
+                    - sports
+                    - travel
+                    - lifestyle
+                    - home
+                    - kids
+                    - other
+                social_links:
+                  type: array
+                  description: 'Must not be greater than 255 characters.'
+                  example:
+                    - 'n'
+                  items:
+                    type: string
+                followers_count:
+                  type: integer
+                  description: 'Must be at least 0. Must not be greater than 2000000000.'
+                  example: 7
+                engagement_rate:
+                  type: number
+                  description: 'Must be at least 0. Must not be greater than 100.'
+                  example: 16
+                primary_platform:
+                  type: string
+                  description: 'Must not be greater than 32 characters.'
+                  example: m
+                  nullable: true
+                category_ids:
+                  type: array
+                  description: 'Must match an existing stored value.'
+                  example:
+                    - 16
+                  items:
+                    type: integer
+              required:
+                - username
+                - display_name
+                - niche
+      security: []
+  /api/v1/account/influencer/suggest-username:
+    get:
+      summary: 'اقتراح اسم مستخدم — للواجهة فقط، بلا كتابة.'
+      operationId: ''
+      description: 'نقطة قراءة: تُعطي الواجهة اقتراحًا فور كتابة الاسم المعروض.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/account/influencer/{public_id}':
+    put:
+      summary: 'تحديث الملف من طرف صاحبه.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: 'Must match the regex /^[a-z0-9_.]+$/. Must be at least 3 characters. Must not be greater than 40 characters.'
+                  example: b
+                display_name:
+                  type: string
+                  description: 'Must be at least 2 characters. Must not be greater than 120 characters.'
+                  example: 'n'
+                bio:
+                  type: string
+                  description: 'Must not be greater than 2000 characters.'
+                  example: g
+                  nullable: true
+                country_code:
+                  type: string
+                  description: 'Must contain only letters. Must be 2 characters.'
+                  example: zm
+                  nullable: true
+                primary_platform:
+                  type: string
+                  description: 'Must not be greater than 32 characters.'
+                  example: i
+                  nullable: true
+                social_links:
+                  type: array
+                  description: 'Must not be greater than 255 characters.'
+                  example:
+                    - 'y'
+                  items:
+                    type: string
+                category_ids:
+                  type: array
+                  description: 'Must match an existing stored value.'
+                  example:
+                    - 16
+                  items:
+                    type: integer
+      security: []
+    parameters:
+      -
+        in: path
+        name: public_id
+        description: 'The ID of the public.'
+        example: 34
+        required: true
+        schema:
+          type: integer
+  '/api/v1/account/influencer/{influencer_public_id}/claim':
+    post:
+      summary: 'استلام حساب أُنشئ نيابةً عن المشهور.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: influencer_public_id
+        description: 'The ID of the influencer public.'
+        example: 34
+        required: true
+        schema:
+          type: integer
+  '/api/v1/account/store/{store_id}/influencers':
+    get:
+      summary: 'قائمة المشاهير المروّجين: أنشأوا TrackingLink لهذا المتجر أو منتجاته.'
+      operationId: TrackingLink
+      description: 'مكرّر من `Store::promoters()` لكن مع إضافة promoters منتجات المتجر أيضاً.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: store_id
+        description: 'The ID of the store.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/account/store/{store_id}/campaigns':
+    get:
+      summary: ''
+      operationId: getApiV1AccountStoreStore_idCampaigns
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    post:
+      summary: ''
+      operationId: postApiV1AccountStoreStore_idCampaigns
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                commission_type:
+                  type: string
+                  description: ''
+                  example: percentage
+                  enum:
+                    - percentage
+                    - fixed
+                commission_value_minor:
+                  type: integer
+                  description: 'Must be at least 1.'
+                  example: 22
+                starts_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-10-05T16:45:20'
+                ends_at:
+                  type: string
+                  description: 'Must be a valid date. Must be a date after <code>starts_at</code>.'
+                  example: '2052-10-28'
+                  nullable: true
+                terms:
+                  type: string
+                  description: 'Must not be greater than 5000 characters.'
+                  example: 'n'
+                  nullable: true
+                coupon_code:
+                  type: string
+                  description: 'Must not be greater than 50 characters.'
+                  example: g
+                  nullable: true
+                max_uses:
+                  type: integer
+                  description: 'Must be at least 1.'
+                  example: 66
+                  nullable: true
+                is_public_to_influencers:
+                  type: boolean
+                  description: ''
+                  example: true
+                applies_to_all_products:
+                  type: boolean
+                  description: ''
+                  example: false
+                product_ids:
+                  type: array
+                  description: 'Must match an existing stored value.'
+                  example:
+                    - architecto
+                  items:
+                    type: string
+                influencer_ids:
+                  type: array
+                  description: 'Must match an existing stored value.'
+                  example:
+                    - architecto
+                  items:
+                    type: string
+              required:
+                - name
+                - commission_type
+                - commission_value_minor
+                - starts_at
+                - is_public_to_influencers
+                - applies_to_all_products
+      security: []
+    parameters:
+      -
+        in: path
+        name: store_id
+        description: 'The ID of the store.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/account/store/{store_id}/campaigns/{id}':
+    get:
+      summary: ''
+      operationId: getApiV1AccountStoreStore_idCampaignsId
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    put:
+      summary: ''
+      operationId: putApiV1AccountStoreStore_idCampaignsId
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                commission_type:
+                  type: string
+                  description: ''
+                  example: percentage
+                  enum:
+                    - percentage
+                    - fixed
+                commission_value_minor:
+                  type: integer
+                  description: 'Must be at least 1.'
+                  example: 22
+                starts_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-10-05T16:45:20'
+                ends_at:
+                  type: string
+                  description: 'Must be a valid date. Must be a date after <code>starts_at</code>.'
+                  example: '2052-10-28'
+                  nullable: true
+                terms:
+                  type: string
+                  description: 'Must not be greater than 5000 characters.'
+                  example: 'n'
+                  nullable: true
+                coupon_code:
+                  type: string
+                  description: 'Must not be greater than 50 characters.'
+                  example: g
+                  nullable: true
+                max_uses:
+                  type: integer
+                  description: 'Must be at least 1.'
+                  example: 66
+                  nullable: true
+                is_public_to_influencers:
+                  type: boolean
+                  description: ''
+                  example: false
+                applies_to_all_products:
+                  type: boolean
+                  description: ''
+                  example: true
+                product_ids:
+                  type: array
+                  description: 'Must match an existing stored value.'
+                  example:
+                    - architecto
+                  items:
+                    type: string
+                influencer_ids:
+                  type: array
+                  description: 'Must match an existing stored value.'
+                  example:
+                    - architecto
+                  items:
+                    type: string
+              required:
+                - name
+                - commission_type
+                - commission_value_minor
+                - starts_at
+                - is_public_to_influencers
+                - applies_to_all_products
+      security: []
+    delete:
+      summary: ''
+      operationId: deleteApiV1AccountStoreStore_idCampaignsId
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: store_id
+        description: 'The ID of the store.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: id
+        description: 'The ID of the campaign.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  '/api/v1/account/store/{store_id}/campaigns/{campaign}/publish':
+    post:
+      summary: ''
+      operationId: postApiV1AccountStoreStore_idCampaignsCampaignPublish
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: store_id
+        description: 'The ID of the store.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: campaign
+        description: 'The campaign.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  /api/v1/account/influencer/campaigns:
+    get:
+      summary: 'List campaigns available for this influencer.'
+      operationId: listCampaignsAvailableForThisInfluencer
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/account/influencer/campaigns/{campaign}/products':
+    get:
+      summary: 'Get products available for a specific campaign.'
+      operationId: getProductsAvailableForASpecificCampaign
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: campaign
+        description: 'The campaign.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  /api/v1/account/influencer/tracking-links:
+    get:
+      summary: 'List all tracking links for this influencer.'
+      operationId: listAllTrackingLinksForThisInfluencer
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    post:
+      summary: 'Create a new tracking link for a campaign.'
+      operationId: createANewTrackingLinkForACampaign
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                campaign_id:
+                  type: string
+                  description: 'Must match an existing stored value.'
+                  example: architecto
+                product_id:
+                  type: string
+                  description: 'Must match an existing stored value.'
+                  example: architecto
+                  nullable: true
+              required:
+                - campaign_id
+      security: []
+  /api/v1/account/influencer/commissions:
+    get:
+      summary: 'List commissions for this influencer with summary stats.'
+      operationId: listCommissionsForThisInfluencerWithSummaryStats
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
   '/api/v1/admin/categories/{id}':
     put:
       summary: ''
@@ -5456,7 +7287,7 @@ paths:
                 logo_remove:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
                 category_id:
                   type: integer
                   description: 'Must match an existing stored value.'
@@ -5481,6 +7312,718 @@ paths:
         name: id
         description: 'The ID of the brand.'
         example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/admin/influencers:
+    get:
+      summary: 'كل المشاهير — بما فيهم المخفيّون والموقوفون.'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'فلترة الحالة (منها المخفي والموقوف).'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'فلترة الحالة (منها المخفي والموقوف).'
+            example: architecto
+        -
+          in: query
+          name: is_hidden
+          description: 'عرض المخفي فقط.'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'عرض المخفي فقط.'
+            example: false
+        -
+          in: query
+          name: search
+          description: 'بحث بالاسم أو المعرّف.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'بحث بالاسم أو المعرّف.'
+            example: architecto
+        -
+          in: query
+          name: sort
+          description: platform|followers|joined|newest.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: platform|followers|joined|newest.
+            example: architecto
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    post:
+      summary: 'إنشاء حساب مشهور نيابةً عنه.'
+      operationId: ''
+      description: "`user_id` إلزامي: يُنشأ الملف لمستخدم قائم ويبقى `unclaimed` حتى يقبله\nهو — الأدمن لا يعرف كلمة سرّ الحساب [5.1]."
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'فلترة الحالة (منها المخفي والموقوف).'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'فلترة الحالة (منها المخفي والموقوف).'
+            example: architecto
+        -
+          in: query
+          name: is_hidden
+          description: 'عرض المخفي فقط.'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'عرض المخفي فقط.'
+            example: false
+        -
+          in: query
+          name: search
+          description: 'بحث بالاسم أو المعرّف.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'بحث بالاسم أو المعرّف.'
+            example: architecto
+        -
+          in: query
+          name: sort
+          description: platform|followers|joined|newest.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: platform|followers|joined|newest.
+            example: architecto
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                username:
+                  type: string
+                  description: 'Must match the regex /^[a-z0-9_.]+$/. Must be at least 3 characters. Must not be greater than 40 characters.'
+                  example: 'n'
+                display_name:
+                  type: string
+                  description: 'Must be at least 2 characters. Must not be greater than 120 characters.'
+                  example: g
+                bio:
+                  type: string
+                  description: 'Must not be greater than 2000 characters.'
+                  example: z
+                  nullable: true
+                country_code:
+                  type: string
+                  description: 'Must contain only letters. Must be 2 characters.'
+                  example: mi
+                  nullable: true
+                niche:
+                  type: string
+                  description: ''
+                  example: architecto
+                  enum:
+                    - fashion
+                    - beauty
+                    - food
+                    - tech
+                    - gaming
+                    - sports
+                    - travel
+                    - lifestyle
+                    - home
+                    - kids
+                    - other
+                social_links:
+                  type: array
+                  description: 'Must not be greater than 255 characters.'
+                  example:
+                    - 'n'
+                  items:
+                    type: string
+                followers_count:
+                  type: integer
+                  description: 'Must be at least 0. Must not be greater than 2000000000.'
+                  example: 7
+                engagement_rate:
+                  type: number
+                  description: 'Must be at least 0. Must not be greater than 100.'
+                  example: 16
+                primary_platform:
+                  type: string
+                  description: 'Must not be greater than 32 characters.'
+                  example: m
+                  nullable: true
+                category_ids:
+                  type: array
+                  description: 'Must match an existing stored value.'
+                  example:
+                    - 16
+                  items:
+                    type: integer
+              required:
+                - user_id
+                - username
+                - display_name
+      security: []
+  /api/v1/admin/influencers/users/search:
+    get:
+      summary: 'بحث الأدمن عن مستخدم لربطه بملف مشهور.'
+      operationId: ''
+      description: "الاستعلام **اختياري**: بدون `search` ترجع أحدث 10 مستخدمين. هذا مقصود\nلواجهة الاختيار — كان الحقل يمسح قائمته تحت حدّ حرفين فيبقى على الأدمن\nالضغط على قائمة فارغة ⇒ توهّم أنها لا تفتح.\n\n`has_influencer` يُرسَل مع كل عنصر حتى تُخفي الواجهة من له ملف أصلاً\nبدل أن يصطدم الطلب بـ409 «له ملف مشهور بالفعل» بعد تعبئة كل الحقول."
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'فلترة الحالة (منها المخفي والموقوف).'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'فلترة الحالة (منها المخفي والموقوف).'
+            example: architecto
+        -
+          in: query
+          name: is_hidden
+          description: 'عرض المخفي فقط.'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'عرض المخفي فقط.'
+            example: false
+        -
+          in: query
+          name: search
+          description: 'بحث بالاسم أو المعرّف.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'بحث بالاسم أو المعرّف.'
+            example: architecto
+        -
+          in: query
+          name: sort
+          description: platform|followers|joined|newest.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: platform|followers|joined|newest.
+            example: architecto
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  /api/v1/admin/influencers/users:
+    post:
+      summary: 'إنشاء مستخدم جديد لربطه بمشهور (للأدمن الذي يملك صلاحية إدارة المشاهير)'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'فلترة الحالة (منها المخفي والموقوف).'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'فلترة الحالة (منها المخفي والموقوف).'
+            example: architecto
+        -
+          in: query
+          name: is_hidden
+          description: 'عرض المخفي فقط.'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'عرض المخفي فقط.'
+            example: false
+        -
+          in: query
+          name: search
+          description: 'بحث بالاسم أو المعرّف.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'بحث بالاسم أو المعرّف.'
+            example: architecto
+        -
+          in: query
+          name: sort
+          description: platform|followers|joined|newest.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: platform|followers|joined|newest.
+            example: architecto
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: zbailey@example.net
+                password:
+                  type: string
+                  description: 'Must be at least 8 characters.'
+                  example: '-0pBNvYgxw'
+              required:
+                - name
+                - email
+                - password
+      security: []
+  '/api/v1/admin/influencers/{public_id}':
+    get:
+      summary: ''
+      operationId: getApiV1AdminInfluencersPublic_id
+      description: ''
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'فلترة الحالة (منها المخفي والموقوف).'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'فلترة الحالة (منها المخفي والموقوف).'
+            example: architecto
+        -
+          in: query
+          name: is_hidden
+          description: 'عرض المخفي فقط.'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'عرض المخفي فقط.'
+            example: false
+        -
+          in: query
+          name: search
+          description: 'بحث بالاسم أو المعرّف.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'بحث بالاسم أو المعرّف.'
+            example: architecto
+        -
+          in: query
+          name: sort
+          description: platform|followers|joined|newest.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: platform|followers|joined|newest.
+            example: architecto
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    put:
+      summary: 'تعديل حقول الملف من طرف الأدمن — بيانات العرض لا قرارات المنصة.'
+      operationId: ''
+      description: "منفصل عن `curate` عمدًا: `curate` قرار عرض (إخفاء/تمييز/ترتيب) ويمرّ\nبآلة الحالات، وتعديل الاسم أو النبذة **ليس** قراراً ولا يُسجَّل في\n`status_history`. خلطهما يجعل كل تصحيح إملائي «قراراً».\n\n`@response 200 scenario=\"حُفظ\" {\"data\":{\"public_id\":\"...\"},\"meta\":{},\"errors\":[]}`"
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'فلترة الحالة (منها المخفي والموقوف).'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'فلترة الحالة (منها المخفي والموقوف).'
+            example: architecto
+        -
+          in: query
+          name: is_hidden
+          description: 'عرض المخفي فقط.'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'عرض المخفي فقط.'
+            example: false
+        -
+          in: query
+          name: search
+          description: 'بحث بالاسم أو المعرّف.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'بحث بالاسم أو المعرّف.'
+            example: architecto
+        -
+          in: query
+          name: sort
+          description: platform|followers|joined|newest.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: platform|followers|joined|newest.
+            example: architecto
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: 'Must match the regex /^[a-z0-9_.]+$/. Must be at least 3 characters. Must not be greater than 40 characters.'
+                  example: b
+                display_name:
+                  type: string
+                  description: 'Must be at least 2 characters. Must not be greater than 120 characters.'
+                  example: 'n'
+                bio:
+                  type: string
+                  description: 'Must not be greater than 2000 characters.'
+                  example: g
+                  nullable: true
+                country_code:
+                  type: string
+                  description: 'Must contain only letters. Must be 2 characters.'
+                  example: zm
+                  nullable: true
+                primary_platform:
+                  type: string
+                  description: 'Must not be greater than 32 characters.'
+                  example: i
+                  nullable: true
+                social_links:
+                  type: array
+                  description: 'Must not be greater than 255 characters.'
+                  example:
+                    - 'y'
+                  items:
+                    type: string
+                category_ids:
+                  type: array
+                  description: 'Must match an existing stored value.'
+                  example:
+                    - 16
+                  items:
+                    type: integer
+      security: []
+    parameters:
+      -
+        in: path
+        name: public_id
+        description: 'The ID of the public.'
+        example: 34
+        required: true
+        schema:
+          type: integer
+  '/api/v1/admin/influencers/{influencer_public_id}':
+    patch:
+      summary: 'قرار curation: إخفاء/إظهار، تمييز، ترتيب، تعليق/إعادة.'
+      operationId: Curation
+      description: 'قرار واحد لكل الحقول؛ `status` يمرّ بآلة الحالات فتُسجَّل الحالة.'
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'فلترة الحالة (منها المخفي والموقوف).'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'فلترة الحالة (منها المخفي والموقوف).'
+            example: architecto
+        -
+          in: query
+          name: is_hidden
+          description: 'عرض المخفي فقط.'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'عرض المخفي فقط.'
+            example: false
+        -
+          in: query
+          name: search
+          description: 'بحث بالاسم أو المعرّف.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'بحث بالاسم أو المعرّف.'
+            example: architecto
+        -
+          in: query
+          name: sort
+          description: platform|followers|joined|newest.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: platform|followers|joined|newest.
+            example: architecto
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_hidden:
+                  type: boolean
+                  description: ''
+                  example: true
+                hidden_reason:
+                  type: string
+                  description: 'Must not be greater than 500 characters.'
+                  example: b
+                  nullable: true
+                is_featured:
+                  type: boolean
+                  description: ''
+                  example: true
+                platform_rank:
+                  type: integer
+                  description: 'Must be at least 0. Must not be greater than 9999.'
+                  example: 22
+                status:
+                  type: string
+                  description: ''
+                  example: architecto
+                  enum:
+                    - draft
+                    - pending_review
+                    - active
+                    - rejected
+                    - suspended
+                status_note:
+                  type: string
+                  description: 'Must not be greater than 500 characters.'
+                  example: 'n'
+                  nullable: true
+      security: []
+    parameters:
+      -
+        in: path
+        name: influencer_public_id
+        description: 'The ID of the influencer public.'
+        example: 34
+        required: true
+        schema:
+          type: integer
+  '/api/v1/admin/influencers/{influencer_public_id}/review':
+    post:
+      summary: 'مراجعة طلب الانضمام: اعتماد أو رفض.'
+      operationId: ''
+      description: "نقطة مستقلة عن `curate` عمدًا: الاعتماد/Reject **قرار مراجعة** لا\nقرار عرض، فلا تختلطان في طلب واحد يفتح طريقًا لمنع الملف بلا مراجعة."
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'فلترة الحالة (منها المخفي والموقوف).'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'فلترة الحالة (منها المخفي والموقوف).'
+            example: architecto
+        -
+          in: query
+          name: is_hidden
+          description: 'عرض المخفي فقط.'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'عرض المخفي فقط.'
+            example: false
+        -
+          in: query
+          name: search
+          description: 'بحث بالاسم أو المعرّف.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'بحث بالاسم أو المعرّف.'
+            example: architecto
+        -
+          in: query
+          name: sort
+          description: platform|followers|joined|newest.
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: platform|followers|joined|newest.
+            example: architecto
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: influencer_public_id
+        description: 'The ID of the influencer public.'
+        example: 34
         required: true
         schema:
           type: integer
@@ -6073,6 +8616,11 @@ paths:
                   type: string|null
                   description: 'ملاحظات الطلب.'
                   example: architecto
+                  nullable: true
+                tracking_ref:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: g
                   nullable: true
               required:
                 - address_id
@@ -7584,7 +10132,7 @@ paths:
                       is_active:
                         type: boolean
                         description: ''
-                        example: false
+                        example: true
                       image:
                         type: string
                         format: binary
@@ -8024,7 +10572,7 @@ paths:
                       is_active:
                         type: boolean
                         description: ''
-                        example: true
+                        example: false
                       image:
                         type: string
                         format: binary
@@ -8886,7 +11434,7 @@ paths:
                       is_active:
                         type: boolean
                         description: ''
-                        example: true
+                        example: false
                       image:
                         type: string
                         format: binary
@@ -9104,7 +11652,7 @@ paths:
                 type:
                   type: string
                   description: ''
-                  example: all
+                  example: products
                   enum:
                     - all
                     - products
@@ -9114,7 +11662,7 @@ paths:
                 sort:
                   type: string
                   description: ''
-                  example: price_desc
+                  example: newest
                   enum:
                     - relevance
                     - price_asc
@@ -9807,7 +12355,7 @@ paths:
                 is_active:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
     delete:
       summary: 'حذف علامة تجارية من متجره.'
       operationId: ''

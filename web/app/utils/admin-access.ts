@@ -9,6 +9,12 @@ export const ADMIN_ROLE_NAMES: readonly string[] = [
   'store_management',
 ]
 
+/**
+ * دور المطور **ليس** دور لوحة إدارة: لا يظهر في `ADMIN_ROLE_NAMES` ولا يفتح
+ * `/admin`. فحصه قائم بذاته حتى لا يفتح `isAdminRole` بالخطأ.
+ */
+export const DEVELOPER_ROLE_NAMES: readonly string[] = ['developer']
+
 export type AdminPermission =
   | 'users.view'
   | 'users.manage'
@@ -33,6 +39,8 @@ export type AdminPermission =
   | 'home_sections.manage'
   | 'influencers.view'
   | 'influencers.manage'
+  | 'dev_plans.view'
+  | 'dev_plans.manage'
 
 export const ALL_ADMIN_PERMISSIONS: readonly AdminPermission[] = [
   'users.view',
@@ -58,6 +66,8 @@ export const ALL_ADMIN_PERMISSIONS: readonly AdminPermission[] = [
   'home_sections.manage',
   'influencers.view',
   'influencers.manage',
+  'dev_plans.view',
+  'dev_plans.manage',
 ]
 
 /**
@@ -117,10 +127,15 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
     // مطابقة `RolePermissionSeeder`: مدير المتجر يشوف المشاهير ولا يديرهم.
     'influencers.view',
   ],
+  developer: ['dev_plans.view', 'dev_plans.manage'],
 }
 
 export function isAdminRole(role: string | undefined | null): boolean {
   return ADMIN_ROLE_NAMES.includes(role ?? '')
+}
+
+export function isDeveloperRole(role: string | undefined | null): boolean {
+  return DEVELOPER_ROLE_NAMES.includes(role ?? '')
 }
 
 export function permissionsForRole(role: string | undefined | null): readonly AdminPermission[] {
