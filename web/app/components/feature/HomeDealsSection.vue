@@ -4,11 +4,13 @@
       <HomeCountdown :ends-at="endsAt" :icon="countdownIcon" />
     </template>
 
-    <HorizontalScroller>
+    <HorizontalScroller :to="to" :label="label">
       <div
-        v-for="product in products"
+        v-for="(product, index) in products"
         :key="product.public_id || product.id"
         class="home-box-item"
+        data-aos="fade-left"
+        :data-aos-delay="index * 100"
       >
         <ProductCard :product="product" :badge="badge" badge-tone="discount" />
       </div>

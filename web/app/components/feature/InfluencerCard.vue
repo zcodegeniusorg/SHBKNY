@@ -22,43 +22,41 @@
     </div>
 
     <!-- Info -->
-    <VCardText class="d-flex flex-column flex-grow-1 pt-10">
-      <div class="text-center mb-2">
-        <div class="text-subtitle-1 font-weight-bold text-ink mb-0 d-flex align-center justify-center ga-1">
+    <VCardText class="d-flex flex-column flex-grow-1 pt-12 px-5 pb-5">
+      <div class="text-center mb-4">
+        <div class="text-h6 font-weight-black text-ink mb-1 d-flex align-center justify-center ga-1">
           {{ influencer.display_name }}
           <VIcon
             v-if="influencer.is_verified"
             icon="mdi-check-decagram"
-            size="16"
+            size="18"
             color="info"
             :title="'موثّق'"
           />
         </div>
-        <div class="text-caption text-slate-500" dir="ltr">@{{ influencer.username }}</div>
+        <div class="text-subtitle-2 text-slate-500" dir="ltr">@{{ influencer.username }}</div>
       </div>
 
       <!-- Niche chip -->
-      <div class="d-flex justify-center mb-3">
-        <VChip v-if="nicheLabel" size="x-small" variant="tonal" color="primary">
+      <div class="d-flex justify-center mb-5">
+        <VChip v-if="nicheLabel" size="small" variant="elevated" elevation="0" class="niche-chip font-weight-bold">
           {{ nicheLabel }}
         </VChip>
       </div>
 
-      <!-- Stats — تُخفى كلها إن لم يصل شيء منها (بطاقة مبنية من ملخّص) -->
-      <div v-if="hasStats" class="d-flex justify-space-around mt-auto pt-3 border-t">
-        <div v-if="influencer.followers_count !== undefined" class="text-center">
-          <div class="text-caption text-slate-500">متابعون</div>
-          <div class="text-body-2 font-weight-bold text-ink">{{ formatCount(influencer.followers_count) }}</div>
+      <!-- Stats -->
+      <div v-if="hasStats" class="influencer-stats-container mt-auto">
+        <div v-if="influencer.followers_count !== undefined" class="influencer-stat-box">
+          <div class="stat-label">متابعون</div>
+          <div class="stat-value">{{ formatCount(influencer.followers_count) }}</div>
         </div>
-        <VDivider v-if="influencer.followers_count !== undefined && influencer.engagement_rate !== undefined" vertical />
-        <div v-if="influencer.engagement_rate !== undefined" class="text-center">
-          <div class="text-caption text-slate-500">تفاعل</div>
-          <div class="text-body-2 font-weight-bold text-ink">{{ formatRate(influencer.engagement_rate) }}</div>
+        <div v-if="influencer.engagement_rate !== undefined" class="influencer-stat-box">
+          <div class="stat-label">تفاعل</div>
+          <div class="stat-value">{{ formatRate(influencer.engagement_rate) }}</div>
         </div>
-        <VDivider v-if="influencer.engagement_rate !== undefined && platformLabel" vertical />
-        <div v-if="platformLabel" class="text-center">
-          <div class="text-caption text-slate-500">المنصة</div>
-          <div class="text-body-2 font-weight-bold text-ink">{{ platformLabel }}</div>
+        <div v-if="platformLabel" class="influencer-stat-box">
+          <div class="stat-label">المنصة</div>
+          <div class="stat-value text-accent">{{ platformLabel }}</div>
         </div>
       </div>
     </VCardText>
@@ -123,11 +121,13 @@ function formatRate(value: number | undefined): string {
 .influencer-card {
   text-decoration: none;
   overflow: hidden;
-  transition: transform var(--shk-duration-base) ease, box-shadow var(--shk-duration-base) ease;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+  box-shadow: 0 2px 8px rgba(0, 36, 60, 0.04);
 }
 
 .influencer-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-6px);
+  box-shadow: 0 12px 24px rgba(0, 160, 187, 0.12), 0 4px 8px rgba(0, 36, 60, 0.06);
 }
 
 .influencer-card:focus-within {
@@ -142,7 +142,7 @@ function formatRate(value: number | undefined): string {
 }
 
 .influencer-cover {
-  transition: transform var(--shk-duration-base) var(--shk-ease-default);
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .influencer-card:hover .influencer-cover {
@@ -151,13 +151,52 @@ function formatRate(value: number | undefined): string {
 
 .influencer-avatar {
   position: absolute;
-  bottom: -36px;
+  bottom: -40px;
   right: 50%;
   transform: translateX(50%);
-  border: 3px solid #fff;
+  border: 5px solid #fff;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+  background: #fff;
 }
 
-.border-t {
-  border-top: 1px solid var(--shk-color-gray-200);
+.influencer-card:hover .influencer-avatar {
+  transform: translateX(50%) scale(1.1);
+  box-shadow: 0 10px 20px rgba(0, 160, 187, 0.25);
+  border-color: rgba(0, 160, 187, 0.1);
+}
+
+.niche-chip {
+  background: linear-gradient(135deg, rgba(0, 160, 187, 0.1) 0%, rgba(0, 127, 160, 0.1) 100%) !important;
+  color: var(--shk-color-accent) !important;
+}
+
+.influencer-stats-container {
+  display: flex;
+  justify-content: space-between;
+  background: rgba(0, 36, 60, 0.02);
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid rgba(0, 36, 60, 0.04);
+}
+
+.influencer-stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  color: var(--shk-color-slate-500);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-value {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--shk-color-ink);
 }
 </style>

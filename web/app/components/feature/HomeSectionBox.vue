@@ -6,13 +6,12 @@
     <section class="home-box">
       <header v-if="title" class="home-box-head">
         <SectionHeading
-          class="mb-0"
+          class="home-box-heading mb-0"
           :title="title"
           :subtitle="subtitle"
           :to="to"
           :label="label"
         />
-
         <div v-if="$slots.aside" class="home-box-aside">
           <slot name="aside" />
         </div>
@@ -63,11 +62,12 @@ defineOptions({ name: 'HomeSectionBox' })
 }
 
 .home-box {
-  background: var(--shk-color-surface);
-  border: 1px solid rgba(0, 36, 60, 0.08);
-  border-radius: var(--shk-radius-2xl);
-  padding: var(--shk-space-lg) var(--shk-space-lg) var(--shk-space-md);
-  box-shadow: var(--shk-shadow-sm);
+  background: #ffffff;
+  border: 1px solid rgba(0, 36, 60, 0.05);
+  border-radius: 24px;
+  padding: 2rem 2rem 1.5rem;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+  overflow: visible;
 }
 
 .home-box-head {
@@ -76,11 +76,17 @@ defineOptions({ name: 'HomeSectionBox' })
   justify-content: space-between;
   gap: var(--shk-space-md);
   flex-wrap: wrap;
-  margin-bottom: var(--shk-space-md);
+  margin-bottom: 1.75rem;
 }
 
 .home-box-aside {
   flex-shrink: 0;
+}
+
+/* يملأ العنوان عرض الصندوق كله حتى يستقر زر "عرض المزيد" في أقصى طرف صفه */
+.home-box-heading {
+  flex: 1;
+  min-width: 0;
 }
 
 @media (max-width: 600px) {
@@ -102,13 +108,13 @@ defineOptions({ name: 'HomeSectionBox' })
    قسم بدل تكراره — كان 240px في `index.vue` و168px في `HomeDealsSection`. */
 .home-box-item {
   flex-shrink: 0;
-  width: var(--shk-home-card-width, 210px);
+  width: var(--shk-home-card-width, 230px);
   height: 100%;
 }
 
 @media (max-width: 600px) {
   .home-box-item {
-    width: var(--shk-home-card-width-mobile, 168px);
+    width: var(--shk-home-card-width-mobile, 180px);
   }
 }
 </style>

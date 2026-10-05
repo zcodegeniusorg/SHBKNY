@@ -77,20 +77,20 @@
         </div>
       </div>
 
-      <div class="d-flex align-center gap-4 mt-auto pt-4 border-t">
-        <div class="d-flex align-center text-caption font-weight-medium text-slate-700">
-          <VIcon size="16" color="primary" class="me-1">mdi-package-variant-closed</VIcon>
-          {{ store.products_count ?? 0 }} منتج
+      <div class="store-stats-pills mt-auto pt-4 border-t d-flex flex-wrap gap-2">
+        <div class="stat-pill">
+          <VIcon size="14" color="primary" class="me-1">mdi-package-variant-closed</VIcon>
+          <span class="stat-val">{{ store.products_count ?? 0 }}</span> منتج
         </div>
         
-        <div class="d-flex align-center text-caption font-weight-medium text-slate-700">
-          <VIcon size="16" color="accent" class="me-1">mdi-account-group-outline</VIcon>
-          {{ store.followers_count ?? 0 }} متابع
+        <div class="stat-pill">
+          <VIcon size="14" color="accent" class="me-1">mdi-account-group-outline</VIcon>
+          <span class="stat-val">{{ store.followers_count ?? 0 }}</span> متابع
         </div>
         
-        <div class="d-flex align-center text-caption font-weight-medium text-slate-700 ms-auto">
-          <VIcon size="16" color="warning" class="me-1">mdi-star</VIcon>
-          <span>{{ store.rating ?? 'جديد' }}</span>
+        <div class="stat-pill ms-auto bg-warning-light">
+          <VIcon size="14" color="warning" class="me-1">mdi-star</VIcon>
+          <span class="stat-val font-weight-bold">{{ store.rating ?? 'جديد' }}</span>
         </div>
       </div>
     </VCardText>
@@ -144,11 +144,13 @@ function onAvatarError(e: Event) {
 .store-card {
   text-decoration: none;
   overflow: hidden;
-  transition: transform var(--shk-duration-base) ease, box-shadow var(--shk-duration-base) ease;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+  box-shadow: 0 2px 8px rgba(0, 36, 60, 0.04);
 }
 
 .store-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-6px);
+  box-shadow: 0 12px 24px rgba(0, 160, 187, 0.12), 0 4px 8px rgba(0, 36, 60, 0.06);
 }
 
 .store-card:focus-within {
@@ -168,7 +170,7 @@ function onAvatarError(e: Event) {
 }
 
 .store-cover {
-  transition: transform var(--shk-duration-base) var(--shk-ease-default);
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .list-cover {
@@ -232,4 +234,31 @@ function onAvatarError(e: Event) {
 .promoter-avatar-wrap:hover { transform: scale(1.15); z-index: 1; }
 .promoter-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .promoter-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; color: var(--shk-color-slate-500); }
+/* ─── Stats Pills ─── */
+.store-stats-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(0, 36, 60, 0.04);
+  padding: 4px 8px;
+  border-radius: var(--shk-radius-md);
+  font-size: 0.75rem;
+  color: var(--shk-color-slate-700);
+  border: 1px solid rgba(0, 36, 60, 0.05);
+}
+
+.stat-val {
+  font-weight: 700;
+  color: var(--shk-color-ink);
+  margin-inline-end: 3px;
+}
+
+.bg-warning-light {
+  background: rgba(255, 171, 0, 0.1) !important;
+  border-color: rgba(255, 171, 0, 0.2);
+}
 </style>

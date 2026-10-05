@@ -135,9 +135,11 @@
       >
         <HorizontalScroller>
           <div
-            v-for="product in productListFromSection(section)"
+            v-for="(product, index) in productListFromSection(section)"
             :key="product.public_id || product.id"
             class="home-box-item"
+            data-aos="zoom-in"
+            :data-aos-delay="index * 100"
           >
             <ProductCard :product="product" />
           </div>

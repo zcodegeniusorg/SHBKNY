@@ -1,7 +1,7 @@
 <template>
   <div class="home-hero">
     <!-- قائمة التصنيفات الجانبية (Desktop) -->
-    <aside v-if="categories.length" class="home-hero-nav d-none d-lg-block">
+    <aside v-if="categories.length" class="home-hero-nav d-none d-lg-block" data-aos="fade-right" data-aos-duration="1000">
       <NuxtLink to="/categories" class="home-hero-nav-head">
         <VIcon icon="mdi-view-grid-outline" size="18" class="me-2" />
         كل التصنيفات
@@ -17,7 +17,7 @@
     </aside>
 
     <!-- البانر الرئيسي -->
-    <div class="home-hero-main">
+    <div class="home-hero-main" data-aos="zoom-out" data-aos-duration="1000">
       <BannerSlider v-if="banner" :banners="[banner]" contained />
       <div v-else class="home-hero-fallback">
         <div class="home-hero-fallback-badge">
@@ -53,11 +53,13 @@
     <div v-if="tiles.length" class="home-hero-tiles">
       <component
         :is="tile.link ? 'a' : 'div'"
-        v-for="tile in tiles"
+        v-for="(tile, index) in tiles"
         :key="tile.key"
         v-bind="tile.link ? { href: tile.link, 'aria-label': tile.title } : {}"
         class="hero-tile"
         :class="{ 'hero-tile--link': tile.link, 'hero-tile--image': tile.image }"
+        data-aos="fade-left"
+        :data-aos-delay="index * 150"
       >
         <VImg v-if="tile.image" :src="tile.image" :alt="tile.title" cover class="hero-tile-media" />
         <div v-if="tile.image" class="hero-tile-scrim" />
@@ -144,22 +146,49 @@ function categoryLink(item: { slug: string }): string {
 .home-hero-nav-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  font-size: 0.85rem;
+  gap: 0.75rem;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 500;
   color: var(--shk-color-ink);
   text-decoration: none;
-  transition: background var(--shk-duration-fast) ease, color var(--shk-duration-fast) ease;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.home-hero-nav-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 160, 187, 0.08) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 0;
 }
 
 .home-hero-nav-item:hover {
-  background: rgba(0, 160, 187, 0.08);
   color: var(--shk-color-accent-vivid);
+  padding-inline-start: 1.5rem;
+}
+
+.home-hero-nav-item:hover::before {
+  opacity: 1;
 }
 
 .home-hero-nav-icon {
   color: var(--shk-color-accent);
   flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.home-hero-nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  position: relative;
+  z-index: 1;
 }
 
 .home-hero-nav-label {
@@ -194,12 +223,12 @@ function categoryLink(item: { slug: string }): string {
   display: flex;
   align-items: center;
   min-height: 120px;
-  border-radius: var(--shk-radius-lg);
+  border-radius: var(--shk-radius-xl);
   overflow: hidden;
   background: linear-gradient(135deg, #00243c 0%, #00466e 55%, #006080 100%);
   color: #fff;
-  box-shadow: var(--shk-shadow-sm);
-  transition: transform var(--shk-duration-base) var(--shk-ease-out), box-shadow var(--shk-duration-base) ease;
+  box-shadow: 0 4px 15px rgba(0, 36, 60, 0.08);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
 }
 
 .hero-tile:nth-child(2n) {
@@ -208,8 +237,8 @@ function categoryLink(item: { slug: string }): string {
 }
 
 .hero-tile--link:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shk-shadow-md);
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 12px 24px rgba(0, 160, 187, 0.15), 0 4px 8px rgba(0, 36, 60, 0.08);
 }
 
 .hero-tile-media {

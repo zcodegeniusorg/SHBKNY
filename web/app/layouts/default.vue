@@ -2,7 +2,7 @@
   <div class="shk-layout">
     <VAppBar elevation="0" class="shk-header" color="primary" :height="128">
       <div class="header-top">
-        <VContainer :max-width="'var(--shk-container-max-width)'" class="header-top-inner">
+        <VContainer fluid class="header-top-inner px-4 px-xl-12">
           <VAppBarNavIcon v-if="!isDesktopNav" class="text-white" :aria-label="'القائمة'" @click="drawer = true" />
 
           <NuxtLink to="/" :prefetch="false" class="app-brand" :aria-label="'شبكني — الرئيسية'">
@@ -221,7 +221,7 @@
       </div>
 
       <div class="header-bottom">
-        <VContainer :max-width="'var(--shk-container-max-width)'" class="header-bottom-inner">
+        <VContainer fluid class="header-bottom-inner px-4 px-xl-12">
           <div class="header-search w-100 flex-grow-1 d-flex justify-center">
             <BaseTextField
               v-model="query"
@@ -738,40 +738,50 @@ function onQueryChange(value: string | number | null | undefined) {
 .nav-links {
   display: flex;
   justify-content: center;
-  gap: 0.25rem;
+  gap: 0.5rem;
 }
 
 .nav-link {
   position: relative;
-  padding: 0.375rem 0.75rem;
-  color: rgba(255, 255, 255, 0.88);
-  font-size: var(--shk-font-size-sm);
-  font-weight: var(--shk-font-weight-semibold);
+  padding: 0.5rem 1rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.95rem;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  border-radius: var(--shk-radius-md);
-  transition: color var(--shk-duration-fast) ease, background-color var(--shk-duration-fast) ease;
+  border-radius: var(--shk-radius-full);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  overflow: hidden;
+}
+
+.nav-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--shk-gradient-accent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+  border-radius: inherit;
 }
 
 .nav-link:hover {
   color: #fff;
-  background-color: var(--shk-glass-bg);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 160, 187, 0.3);
+}
+
+.nav-link:hover::before {
+  opacity: 0.8;
 }
 
 .nav-link-active {
   color: #fff;
-  background-color: var(--shk-glass-bg-strong);
+  box-shadow: 0 4px 15px rgba(0, 160, 187, 0.4);
 }
 
-.nav-link-active::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0.75rem;
-  bottom: 2px;
-  height: 2px;
-  border-radius: var(--shk-radius-full);
-  background: var(--shk-gradient-accent);
-  box-shadow: 0 0 8px rgba(0, 180, 183, 0.55);
+.nav-link-active::before {
+  opacity: 1;
 }
 
 /* Admin pill */

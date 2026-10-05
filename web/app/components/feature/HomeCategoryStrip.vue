@@ -7,7 +7,13 @@
     label="كل التصنيفات"
   >
     <HorizontalScroller>
-      <div v-for="item in categories" :key="item.id" class="home-cat-item">
+      <div 
+        v-for="(item, index) in categories" 
+        :key="item.id" 
+        class="home-cat-item"
+        data-aos="fade-down"
+        :data-aos-delay="index * 50"
+      >
         <NuxtLink :to="`/categories/${item.slug}`" class="text-decoration-none d-block h-100">
           <div class="home-cat-card">
             <div class="home-cat-icon">

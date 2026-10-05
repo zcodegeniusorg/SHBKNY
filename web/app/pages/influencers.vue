@@ -12,7 +12,7 @@
       </div>
 
       <!-- Filters & Sort -->
-      <VCard class="mb-6 pa-4">
+      <VCard class="mb-6 pa-4" data-aos="fade-down" data-aos-duration="800">
         <VRow dense align="center">
           <VCol cols="12" sm="4">
             <VTextField
@@ -122,11 +122,13 @@
       <template v-else>
         <VRow>
           <VCol
-            v-for="influencer in influencers"
+            v-for="(influencer, index) in influencers"
             :key="influencer.public_id"
             cols="12"
             sm="6"
             md="3"
+            data-aos="fade-up"
+            :data-aos-delay="(index % 12) * 100"
           >
             <InfluencerCard :influencer="influencer" />
           </VCol>

@@ -4,15 +4,15 @@
       <div class="section-heading-label-row">
         <div class="section-heading-accent-bar" />
         <h2 class="section-heading-title">{{ title }}</h2>
+        <NuxtLink v-if="to" :to="to" class="section-heading-link">
+          <span>{{ label }}</span>
+          <div class="section-heading-link-icon">
+            <VIcon :icon="chevronIcon" size="15" />
+          </div>
+        </NuxtLink>
       </div>
       <p v-if="subtitle" class="section-heading-subtitle">{{ subtitle }}</p>
     </div>
-    <NuxtLink v-if="to" :to="to" class="section-heading-link">
-      <span>{{ label }}</span>
-      <div class="section-heading-link-icon">
-        <VIcon :icon="chevronIcon" size="15" />
-      </div>
-    </NuxtLink>
   </div>
 </template>
 
@@ -40,15 +40,10 @@ const chevronIcon = computed(() => (language.value === 'en' ? 'mdi-chevron-right
 
 <style scoped>
 .section-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
+  display: block;
 }
 
 .section-heading-content {
-  flex: 1;
   min-width: 0;
 }
 
@@ -56,20 +51,22 @@ const chevronIcon = computed(() => (language.value === 'en' ? 'mdi-chevron-right
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 /* خط أكسنت جانبي ملون */
 .section-heading-accent-bar {
-  width: 4px;
-  height: 26px;
+  width: 6px;
+  height: 32px;
   border-radius: var(--shk-radius-full);
   background: var(--shk-gradient-accent);
   flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(0, 160, 187, 0.4);
 }
 
 .section-heading-title {
-  font-size: 1.3125rem;
-  font-weight: 800;
+  font-size: 1.6rem;
+  font-weight: 900;
   color: var(--shk-color-ink);
   margin: 0;
   letter-spacing: -0.02em;
@@ -77,17 +74,18 @@ const chevronIcon = computed(() => (language.value === 'en' ? 'mdi-chevron-right
 }
 
 .section-heading-subtitle {
-  font-size: 0.875rem;
-  color: var(--shk-color-slate-600);
-  margin: 0.375rem 0 0 1.75rem; /* indent to align with title */
+  font-size: 0.95rem;
+  color: var(--shk-color-slate-500);
+  margin: 0.25rem 0 0 1.5rem; /* indent to align with title */
   line-height: 1.5;
 }
 
-/* رابط "عرض الكل" */
+/* رابط "عرض الكل": يُثبَّت في أقصى طرف صف العنوان (يسار في العربية، يمين في الإنجليزية) */
 .section-heading-link {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
+  margin-inline-start: auto;
   color: var(--shk-color-accent);
   text-decoration: none;
   font-size: 0.875rem;
@@ -97,21 +95,24 @@ const chevronIcon = computed(() => (language.value === 'en' ? 'mdi-chevron-right
   border-radius: var(--shk-radius-full);
   border: 1.5px solid rgba(0, 160, 187, 0.25);
   background: rgba(0, 160, 187, 0.05);
-  transition:
-    background var(--shk-duration-fast) ease,
-    border-color var(--shk-duration-fast) ease,
-    transform var(--shk-duration-fast) ease;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   align-self: center;
 }
 
 .section-heading-link:hover {
-  background: rgba(0, 160, 187, 0.12);
-  border-color: rgba(0, 160, 187, 0.5);
-  transform: translateX(-2px);
+  background: var(--shk-gradient-accent);
+  color: #fff;
+  border-color: transparent;
+  transform: translateX(-4px) scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 160, 187, 0.3);
+}
+
+.section-heading-link:hover .section-heading-link-icon {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 [dir='ltr'] .section-heading-link:hover {
-  transform: translateX(2px);
+  transform: translateX(4px) scale(1.05);
 }
 
 .section-heading-link-icon {

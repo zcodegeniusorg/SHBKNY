@@ -197,24 +197,25 @@ function onAvatarError(e: Event) {
 /* ─── Card ─── */
 .product-card {
   position: relative;
-  background: var(--shk-color-surface);
-  border-radius: var(--shk-radius-xl);
-  border: 1px solid rgba(0, 36, 60, 0.08);
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 36, 60, 0.04);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 100%;
   transition:
-    transform var(--shk-duration-base) var(--shk-ease-spring),
-    box-shadow var(--shk-duration-base) var(--shk-ease-default),
-    border-color var(--shk-duration-base) ease;
-  box-shadow: var(--shk-shadow-sm);
+    transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 0.4s ease,
+    border-color 0.4s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+  padding: 8px;
 }
 
 .product-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shk-shadow-lg);
-  border-color: rgba(0, 160, 187, 0.25);
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 160, 187, 0.08), 0 8px 16px rgba(0, 36, 60, 0.04);
+  border-color: rgba(0, 160, 187, 0.3);
 }
 
 .product-card:hover .product-wishlist-btn {
@@ -236,16 +237,19 @@ function onAvatarError(e: Event) {
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
+  border-radius: 14px;
+  background: #f8f9fa;
+  margin-bottom: 8px;
 }
 
 .product-image {
-  transition: transform var(--shk-duration-slow) var(--shk-ease-default);
+  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   display: block;
 }
 
 .product-image--placeholder {
   height: 200px;
-  background: linear-gradient(135deg, var(--shk-color-surface-soft) 0%, var(--shk-color-gray-200) 100%);
+  background: linear-gradient(135deg, #f0f2f5 0%, #e9ecef 100%);
 }
 
 .product-placeholder-icon {
@@ -345,36 +349,36 @@ function onAvatarError(e: Event) {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 12px 14px 14px;
-  gap: 3px;
+  padding: 4px 8px 8px;
+  gap: 4px;
+  background: transparent;
 }
 
 /* اسم المتجر */
 .product-store {
   display: flex;
   align-items: center;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--shk-color-accent);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .product-store-icon {
-  opacity: 0.75;
+  opacity: 0.9;
 }
 
 /* اسم المنتج */
 .product-name {
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 800;
   color: var(--shk-color-ink);
-  line-height: 1.4;
+  line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 /* العلامة التجارية */
@@ -387,18 +391,18 @@ function onAvatarError(e: Event) {
 /* ─── Pricing ─── */
 .product-pricing {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   flex-wrap: wrap;
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 12px;
 }
 
 .product-price {
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 1.15rem;
+  font-weight: 900;
   color: var(--shk-color-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 
@@ -415,27 +419,25 @@ function onAvatarError(e: Event) {
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 9px 0;
-  margin-top: 10px;
-  border-radius: var(--shk-radius-lg);
-  border: none;
-  background: var(--shk-gradient-accent);
-  color: #fff;
-  font-size: 0.8125rem;
-  font-weight: 700;
+  padding: 10px 0;
+  margin-top: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 160, 187, 0.15);
+  background: rgba(0, 160, 187, 0.04);
+  color: var(--shk-color-accent);
+  font-size: 0.85rem;
+  font-weight: 800;
   cursor: pointer;
-  transition:
-    background var(--shk-duration-fast) ease,
-    transform var(--shk-duration-fast) var(--shk-ease-spring),
-    box-shadow var(--shk-duration-fast) ease;
-  box-shadow: 0 3px 12px rgba(0, 160, 187, 0.28);
+  transition: all 0.3s ease;
   font-family: inherit;
 }
 
 .product-details-btn:hover {
-  background: linear-gradient(135deg, #007fa0 0%, #009a9c 100%);
-  box-shadow: 0 5px 18px rgba(0, 160, 187, 0.4);
-  transform: translateY(-1px);
+  background: var(--shk-gradient-accent);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(0, 160, 187, 0.3);
+  transform: translateY(-2px);
 }
 
 .product-details-btn:active {

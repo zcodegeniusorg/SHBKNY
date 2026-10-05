@@ -23,63 +23,80 @@
       text="قريباً سيضيف التجار حملات تسويقية للمشاهير."
     />
 
-    <HorizontalScroller v-else>
+    <HorizontalScroller v-else to="/campaigns" label="عرض كل الفرص">
       <div
-        v-for="campaign in campaigns"
+        v-for="(campaign, index) in campaigns"
         :key="campaign.id"
         class="campaign-item"
+        data-aos="flip-right"
+        :data-aos-delay="index * 100"
       >
-        <VCard class="campaign-card h-100 d-flex flex-column" hover elevation="0" border>
-          <!-- Header gradient -->
-          <div class="campaign-card-header">
-            <VIcon icon="mdi-bullhorn-outline" size="28" class="mb-2 text-white" />
-            <div class="text-subtitle-2 font-weight-bold text-white line-clamp-1">
-              {{ campaign.name }}
+        <div class="campaign-card">
+          <div class="campaign-header">
+            <div class="campaign-icon-wrap">
+              <VIcon icon="mdi-bullhorn-outline" size="24" class="text-white" />
             </div>
-            <div class="text-caption text-white-60 mt-1 line-clamp-1">
-              {{ campaign.store?.name }}
+            <div class="campaign-header-text">
+              <div class="campaign-name">{{ campaign.name }}</div>
+              <div class="campaign-store">{{ campaign.store?.name }}</div>
             </div>
           </div>
 
-          <VCardText class="flex-grow-1 pa-3">
-            <!-- Commission badge -->
-            <VChip
-              size="small"
-              color="success"
-              variant="tonal"
-              class="mb-2"
-              prepend-icon="mdi-cash-multiple"
-            >
+          <div class="campaign-body">
+            <div class="commission-badge">
+              <VIcon icon="mdi-cash-multiple" size="14" class="me-1" />
               {{ formatCommission(campaign) }}
-            </VChip>
-
-            <!-- Dates -->
-            <div v-if="campaign.ends_at" class="text-caption text-slate-500 mt-1">
-              <VIcon icon="mdi-calendar-outline" size="12" class="me-1" />
+            </div>
+            <div v-if="campaign.ends_at" class="campaign-deadline">
+              <VIcon icon="mdi-clock-outline" size="13" class="me-1" />
               ينتهي: {{ formatDate(campaign.ends_at) }}
             </div>
-          </VCardText>
+          </div>
 
-          <VCardActions class="pa-3 pt-0">
-            <VBtn
-              color="primary"
-              variant="tonal"
-              size="small"
-              block
-              to="/account/influencer"
-            >
-              انضم الآن
-            </VBtn>
-          </VCardActions>
-        </VCard>
+          <!-- صاحب ملف مشهور: الزر ينشئ له رابط التتبع (كزر صفحة الحملات).
+               غيره: رابط داخلي لصفحته، فينتقلSPA بلا تحميل كامل للمتصفح. -->
+          <button
+            v-if="canCreateTrackingLink"
+            type="button"
+            class="campaign-cta"
+            :disabled="pendingId === campaign.id"
+            @click="createTrackingLink(campaign.id)"
+          >
+            <VIcon :icon="pendingId === campaign.id ? 'mdi-loading' : 'mdi-link-plus'" size="14" class="me-1" />
+            انضم الآن
+            <VIcon icon="mdi-arrow-left" size="14" class="ms-1" />
+          </button>
+          <NuxtLink v-else to="/account/influencer" class="campaign-cta">
+            <VIcon icon="mdi-link-variant" size="14" class="me-1" />
+            انضم الآن
+            <VIcon icon="mdi-arrow-left" size="14" class="ms-1" />
+          </NuxtLink>
+        </div>
       </div>
     </HorizontalScroller>
   </HomeSectionBox>
+
+  <TrackingLinkDialog v-model="dialog" :url="createdUrl" />
+
+  <VSnackbar
+    v-model="snackbar"
+    color="error"
+    location="bottom end"
+    :timeout="4000"
+    rounded="lg"
+  >
+    <div class="d-flex align-center ga-2">
+      <VIcon icon="mdi-alert-circle" />
+      {{ errorMessage }}
+    </div>
+  </VSnackbar>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { api, mapFetchError } from '~/utils/http'
+import { api } from '~/utils/http'
+import { useAuthStore } from '~/stores/auth'
+import { useTrackingLink } from '~/composables/useTrackingLink'
 
 interface CampaignItem {
   id: string
@@ -93,6 +110,22 @@ interface CampaignItem {
 const campaigns = ref<CampaignItem[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
+const snackbar = ref(false)
+
+const authStore = useAuthStore()
+const { pendingId, createdUrl, dialog, errorMessage, create } = useTrackingLink()
+
+/**
+ * الحساب الذي يملك ملف مشهور فقط هو القادر على إنشاء رابط تتبع؛
+ * أي زائر أو عميل آخر يُحوَّل إلى صفحة المشهور ليشترك فيها.
+ */
+const canCreateTrackingLink = computed(
+  () => authStore.isAuthenticated && authStore.user?.has_influencer_profile === true,
+)
+
+watch(errorMessage, (message) => {
+  if (message) snackbar.value = true
+})
 
 async function fetchCampaigns() {
   loading.value = true
@@ -107,6 +140,10 @@ async function fetchCampaigns() {
   } finally {
     loading.value = false
   }
+}
+
+function createTrackingLink(campaignId: string) {
+  return create(campaignId)
 }
 
 function formatCommission(campaign: CampaignItem): string {
@@ -129,35 +166,130 @@ onMounted(() => fetchCampaigns())
 }
 
 .campaign-item {
-  width: 260px;
+  width: 290px;
   flex-shrink: 0;
-  scroll-snap-align: start;
+  height: 100%;
 }
 
 .campaign-card {
-  border-radius: var(--shk-radius-xl) !important;
+  background: #fff;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 36, 60, 0.06);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
 }
 
-.campaign-card-header {
-  background: var(--shk-gradient-primary);
-  padding: 1rem 1rem 0.75rem;
+.campaign-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 16px 32px rgba(0, 36, 60, 0.1);
 }
 
-.text-white-60 {
-  color: rgba(255, 255, 255, 0.7);
+.campaign-header {
+  background: linear-gradient(135deg, #00243c 0%, #00466e 60%, #006080 100%);
+  padding: 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
 }
 
-.line-clamp-1 {
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
+.campaign-icon-wrap {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.15);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.campaign-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.campaign-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.campaign-store {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.65);
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.campaign-body {
+  padding: 1.25rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.commission-badge {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(76,175,80,0.08);
+  color: #2e7d32;
+  border: 1px solid rgba(76,175,80,0.2);
+  border-radius: 100px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.campaign-deadline {
+  font-size: 0.78rem;
+  color: var(--shk-color-slate-500);
+  display: flex;
+  align-items: center;
+}
+
+.campaign-cta {
+  margin: 0 1.25rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px;
+  border-radius: 12px;
+  background: rgba(0,36,60,0.04);
+  border: 1px solid rgba(0,36,60,0.08);
+  color: var(--shk-color-primary);
+  font-family: inherit; /* الأزرار لا ترث خط الصفحة تلقائيًا */
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* أثناء إنشاء الرابط: يمنع النقر المتكرر ويظهر مقياس تحميل مكان الأيقونة */
+.campaign-cta:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.campaign-cta:hover {
+  background: linear-gradient(135deg, #00243c 0%, #006080 100%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 14px rgba(0,36,60,0.2);
 }
 
 @media (max-width: 600px) {
-  .campaign-item {
-    width: 220px;
-  }
+  .campaign-item { width: 240px; }
 }
 </style>

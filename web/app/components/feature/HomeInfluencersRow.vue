@@ -16,11 +16,13 @@
       :description="error"
     />
 
-    <HorizontalScroller v-else-if="influencers.length > 0">
+    <HorizontalScroller v-else-if="influencers.length > 0" to="/influencers" label="عرض كل المشاهير">
       <div
-        v-for="influencer in influencers"
+        v-for="(influencer, index) in influencers"
         :key="influencer.public_id"
         class="influencer-item"
+        data-aos="flip-left"
+        :data-aos-delay="index * 100"
       >
         <InfluencerCard :influencer="influencer" />
       </div>
@@ -69,14 +71,14 @@ onMounted(() => {
 }
 
 .influencer-item {
-  width: 220px;
+  width: 240px;
   flex-shrink: 0;
-  scroll-snap-align: start;
+  height: 100%;
 }
 
 @media (max-width: 600px) {
   .influencer-item {
-    width: 180px;
+    width: 195px;
   }
 }
 </style>

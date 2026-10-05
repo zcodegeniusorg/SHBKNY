@@ -88,13 +88,13 @@
               <VCardActions class="pa-4 pt-0 d-flex flex-column ga-2">
                 <!-- زر إنشاء رابط التتبع -->
                 <VBtn
-                  v-if="authStore.isAuthenticated && authStore.user?.has_influencer_profile"
+                  v-if="canCreateTrackingLink"
                   color="accent"
                   variant="flat"
                   block
                   prepend-icon="mdi-link-plus"
-                  :loading="creatingLink === campaign.id"
-                  @click="createTrackingLink(campaign)"
+                  :loading="pendingId === campaign.id"
+                  @click="createTrackingLink(campaign.id)"
                 >
                   إنشاء رابط تتبع
                 </VBtn>
@@ -128,34 +128,7 @@
     </VContainer>
 
     <!-- Dialog: Created tracking link -->
-    <VDialog v-model="linkDialog" max-width="480" rounded="xl">
-      <VCard rounded="xl" elevation="0" border>
-        <VCardTitle class="pa-5 pb-2 d-flex align-center ga-2">
-          <VIcon icon="mdi-check-circle" color="success" size="24" />
-          <span>تم إنشاء رابط التتبع!</span>
-        </VCardTitle>
-        <VCardText class="pa-5 pt-2">
-          <p class="text-body-2 text-slate-500 mb-4">انسخ الرابط وشاركه مع جمهورك. ستُسجَّل كل نقرة تلقائياً.</p>
-          <div class="link-box d-flex align-center ga-2 pa-3 rounded-lg">
-            <code class="text-caption flex-grow-1 text-truncate" style="direction:ltr;text-align:left;">{{ createdLink }}</code>
-            <VBtn
-              icon
-              size="small"
-              variant="tonal"
-              color="primary"
-              :title="'نسخ'"
-              @click="copyLink"
-            >
-              <VIcon size="18">{{ copied ? 'mdi-check' : 'mdi-content-copy' }}</VIcon>
-            </VBtn>
-          </div>
-        </VCardText>
-        <VCardActions class="pa-5 pt-0">
-          <VSpacer />
-          <VBtn variant="flat" color="primary" @click="linkDialog = false">تم</VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <TrackingLinkDialog v-model="dialog" :url="createdUrl" />
 
     <!-- Snackbar: errors -->
     <VSnackbar
@@ -177,6 +150,7 @@
 import { ref, onMounted } from 'vue'
 import { api, mapFetchError } from '~/utils/http'
 import { useAuthStore } from '~/stores/auth'
+import { useTrackingLink } from '~/composables/useTrackingLink'
 
 useSeoMeta({
   title: 'الفرص التسويقية للحملات — شبكني',
@@ -207,15 +181,24 @@ const campaigns = ref<CampaignItem[]>([])
 const pagination = ref<PaginationData | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
-const creatingLink = ref<string | null>(null)
 const snackbar = ref(false)
 const snackbarMsg = ref('')
 const snackbarColor = ref('error')
-const createdLink = ref<string | null>(null)
-const linkDialog = ref(false)
-const copied = ref(false)
 
 const authStore = useAuthStore()
+const { pendingId, createdUrl, dialog, errorMessage, create } = useTrackingLink()
+
+/** إنشاء رابط التتبع متاح لصاحب ملف مشهور فقط؛ البقية ترى «انضم للبدء». */
+const canCreateTrackingLink = computed(
+  () => authStore.isAuthenticated && authStore.user?.has_influencer_profile === true,
+)
+
+watch(errorMessage, (message) => {
+  if (!message) return
+  snackbarMsg.value = message
+  snackbarColor.value = 'error'
+  snackbar.value = true
+})
 
 async function load(resetPage = false) {
   if (resetPage) page.value = 1
@@ -250,40 +233,8 @@ function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('ar-SA', { day: 'numeric', month: 'short' })
 }
 
-async function createTrackingLink(campaign: CampaignItem) {
-  if (!authStore.isAuthenticated) {
-    navigateTo('/login')
-    return
-  }
-  creatingLink.value = campaign.id
-  try {
-    const res = await api<{ data: { url: string; code: string } }>('/api/v1/account/influencer/tracking-links', {
-      method: 'POST',
-      body: { campaign_id: campaign.id },
-    })
-    createdLink.value = res.data?.url ?? null
-    linkDialog.value = true
-    copied.value = false
-    // Auto-copy
-    if (res.data?.url) {
-      await navigator.clipboard.writeText(res.data.url).catch(() => {})
-      copied.value = true
-      setTimeout(() => { copied.value = false }, 2000)
-    }
-  } catch (e) {
-    snackbarMsg.value = mapFetchError(e).message
-    snackbarColor.value = 'error'
-    snackbar.value = true
-  } finally {
-    creatingLink.value = null
-  }
-}
-
-async function copyLink() {
-  if (!createdLink.value) return
-  await navigator.clipboard.writeText(createdLink.value).catch(() => {})
-  copied.value = true
-  setTimeout(() => { copied.value = false }, 2000)
+function createTrackingLink(campaignId: string) {
+  return create(campaignId)
 }
 
 onMounted(() => load())
@@ -309,12 +260,5 @@ onMounted(() => load())
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.link-box {
-  background: var(--shk-color-surface-soft, #f4f6f8);
-  border: 1px solid var(--shk-color-gray-200, #e2e8f0);
-  font-family: monospace;
-  word-break: break-all;
 }
 </style>

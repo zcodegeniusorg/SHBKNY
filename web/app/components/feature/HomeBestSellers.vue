@@ -5,6 +5,8 @@
         v-for="(product, index) in products"
         :key="product.public_id || product.id"
         class="best-item"
+        data-aos="flip-up"
+        :data-aos-delay="index * 100"
       >
         <span class="best-rank" :class="`best-rank--${rankTone(index + 1)}`">
           {{ index + 1 }}
@@ -91,7 +93,7 @@ function rankTone(rank: number): string {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--shk-space-md);
+  gap: 1.5rem;
 }
 
 .best-list--1 { grid-template-columns: 1fr; }

@@ -33,15 +33,15 @@ withDefaults(
 <style scoped>
 .shk-card {
   background: var(--shk-gradient-card);
-  box-shadow: var(--shk-shadow-sm);
-  transition: box-shadow var(--shk-duration-base) var(--shk-ease-default),
-              transform var(--shk-duration-base) var(--shk-ease-default),
-              border-color var(--shk-duration-base) ease;
+  box-shadow: 0 2px 8px rgba(0, 36, 60, 0.04);
+  transition: box-shadow 0.4s ease,
+              transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+              border-color 0.4s ease;
 }
 
 .shk-card--hoverable:hover {
-  box-shadow: var(--shk-shadow-lg);
-  transform: translateY(-3px);
-  border-color: var(--shk-color-accent-soft) !important;
+  box-shadow: 0 12px 24px rgba(0, 160, 187, 0.12), 0 4px 8px rgba(0, 36, 60, 0.06);
+  transform: translateY(-6px);
+  border-color: rgba(0, 160, 187, 0.4) !important;
 }
 </style>

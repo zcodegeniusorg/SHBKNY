@@ -1,7 +1,13 @@
 <template>
   <HomeSectionBox :title="title" :subtitle="subtitle" :to="to" :label="label">
     <div class="stores-grid">
-      <div v-for="store in stores" :key="store.slug || store.id" class="stores-grid-item">
+      <div 
+        v-for="(store, index) in stores" 
+        :key="store.slug || store.id" 
+        class="stores-grid-item"
+        data-aos="zoom-in-up"
+        :data-aos-delay="index * 100"
+      >
         <StoreCard :store="store" view-mode="grid" />
       </div>
     </div>
