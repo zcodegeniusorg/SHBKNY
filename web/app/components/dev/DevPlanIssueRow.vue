@@ -134,10 +134,11 @@ const otherStatuses = computed(() =>
   justify-content: left;
 }
 
+
 .dev-plan-issue-actions :deep(.v-btn) {
   flex-shrink: 0;
   width: auto;
-  padding:10px;
+  padding:11px;
   /* Vuetify يضع `max-width: 100%` + `overflow: hidden` على الزر، فكلما ضاق
      الصف انقطع النص إلى نصفه. هنا الزر على سطر مستقل فلا حاجة لذلك. */
   max-width: none;
