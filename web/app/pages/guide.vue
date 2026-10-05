@@ -1,7 +1,7 @@
 <template>
   <div class="shk-page">
     <VContainer :max-width="'var(--shk-container-max-width)'" class="py-8">
-      <div class="d-flex align-center gap-2 mb-2">
+      <div class="d-flex align-center gap-2 mb-2" data-aos="fade-down" data-aos-duration="800">
         <div class="store-section-bar" />
         <h1 class="text-h4 font-weight-bold text-ink">دليل استخدام منصة شبكني</h1>
       </div>
@@ -10,7 +10,7 @@
       </p>
 
       <!-- فهرس الدليل -->
-      <BaseCard class="pa-6 mb-8">
+      <BaseCard class="pa-6 mb-8" data-aos="fade-up">
         <h2 class="text-h6 font-weight-bold mb-4">محتويات الدليل</h2>
         <div class="d-flex flex-column ga-2">
           <a href="#roles" class="guide-toc-link">١. أنواع الحسابات والأدوار</a>
@@ -26,7 +26,7 @@
       </BaseCard>
 
       <!-- ١. الأدوار -->
-      <section id="roles" class="guide-section">
+      <section id="roles" class="guide-section" data-aos="fade-up">
         <h2 class="text-h5 font-weight-bold mb-4">١. أنواع الحسابات والأدوار</h2>
         <VRow>
           <VCol cols="12" md="6">
@@ -99,7 +99,7 @@
       </section>
 
       <!-- ٢. رحلة العميل -->
-      <section id="customer" class="guide-section">
+      <section id="customer" class="guide-section" data-aos="fade-up">
         <h2 class="text-h5 font-weight-bold mb-4">٢. رحلة العميل</h2>
         <VRow>
           <VCol cols="12" md="4">
@@ -142,7 +142,7 @@
       </section>
 
       <!-- ٣. صاحب متجر -->
-      <section id="store" class="guide-section">
+      <section id="store" class="guide-section" data-aos="fade-up">
         <h2 class="text-h5 font-weight-bold mb-4">٣. حساب صاحب المتجر</h2>
         <VRow>
           <VCol cols="12" md="6">
@@ -220,7 +220,7 @@
       </section>
 
       <!-- ٤. أقسام الرئيسية -->
-      <section id="home" class="guide-section">
+      <section id="home" class="guide-section" data-aos="fade-up">
         <h2 class="text-h5 font-weight-bold mb-4">٤. أقسام الصفحة الرئيسية</h2>
         <VRow>
           <VCol cols="12" md="6">
@@ -259,7 +259,7 @@
       </section>
 
       <!-- ٥. لوحة الإدارة -->
-      <section id="admin" class="guide-section">
+      <section id="admin" class="guide-section" data-aos="fade-up">
         <h2 class="text-h5 font-weight-bold mb-4">٥. لوحة الإدارة</h2>
         <VRow>
           <VCol cols="12" md="4">
@@ -290,7 +290,7 @@
       </section>
 
       <!-- ٦. الدفع -->
-      <section id="payments" class="guide-section">
+      <section id="payments" class="guide-section" data-aos="fade-up">
         <h2 class="text-h5 font-weight-bold mb-4">٦. الدفع وحالات الطلب</h2>
         <VRow>
           <VCol cols="12" md="6">
@@ -319,7 +319,7 @@
       </section>
 
       <!-- ٧. إدارة الحساب -->
-      <section id="accounts" class="guide-section">
+      <section id="accounts" class="guide-section" data-aos="fade-up">
         <h2 class="text-h5 font-weight-bold mb-4">٧. إدارة الحساب</h2>
         <VRow>
           <VCol cols="12" md="4">
@@ -358,7 +358,7 @@
       </section>
 
       <!-- ٨. نظام المشاهير -->
-      <section id="influencers" class="guide-section">
+      <section id="influencers" class="guide-section" data-aos="fade-up">
         <div class="d-flex align-center gap-3 mb-6">
           <div class="influencer-section-badge">
             <VIcon size="28" color="white">mdi-account-star</VIcon>
@@ -674,7 +674,7 @@
       </section>
 
       <!-- ٩. أسئلة شائعة -->
-      <section id="faq" class="guide-section">
+      <section id="faq" class="guide-section" data-aos="fade-up">
         <h2 class="text-h5 font-weight-bold mb-4">٩. أسئلة شائعة أثناء الاختبار</h2>
         <VExpansionPanels variant="accordion">
           <VExpansionPanel title="أين أتحكم بأقسام متجري؟">

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="d-flex align-center justify-space-between mb-5 flex-wrap ga-3">
+    <div class="d-flex align-center justify-space-between mb-5 flex-wrap ga-3" data-aos="fade-down" data-aos-duration="800">
       <div class="d-flex align-center ga-3">
         <div class="shk-section-icon">
           <VIcon size="22">mdi-map-marker-multiple-outline</VIcon>
@@ -43,7 +43,14 @@
     />
 
     <VRow v-else>
-      <VCol v-for="address in store.addresses" :key="address.id" cols="12" md="6">
+      <VCol
+        v-for="(address, index) in store.addresses"
+        :key="address.id"
+        cols="12"
+        md="6"
+        data-aos="fade-up"
+        :data-aos-delay="(index % 8) * 100"
+      >
         <AddressCard
           :address="address"
           @edit="openEdit(address)"

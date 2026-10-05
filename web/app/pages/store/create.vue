@@ -2,7 +2,7 @@
   <div>
     <section class="store-create-hero mb-8">
       <VContainer :max-width="'var(--shk-container-max-width)'">
-        <div class="store-create-hero-inner d-flex align-center flex-wrap ga-4">
+        <div class="store-create-hero-inner d-flex align-center flex-wrap ga-4" data-aos="fade-down" data-aos-duration="800">
           <div class="store-create-icon">
             <VIcon icon="mdi-store-plus-outline" size="30" />
           </div>
@@ -24,7 +24,7 @@
 
     <VContainer :max-width="'var(--shk-container-max-width)'">
       <VRow justify="center">
-        <VCol cols="12" md="8" lg="7">
+        <VCol cols="12" md="8" lg="7" data-aos="fade-up" data-aos-duration="800">
           <StoreForm
             :saving="saving"
             :server-errors="serverErrors"

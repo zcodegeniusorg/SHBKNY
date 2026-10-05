@@ -31,7 +31,7 @@
     <!-- Store overview -->
     <template v-else>
       <!-- Status banner -->
-      <BaseCard class="pa-6 mb-6 shk-store-banner" :class="`shk-store-banner--${merchantState.store.status}`">
+      <BaseCard class="pa-6 mb-6 shk-store-banner" :class="`shk-store-banner--${merchantState.store.status}`" data-aos="fade-down" data-aos-duration="800">
         <div class="d-flex align-center flex-wrap gap-4">
           <VAvatar size="64" rounded="lg" class="shk-store-brand" :class="`shk-store-brand--${merchantState.store.status}`">
             <VIcon :icon="statusIcon" size="30" color="white" />
@@ -81,7 +81,7 @@
 
       <!-- Info cards -->
       <VRow>
-        <VCol cols="12" sm="6" md="4">
+        <VCol cols="12" sm="6" md="4" data-aos="fade-up">
           <BaseCard class="pa-5 h-100 shk-info-card">
             <div class="d-flex align-center ga-3">
               <div class="shk-info-icon shk-info-icon--accent">
@@ -94,7 +94,7 @@
             </div>
           </BaseCard>
         </VCol>
-        <VCol cols="12" sm="6" md="4">
+        <VCol cols="12" sm="6" md="4" data-aos="fade-up" data-aos-delay="100">
           <BaseCard class="pa-5 h-100 shk-info-card">
             <div class="d-flex align-center ga-3">
               <div class="shk-info-icon shk-info-icon--primary">
@@ -109,7 +109,7 @@
             </div>
           </BaseCard>
         </VCol>
-        <VCol v-if="merchantState.store.contact_email" cols="12" sm="6" md="4">
+        <VCol v-if="merchantState.store.contact_email" cols="12" sm="6" md="4" data-aos="fade-up" data-aos-delay="200">
           <BaseCard class="pa-5 h-100 shk-info-card">
             <div class="d-flex align-center ga-3">
               <div class="shk-info-icon shk-info-icon--info">
@@ -125,7 +125,7 @@
       </VRow>
 
       <!-- Description -->
-      <BaseCard v-if="merchantState.store.description" class="pa-6 mt-4">
+      <BaseCard v-if="merchantState.store.description" class="pa-6 mt-4" data-aos="fade-up">
         <div class="text-caption text-slate-600 mb-2">وصف المتجر</div>
         <p class="text-body-2 mb-0">{{ merchantState.store.description }}</p>
       </BaseCard>

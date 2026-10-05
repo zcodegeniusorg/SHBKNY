@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="d-flex align-center justify-space-between flex-wrap gap-3 mb-5">
+    <div class="d-flex align-center justify-space-between flex-wrap gap-3 mb-5" data-aos="fade-down" data-aos-duration="800">
       <div>
         <h1 class="text-h5 font-weight-bold text-ink mb-1">طلباتي</h1>
         <p class="text-body-2 text-slate-600 mb-0">متابعة طلباتك وحالاتها لدى كل متجر.</p>
@@ -26,7 +26,13 @@
     />
 
     <div v-else class="orders-list">
-      <BaseCard v-for="order in ordersStore.customerOrders" :key="order.id" class="order-row">
+      <BaseCard
+        v-for="(order, index) in ordersStore.customerOrders"
+        :key="order.id"
+        class="order-row"
+        data-aos="fade-up"
+        :data-aos-delay="(index % 10) * 100"
+      >
         <NuxtLink :to="`/account/orders/${order.id}`" class="order-link text-decoration-none">
           <div class="order-main">
             <div>

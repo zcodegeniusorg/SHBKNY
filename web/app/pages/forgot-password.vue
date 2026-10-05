@@ -2,7 +2,7 @@
   <VContainer :max-width="'var(--shk-container-max-width)'" class="py-10">
     <VRow justify="center">
       <VCol cols="12" md="6" lg="5">
-        <BaseCard class="pa-6 pa-md-8">
+        <BaseCard class="pa-6 pa-md-8" data-aos="fade-up" data-aos-duration="800">
           <div class="text-h5 font-weight-bold mb-1">استعادة كلمة المرور</div>
           <p class="text-body-2 text-slate-600 mb-6">
             أدخل بريدك الإلكتروني وسنرسل لك رمز تحقق للاستعادة.

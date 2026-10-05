@@ -15,7 +15,7 @@
         <!-- هيدر التصنيف -->
         <section class="category-page-hero mb-8">
           <VContainer :max-width="'var(--shk-container-max-width)'">
-            <div class="category-page-hero-inner">
+            <div class="category-page-hero-inner" data-aos="fade-down" data-aos-duration="800">
               <VBreadcrumbs class="category-page-breadcrumbs px-0 pt-0 mb-4">
                 <VBreadcrumbsItem to="/" class="text-body-2">الرئيسية</VBreadcrumbsItem>
                 <VBreadcrumbsItem>التصنيفات</VBreadcrumbsItem>
@@ -38,7 +38,7 @@
         </section>
 
         <!-- شريط الأدوات -->
-        <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-6">
+        <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-6" data-aos="fade-down">
           <div class="text-body-2 text-slate-600">
             عرض <strong class="text-ink">{{ products.length }}</strong> منتج في هذا التصنيف
           </div>
@@ -71,7 +71,16 @@
         />
 
         <VRow v-else>
-          <VCol v-for="product in products" :key="product.id" cols="6" sm="6" md="4" lg="3">
+          <VCol
+            v-for="(product, index) in products"
+            :key="product.id"
+            cols="6"
+            sm="6"
+            md="4"
+            lg="3"
+            data-aos="fade-up"
+            :data-aos-delay="(index % 12) * 100"
+          >
             <ProductCard
               :product="productFromBrief({
                 id: product.id,

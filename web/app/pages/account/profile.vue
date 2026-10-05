@@ -16,11 +16,13 @@
         :uploading="avatarUploading"
         :avatar-error="avatarError"
         class="mb-5"
+        data-aos="fade-up"
+        data-aos-duration="800"
         @upload="onAvatarUpload"
         @remove-avatar="onAvatarRemove"
       />
 
-      <BaseCard class="pa-5 pa-md-7">
+      <BaseCard class="pa-5 pa-md-7" data-aos="fade-up" data-aos-delay="100">
         <div class="d-flex align-center ga-3 mb-1">
           <div class="shk-section-icon">
             <VIcon size="20">mdi-account-details-outline</VIcon>

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="d-flex align-center justify-space-between flex-wrap gap-4 mb-6">
+    <div class="d-flex align-center justify-space-between flex-wrap gap-4 mb-6" data-aos="fade-down" data-aos-duration="800">
       <div class="d-flex align-center ga-3 min-width-0">
         <div class="shk-section-icon">
           <VIcon size="22">mdi-image-plus-outline</VIcon>
@@ -13,7 +13,7 @@
       <BaseButton label="عودة للقائمة" variant="outline" color="info" size="small" prepend-icon="mdi-arrow-right" to="/account/store/banners" />
     </div>
 
-    <StoreBannerForm @saved="onSaved" @cancel="navigateTo('/account/store/banners')" />
+    <StoreBannerForm data-aos="fade-up" @saved="onSaved" @cancel="navigateTo('/account/store/banners')" />
   </div>
 </template>
 

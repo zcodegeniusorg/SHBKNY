@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="d-flex align-center gap-3 mb-5">
+    <div class="d-flex align-center gap-3 mb-5" data-aos="fade-down" data-aos-duration="800">
       <VBtn
         icon
         variant="tonal"
@@ -75,13 +75,19 @@
       </VDialog>
 
       <div v-if="order.shipping_address" class="mb-4">
-        <BaseCard class="pa-4">
+        <BaseCard class="pa-4" data-aos="fade-up">
           <h2 class="text-subtitle-1 font-weight-bold text-ink mb-2">عنوان التوصيل</h2>
           <p class="text-body-2 text-slate-600 mb-0">{{ shippingAddressText }}</p>
         </BaseCard>
       </div>
 
-      <BaseCard v-for="sub in order.sub_orders ?? []" :key="sub.id" class="pa-5 mb-4">
+      <BaseCard
+        v-for="(sub, index) in order.sub_orders ?? []"
+        :key="sub.id"
+        class="pa-5 mb-4"
+        data-aos="fade-up"
+        :data-aos-delay="(index % 8) * 100"
+      >
         <div class="d-flex align-center justify-space-between flex-wrap gap-2 mb-3">
           <div class="d-flex align-center ga-2">
             <VIcon size="18" color="accent">mdi-storefront-outline</VIcon>

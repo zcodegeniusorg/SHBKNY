@@ -2,7 +2,7 @@
   <div class="auth-page">
     <!-- Left Panel – Brand -->
     <div class="auth-brand-panel d-none d-md-flex">
-      <div class="auth-brand-inner">
+      <div class="auth-brand-inner" data-aos="fade-right" data-aos-duration="900">
         <div class="auth-brand-logo mb-8">
           <VIcon icon="mdi-hexagon-multiple" size="48" class="auth-brand-icon mb-3" />
           <div class="auth-brand-name">شبكني</div>
@@ -28,7 +28,7 @@
 
     <!-- Right Panel – Form -->
     <div class="auth-form-panel">
-      <div class="auth-form-inner">
+      <div class="auth-form-inner" data-aos="fade-left" data-aos-duration="900">
         <!-- Mobile brand -->
         <div class="d-flex d-md-none align-center ga-2 mb-8">
           <VIcon icon="mdi-hexagon-multiple" size="28" color="primary" />

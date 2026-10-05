@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="d-flex align-center ga-3 mb-6">
+    <div class="d-flex align-center ga-3 mb-6" data-aos="fade-down" data-aos-duration="800">
       <div class="shk-section-icon">
         <VIcon size="22">mdi-package-plus-outline</VIcon>
       </div>
@@ -18,7 +18,7 @@
       class="mb-6"
     />
 
-    <MerchantProductForm v-else @saved="onSaved" @cancel="navigateTo('/account/store/products')" />
+    <MerchantProductForm v-else data-aos="fade-up" @saved="onSaved" @cancel="navigateTo('/account/store/products')" />
   </div>
 </template>
 

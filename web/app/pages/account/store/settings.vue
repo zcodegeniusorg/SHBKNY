@@ -23,7 +23,7 @@
 
     <!-- Settings form -->
     <template v-else>
-      <div class="d-flex align-center justify-space-between flex-wrap gap-4 mb-6">
+      <div class="d-flex align-center justify-space-between flex-wrap gap-4 mb-6" data-aos="fade-down" data-aos-duration="800">
         <div class="d-flex align-center ga-3">
           <div class="shk-section-icon">
             <VIcon size="22">mdi-store-cog-outline</VIcon>
@@ -61,7 +61,7 @@
         @submit="onSubmit"
       />
 
-      <BaseCard class="pa-6 mt-6">
+      <BaseCard class="pa-6 mt-6" data-aos="fade-up">
         <div class="d-flex align-center justify-space-between mb-2">
           <div>
             <div class="text-h6 font-weight-bold">أقسام صفحة المتجر</div>

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BaseCard class="pa-6 pa-md-8">
+    <BaseCard class="pa-6 pa-md-8" data-aos="fade-up" data-aos-duration="800">
       <div class="d-flex align-center ga-3 mb-1">
         <div class="shk-section-icon">
           <VIcon size="20">mdi-form-textbox-password</VIcon>

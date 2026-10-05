@@ -1,13 +1,13 @@
 <template>
   <VContainer :max-width="'var(--shk-container-max-width)'" class="py-6">
-    <VBreadcrumbs class="px-0 pt-4 pb-3">
+    <VBreadcrumbs class="px-0 pt-4 pb-3" data-aos="fade-down">
       <VBreadcrumbsItem to="/">الرئيسية</VBreadcrumbsItem>
       <VBreadcrumbsItem to="/cart">السلة</VBreadcrumbsItem>
       <VBreadcrumbsItem class="font-weight-semibold">إتمام الطلب</VBreadcrumbsItem>
     </VBreadcrumbs>
 
     <!-- شاشة النجاح -->
-    <BaseCard v-if="checkout.placedOrder" class="pa-6 success-card my-6" max-width="640">
+    <BaseCard v-if="checkout.placedOrder" class="pa-6 success-card my-6" max-width="640" data-aos="zoom-in" data-aos-duration="600">
       <div class="success-icon mb-4">
         <VIcon icon="mdi-check-circle-outline" size="40" />
       </div>
@@ -40,7 +40,7 @@
     </BaseCard>
 
     <VRow v-else>
-      <VCol cols="12" lg="8">
+      <VCol cols="12" lg="8" data-aos="fade-up">
         <div v-if="cartLoading && !cartStore.cart">
           <BaseSkeleton type="card" :lines="4" class="mb-4" />
         </div>
@@ -153,7 +153,7 @@
       </VCol>
 
       <VCol cols="12" lg="4">
-        <BaseCard v-if="!cartStore.isEmpty" class="pa-5 sticky-summary">
+        <BaseCard v-if="!cartStore.isEmpty" class="pa-5 sticky-summary" data-aos="fade-up" data-aos-delay="100">
           <h2 class="text-h6 font-weight-bold text-ink mb-4">ملخص الطلب</h2>
 
           <div class="summary-row" v-for="group in cartStore.stores" :key="group.id">

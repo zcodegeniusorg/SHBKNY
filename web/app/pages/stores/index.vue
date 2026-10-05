@@ -3,7 +3,7 @@
     <!-- Hero -->
     <section class="stores-hero mb-8">
       <VContainer :max-width="'var(--shk-container-max-width)'">
-        <div class="stores-hero-inner">
+        <div class="stores-hero-inner" data-aos="fade-down" data-aos-duration="800">
           <div class="stores-hero-badge mb-3">
             <VIcon icon="mdi-storefront-outline" size="15" class="me-1" />
             متاجر موثوقة
@@ -24,59 +24,55 @@
       <div class="stores-decor stores-decor-2" />
     </section>
 
-    <VContainer :max-width="'var(--shk-container-max-width)'">
-      <VRow>
-<!-- Sidebar Filters -->
-<VCol cols="12" md="3">
-  <BaseCard class="pa-4 filter-sidebar">
-    <div class="d-flex align-center justify-space-between mb-4">
-      <span class="text-h6 font-weight-bold">تصفية النتائج</span>
-      <BaseButton 
-        v-if="hasActiveFilters" 
-        label="إعادة ضبط" 
-        variant="ghost" 
-        size="small" 
-        color="primary"
-        @click="resetFilters" 
-      />
-    </div>
+    <FilterRailLayout>
+      <template #rail>
+        <BaseCard class="pa-4 filter-sidebar" data-aos="fade-up">
+            <div class="d-flex align-center justify-space-between mb-4">
+              <span class="text-h6 font-weight-bold">تصفية النتائج</span>
+              <BaseButton 
+                v-if="hasActiveFilters" 
+                label="إعادة ضبط" 
+                variant="ghost" 
+                size="small" 
+                color="primary"
+                @click="resetFilters" 
+              />
+            </div>
 
-    <!-- Search -->
-    <BaseTextField
-      v-model="filters.search"
-      placeholder="ابحث عن متجر..."
-      prepend-inner-icon="mdi-magnify"
-      variant="outlined"
-      class="mb-6"
-      hide-details
-      @keyup.enter="applyFilters"
-    />
+            <!-- Search -->
+            <BaseTextField
+              v-model="filters.search"
+              placeholder="ابحث عن متجر..."
+              prepend-inner-icon="mdi-magnify"
+              variant="outlined"
+              class="mb-6"
+              hide-details
+              @keyup.enter="applyFilters"
+            />
 
-    <!-- Country Filter (Static for now, later dynamic) -->
-    <div class="mb-6">
-      <div class="text-subtitle-2 font-weight-bold mb-3">الدولة</div>
-      <BaseSelect
-        v-model="filters.country"
-        :items="countryOptions"
-        itemTitle="title"
-        itemValue="value"
-        placeholder="اختر الدولة"
-        variant="outlined"
-        density="compact"
-        hide-details
-        clearable
-        @update:model-value="applyFilters"
-      />
-    </div>
-    
-    <BaseButton label="تطبيق الفلاتر" block color="primary" @click="applyFilters" />
-  </BaseCard>
-</VCol>
+            <!-- Country Filter (Static for now, later dynamic) -->
+            <div class="mb-6">
+              <div class="text-subtitle-2 font-weight-bold mb-3">الدولة</div>
+              <BaseSelect
+                v-model="filters.country"
+                :items="countryOptions"
+                itemTitle="title"
+                itemValue="value"
+                placeholder="اختر الدولة"
+                variant="outlined"
+                density="compact"
+                hide-details
+                clearable
+                @update:model-value="applyFilters"
+              />
+            </div>
+            
+            <BaseButton label="تطبيق الفلاتر" block color="primary" @click="applyFilters" />
+        </BaseCard>
+      </template>
 
-        <!-- Main Content -->
-        <VCol cols="12" md="9">
-<!-- Toolbar -->
-<div class="results-toolbar d-flex flex-wrap align-center justify-space-between pa-3 mb-6 gap-4">
+      <!-- Toolbar -->
+      <div class="results-toolbar d-flex flex-wrap align-center justify-space-between pa-3 mb-6 gap-4" data-aos="fade-down">
             <div class="text-body-2 text-slate-600">
               عرض <strong class="text-ink">{{ meta?.total || 0 }}</strong> متجر
             </div>
@@ -131,15 +127,17 @@
             <BaseButton label="مسح الفلاتر" variant="outline" @click="resetFilters" />
           </BaseEmptyState>
 
-<!-- Stores Grid/List -->
-<div v-else>
-  <VRow :dense="viewMode === 'list'" class="ga-4">
+          <!-- Stores Grid/List -->
+          <div v-else>
+            <VRow :dense="viewMode === 'list'" class="ga-4">
               <VCol
-                v-for="store in stores"
+                v-for="(store, index) in stores"
                 :key="store.id"
                 cols="12"
                 :sm="viewMode === 'grid' ? 6 : 12"
                 :md="viewMode === 'grid' ? 4 : 12"
+                data-aos="fade-up"
+                :data-aos-delay="(index % 12) * 100"
               >
                 <StoreCard :store="store" :view-mode="viewMode" />
               </VCol>
@@ -156,9 +154,7 @@
               />
             </div>
           </div>
-        </VCol>
-      </VRow>
-    </VContainer>
+    </FilterRailLayout>
   </div>
 </template>
 
@@ -328,9 +324,6 @@ function resetFilters() {
 
 /* ─── Filters / Toolbar ─── */
 .filter-sidebar {
-  position: sticky;
-  top: 84px;
-  z-index: 10;
   background: var(--shk-color-surface-soft);
 }
 

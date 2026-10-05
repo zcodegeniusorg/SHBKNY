@@ -15,7 +15,7 @@
     </div>
 
     <template v-else>
-      <div class="mb-6">
+      <div class="mb-6" data-aos="fade-down" data-aos-duration="800">
         <h1 class="text-h5 font-weight-bold">
           {{ phase === 'apply' ? 'انضم كمشهور' : 'لوحة المشهور' }}
         </h1>
@@ -54,7 +54,7 @@
       -->
       <VWindowItem value="overview">
         <VRow>
-          <VCol cols="12" md="4">
+          <VCol cols="12" md="4" data-aos="fade-up">
             <VCard>
               <VCardText>
                 <div class="text-caption text-medium-emphasis mb-1">العمولات المعلقة</div>
@@ -62,7 +62,7 @@
               </VCardText>
             </VCard>
           </VCol>
-          <VCol cols="12" md="4">
+          <VCol cols="12" md="4" data-aos="fade-up" data-aos-delay="100">
             <VCard>
               <VCardText>
                 <div class="text-caption text-medium-emphasis mb-1">العمولات القابلة للسحب</div>
@@ -70,7 +70,7 @@
               </VCardText>
             </VCard>
           </VCol>
-          <VCol cols="12" md="4">
+          <VCol cols="12" md="4" data-aos="fade-up" data-aos-delay="200">
             <VCard>
               <VCardText>
                 <div class="text-caption text-medium-emphasis mb-1">إجمالي النقرات</div>
@@ -92,7 +92,13 @@
             <p class="text-body-2 text-medium-emphasis">سيظهر هنا أي حملة ينشرها تاجر ويُتيحها لك.</p>
           </div>
           <VList v-else lines="two">
-            <VListItem v-for="campaign in campaigns" :key="campaign.id" class="border-b">
+            <VListItem
+              v-for="(campaign, index) in campaigns"
+              :key="campaign.id"
+              class="border-b"
+              data-aos="fade-up"
+              :data-aos-delay="(index % 10) * 100"
+            >
               <template #title>
                 <div class="font-weight-medium">{{ campaign.name }}</div>
               </template>
@@ -124,7 +130,13 @@
             <p class="text-body-2 text-medium-emphasis">انتقل لتبويب الحملات وأنشئ رابط تتبع.</p>
           </div>
           <VList v-else lines="two">
-            <VListItem v-for="link in trackingLinks" :key="link.id" class="border-b">
+            <VListItem
+              v-for="(link, index) in trackingLinks"
+              :key="link.id"
+              class="border-b"
+              data-aos="fade-up"
+              :data-aos-delay="(index % 10) * 100"
+            >
               <template #title>
                 <div class="font-weight-medium text-truncate">{{ link.url }}</div>
               </template>

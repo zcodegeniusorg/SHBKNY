@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="d-flex align-center gap-3 mb-5">
+    <div class="d-flex align-center gap-3 mb-5" data-aos="fade-down" data-aos-duration="800">
       <VBtn
         icon
         variant="tonal"
@@ -46,7 +46,7 @@
         <span class="text-caption text-slate-500">{{ formatOrderDate(sub.created_at) }}</span>
       </div>
 
-      <BaseCard v-if="sub.customer || sub.shipping_address" class="pa-5 mb-4">
+      <BaseCard v-if="sub.customer || sub.shipping_address" class="pa-5 mb-4" data-aos="fade-up">
         <h2 class="text-subtitle-1 font-weight-bold text-ink mb-3">بيانات التوصيل</h2>
         <div class="delivery-row">
           <span>المستلم</span>
@@ -62,7 +62,7 @@
         </div>
       </BaseCard>
 
-      <BaseCard class="pa-5 mb-4">
+      <BaseCard class="pa-5 mb-4" data-aos="fade-up" data-aos-delay="100">
         <h2 class="text-subtitle-1 font-weight-bold text-ink mb-3">بنود الطلب</h2>
         <div v-for="item in sub.items ?? []" :key="item.id" class="item-row">
           <div class="item-name">

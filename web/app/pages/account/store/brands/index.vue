@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="d-flex align-center justify-space-between flex-wrap gap-4 mb-6">
+    <div class="d-flex align-center justify-space-between flex-wrap gap-4 mb-6" data-aos="fade-down" data-aos-duration="800">
       <div class="d-flex align-center ga-3">
         <div class="shk-section-icon">
           <VIcon size="22">mdi-tag-heart-outline</VIcon>
@@ -25,7 +25,7 @@
     />
 
     <!-- Toolbar -->
-    <div class="results-toolbar d-flex flex-wrap gap-4 align-center pa-3 mb-6">
+    <div class="results-toolbar d-flex flex-wrap gap-4 align-center pa-3 mb-6" data-aos="fade-down">
       <BaseTextField
         v-model="filters.search"
         placeholder="بحث بالاسم..."
@@ -58,7 +58,7 @@
     </BaseEmptyState>
 
     <div v-else>
-      <BaseCard class="mb-6 overflow-hidden">
+      <BaseCard class="mb-6 overflow-hidden" data-aos="fade-up">
         <VTable class="shk-brands-table">
           <thead>
             <tr>

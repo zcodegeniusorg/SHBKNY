@@ -3,7 +3,7 @@
 <!-- Hero -->
     <section class="products-hero mb-8">
       <VContainer :max-width="'var(--shk-container-max-width)'">
-        <div class="products-hero-inner">
+        <div class="products-hero-inner" data-aos="fade-down" data-aos-duration="800">
           <div class="products-hero-badge mb-3">
             <VIcon icon="mdi-package-variant-closed" size="15" class="me-1" />
             متجر المنتجات
@@ -18,11 +18,9 @@
       <div class="products-decor products-decor-2" />
     </section>
 
-    <VContainer>
-      <VRow>
-        <!-- Filters -->
-<VCol cols="12" md="3">
-          <BaseCard class="pa-4 filter-sidebar">
+    <FilterRailLayout>
+      <template #rail>
+        <BaseCard class="pa-4 filter-sidebar" data-aos="fade-up">
             <div class="d-flex align-center justify-space-between mb-4">
               <span class="text-h6 font-weight-bold">تصفية النتائج</span>
               <BaseButton 
@@ -88,12 +86,10 @@
             </div>
 
             <BaseButton label="تطبيق الفلاتر" block color="primary" @click="applyFilters" />
-          </BaseCard>
-</VCol>
+        </BaseCard>
+      </template>
 
-        <!-- Results -->
-        <VCol cols="12" md="9">
-          <div class="results-toolbar d-flex flex-wrap align-center justify-space-between pa-3 mb-6 gap-4">
+      <div class="results-toolbar d-flex flex-wrap align-center justify-space-between pa-3 mb-6 gap-4" data-aos="fade-down">
             <div class="text-body-2 text-slate-600">
               عرض <strong class="text-ink">{{ meta?.total || 0 }}</strong> منتج
             </div>
@@ -131,7 +127,16 @@
           </BaseEmptyState>
 
           <VRow v-else>
-            <VCol v-for="product in products" :key="product.public_id" cols="6" sm="6" md="4" lg="3">
+            <VCol
+              v-for="(product, index) in products"
+              :key="product.public_id"
+              cols="6"
+              sm="6"
+              md="4"
+              lg="3"
+              data-aos="fade-up"
+              :data-aos-delay="(index % 12) * 100"
+            >
               <ProductCard :product="product" />
             </VCol>
           </VRow>
@@ -145,9 +150,7 @@
               @update:model-value="applyFilters"
             />
           </div>
-        </VCol>
-      </VRow>
-    </VContainer>
+    </FilterRailLayout>
   </div>
 </template>
 
@@ -352,9 +355,6 @@ useHead({
 
 /* ─── Filters ─── */
 .filter-sidebar {
-  position: sticky;
-  top: 84px;
-  z-index: 10;
   background: var(--shk-color-surface-soft);
 }
 

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="d-flex align-center justify-space-between mb-6">
+    <div class="d-flex align-center justify-space-between mb-6" data-aos="fade-down" data-aos-duration="800">
       <h1 class="text-h5 font-weight-bold">الحملات التسويقية للمشاهير</h1>
       <VBtn color="primary" prepend-icon="mdi-plus" @click="openCreateModal">
         حملة جديدة
@@ -8,7 +8,7 @@
     </div>
 
     <!-- Campaigns List -->
-    <VCard class="mb-6">
+    <VCard class="mb-6" data-aos="fade-up">
       <VCardText v-if="pending" class="text-center py-8">
         <VProgressCircular indeterminate color="primary" />
       </VCardText>
@@ -20,7 +20,13 @@
       </div>
 
       <VList v-else lines="two">
-        <VListItem v-for="campaign in campaigns" :key="campaign.id" class="border-b">
+        <VListItem
+          v-for="(campaign, index) in campaigns"
+          :key="campaign.id"
+          class="border-b"
+          data-aos="fade-up"
+          :data-aos-delay="(index % 10) * 100"
+        >
           <template #title>
             <div class="font-weight-medium">{{ campaign.name }}</div>
           </template>

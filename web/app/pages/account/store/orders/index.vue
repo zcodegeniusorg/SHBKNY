@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- Page header -->
-    <div class="d-flex align-center justify-space-between flex-wrap gap-4 mb-6">
+    <div class="d-flex align-center justify-space-between flex-wrap gap-4 mb-6" data-aos="fade-down" data-aos-duration="800">
       <div class="d-flex align-center ga-3">
         <div class="shk-section-icon">
           <VIcon size="22">mdi-clipboard-text-outline</VIcon>
@@ -30,7 +30,7 @@
     />
 
     <div v-else>
-      <BaseCard class="mb-6 overflow-hidden">
+      <BaseCard class="mb-6 overflow-hidden" data-aos="fade-up">
         <VTable class="shk-orders-table">
           <thead>
           <tr>

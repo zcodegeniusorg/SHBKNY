@@ -4,7 +4,7 @@
     <section class="search-hero">
       <VContainer :max-width="'var(--shk-container-max-width)'">
         <div class="search-hero-inner">
-          <div class="search-hero-content">
+          <div class="search-hero-content" data-aos="fade-down" data-aos-duration="800">
             <div class="search-hero-badge mb-4">
               <VIcon icon="mdi-magnify" size="15" class="me-1" />
               نتائج البحث عبر شبكني
@@ -60,7 +60,7 @@
 
       <template v-else>
         <!-- التبويبات -->
-        <div class="search-tabs mb-6">
+        <div class="search-tabs mb-6" data-aos="fade-down">
           <BaseButton
             v-for="tab in tabs"
             :key="tab.key"
@@ -75,10 +75,25 @@
 
         <!-- مصفوفة النتائج المصنّفة -->
         <div v-if="activeType === 'all'" class="d-flex flex-column ga-10">
-          <section v-for="group in groupedSections" :key="group.key" class="search-group">
+          <section
+            v-for="(group, groupIndex) in groupedSections"
+            :key="group.key"
+            class="search-group"
+            data-aos="fade-up"
+            :data-aos-delay="(groupIndex % 6) * 100"
+          >
             <SectionHeading :title="group.title" />
             <VRow class="gy-4">
-              <VCol v-for="item in group.items" :key="item.id" cols="12" sm="6" md="4" lg="3">
+              <VCol
+                v-for="(item, index) in group.items"
+                :key="item.id"
+                cols="12"
+                sm="6"
+                md="4"
+                lg="3"
+                data-aos="fade-up"
+                :data-aos-delay="(index % 8) * 100"
+              >
                 <BaseCard hoverable class="h-100">
                   <NuxtLink :to="group.target(item)" class="d-block text-decoration-none h-100">
                     <div class="result-card-body">
@@ -109,7 +124,7 @@
 
         <!-- صفحة نوع محدد -->
         <template v-else>
-          <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-5">
+          <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-5" data-aos="fade-down">
             <div class="text-body-2 text-slate-600">
               عرض <strong class="text-ink">{{ activeItems.length }}</strong> من
               <strong class="text-ink">{{ countFor(activeType) }}</strong> نتيجة
@@ -128,7 +143,16 @@
           </div>
 
           <VRow v-if="activeItems.length" class="ga-4">
-            <VCol v-for="item in activeItems" :key="item.id" cols="12" sm="6" md="4" lg="3">
+            <VCol
+              v-for="(item, index) in activeItems"
+              :key="item.id"
+              cols="12"
+              sm="6"
+              md="4"
+              lg="3"
+              data-aos="fade-up"
+              :data-aos-delay="(index % 12) * 100"
+            >
               <BaseCard hoverable class="h-100">
                 <NuxtLink :to="targetFor(activeType, item)" class="d-block text-decoration-none h-100">
                   <div class="result-card-body">

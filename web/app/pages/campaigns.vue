@@ -2,7 +2,7 @@
   <div class="shk-page">
     <VContainer :max-width="'var(--shk-container-max-width)'" class="py-6">
       <!-- Page Header -->
-      <div class="d-flex align-center justify-space-between mb-6 flex-wrap ga-3">
+      <div class="d-flex align-center justify-space-between mb-6 flex-wrap ga-3" data-aos="fade-down" data-aos-duration="800">
         <div>
           <h1 class="text-h4 font-weight-bold text-ink mb-1">الفرص التسويقية</h1>
           <p class="text-body-2 text-slate-500">
@@ -47,12 +47,14 @@
       <template v-else>
         <VRow>
           <VCol
-            v-for="campaign in campaigns"
+            v-for="(campaign, index) in campaigns"
             :key="campaign.id"
             cols="12"
             sm="6"
             md="4"
             lg="3"
+            data-aos="fade-up"
+            :data-aos-delay="(index % 12) * 100"
           >
             <VCard class="campaign-card h-100 d-flex flex-column" hover elevation="0" border>
               <!-- Header gradient -->

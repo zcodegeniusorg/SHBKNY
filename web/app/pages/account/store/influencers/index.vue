@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- Header -->
-    <div class="d-flex align-center ga-3 mb-6">
+    <div class="d-flex align-center ga-3 mb-6" data-aos="fade-down" data-aos-duration="800">
       <div class="shk-section-icon">
         <VIcon size="22">mdi-account-star-outline</VIcon>
       </div>
@@ -41,12 +41,14 @@
       </p>
       <VRow>
         <VCol
-          v-for="promoter in promoters"
+          v-for="(promoter, index) in promoters"
           :key="promoter.username"
           cols="12"
           sm="6"
           md="4"
           lg="3"
+          data-aos="fade-up"
+          :data-aos-delay="(index % 12) * 100"
         >
           <InfluencerCard :influencer="promoter" />
         </VCol>

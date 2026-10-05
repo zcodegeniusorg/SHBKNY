@@ -19,7 +19,7 @@
 
     <!-- Product -->
     <template v-else>
-      <VBreadcrumbs class="px-0 pt-4 pb-2">
+      <VBreadcrumbs class="px-0 pt-4 pb-2" data-aos="fade-down">
         <VBreadcrumbsItem to="/">الرئيسية</VBreadcrumbsItem>
         <VBreadcrumbsItem
           v-if="product.categories?.[0]"
@@ -32,7 +32,7 @@
 
       <VRow>
         <!-- Gallery -->
-        <VCol cols="12" md="6">
+        <VCol cols="12" md="6" data-aos="fade-up">
           <BaseCard class="pa-4 shadow-sm">
             <VImg
               :src="activeImage"
@@ -71,7 +71,7 @@
         </VCol>
 
         <!-- Summary -->
-        <VCol cols="12" md="6">
+        <VCol cols="12" md="6" data-aos="fade-up" data-aos-delay="100">
           <div class="product-summary">
             <div class="d-flex align-center gap-2 mb-2 flex-wrap">
               <BaseBadge
@@ -201,7 +201,7 @@
 
       <!-- Description & Specs -->
       <VRow class="mt-6">
-        <VCol cols="12" md="8">
+        <VCol cols="12" md="8" data-aos="fade-up">
           <BaseCard class="pa-6 h-100">
             <h3 class="text-h6 font-weight-bold text-ink mb-3">الوصف</h3>
             <div class="whitespace-pre-wrap leading-relaxed text-body-1 text-slate-700">
@@ -210,7 +210,7 @@
           </BaseCard>
         </VCol>
 
-        <VCol cols="12" md="4">
+        <VCol cols="12" md="4" data-aos="fade-up" data-aos-delay="100">
           <BaseCard class="pa-6">
             <h3 class="text-h6 font-weight-bold text-ink mb-3">المواصفات</h3>
             <VList density="compact" class="bg-transparent">
@@ -249,7 +249,7 @@
         </VCol>
       </VRow>
       <!-- Recommended By (Promoters) -->
-      <div v-if="product.promoters && product.promoters.length > 0" class="mt-10">
+      <div v-if="product.promoters && product.promoters.length > 0" class="mt-10" data-aos="fade-down">
         <div class="d-flex align-center justify-space-between mb-6">
           <div>
             <h2 class="text-h5 font-weight-bold text-ink">ينصح به</h2>
@@ -257,14 +257,23 @@
           </div>
         </div>
         <VRow>
-          <VCol v-for="promoter in product.promoters" :key="promoter.username" cols="12" sm="6" md="4" lg="3">
+          <VCol
+            v-for="(promoter, index) in product.promoters"
+            :key="promoter.username"
+            cols="12"
+            sm="6"
+            md="4"
+            lg="3"
+            data-aos="fade-up"
+            :data-aos-delay="(index % 8) * 100"
+          >
             <InfluencerCard :influencer="promoter" />
           </VCol>
         </VRow>
       </div>
 
       <!-- Related (قسم 26) -->
-      <div class="mt-10">
+      <div class="mt-10" data-aos="fade-up">
         <ProductRelatedSection :product-id="product.public_id" />
       </div>
 

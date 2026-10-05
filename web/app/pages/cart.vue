@@ -1,6 +1,6 @@
 <template>
   <VContainer :max-width="'var(--shk-container-max-width)'" class="py-6">
-    <VBreadcrumbs class="px-0 pt-4 pb-3">
+    <VBreadcrumbs class="px-0 pt-4 pb-3" data-aos="fade-down">
       <VBreadcrumbsItem to="/">الرئيسية</VBreadcrumbsItem>
       <VBreadcrumbsItem class="font-weight-semibold">السلة</VBreadcrumbsItem>
     </VBreadcrumbs>
@@ -11,7 +11,7 @@
     </p>
 
     <VRow>
-      <VCol cols="12" lg="8">
+      <VCol cols="12" lg="8" data-aos="fade-up">
         <div v-if="cartStore.loading && cartStore.cart === null">
           <BaseSkeleton type="card" :lines="4" class="mb-4" />
           <BaseSkeleton type="card" :lines="4" />
@@ -39,7 +39,13 @@
           </div>
 
           <div class="cart-store-cards">
-            <BaseCard v-for="group in cartStore.stores" :key="group.id" class="pa-5 mb-4">
+            <BaseCard
+              v-for="(group, index) in cartStore.stores"
+              :key="group.id"
+              class="pa-5 mb-4"
+              data-aos="fade-up"
+              :data-aos-delay="(index % 6) * 100"
+            >
               <div class="d-flex align-center justify-space-between mb-3">
                 <NuxtLink :to="`/stores/${group.slug}`" class="store-heading text-decoration-none">
                   <VIcon size="18" color="accent">mdi-storefront-outline</VIcon>
@@ -131,7 +137,7 @@
       </VCol>
 
       <VCol cols="12" lg="4">
-        <BaseCard v-if="!cartStore.isEmpty" class="pa-5 sticky-summary">
+        <BaseCard v-if="!cartStore.isEmpty" class="pa-5 sticky-summary" data-aos="fade-up" data-aos-delay="100">
           <h2 class="text-h6 font-weight-bold text-ink mb-4">ملخص الطلب</h2>
 
           <div class="summary-row">

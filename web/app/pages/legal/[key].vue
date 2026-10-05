@@ -14,7 +14,7 @@
       <!-- هيدر الصفحة القانونية -->
       <section class="legal-hero mb-8">
         <VContainer :max-width="'var(--shk-container-max-width)'">
-          <div class="legal-hero-inner">
+          <div class="legal-hero-inner" data-aos="fade-down" data-aos-duration="800">
             <div class="legal-hero-badge mb-3">
               <VIcon icon="mdi-file-document-outline" size="15" class="me-1" />
               الصفحات القانونية
@@ -38,7 +38,7 @@
       </section>
 
       <VContainer :max-width="'var(--shk-container-max-width)'" class="pb-12">
-        <BaseCard class="pa-6 pa-md-10 legal-card">
+        <BaseCard class="pa-6 pa-md-10 legal-card" data-aos="fade-up">
           <article class="legal-content" v-html="renderedContent" />
         </BaseCard>
       </VContainer>

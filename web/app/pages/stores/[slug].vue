@@ -34,7 +34,7 @@ height="250"
     :style="{ transition: 'transform var(--shk-duration-fast) ease' }"
   />
         
-        <VContainer class="store-header-content position-relative" :max-width="'var(--shk-container-max-width)'">
+        <VContainer class="store-header-content position-relative" :max-width="'var(--shk-container-max-width)'" data-aos="fade-up" data-aos-duration="800">
           <VRow align="end" class="mt-n16">
             <VCol cols="12" sm="auto" class="text-center text-sm-right mb-4 mb-sm-0">
               <div class="store-logo-wrap">
@@ -128,7 +128,7 @@ height="250"
         <!-- قسم النبذة والسياسات + قسم البانر: كل واحد يأخذ عمود -->
       <VContainer :max-width="'var(--shk-container-max-width)'" class="mt-4 mb-4">
         <VRow class="store-top-columns">
-          <VCol cols="12" md="6">
+          <VCol cols="12" md="6" data-aos="fade-up" data-aos-duration="800">
             <BaseCard class="pa-6 mb-4">
               <h3 class="text-h6 font-weight-bold mb-4">نبذة عن المتجر</h3>
               <div class="text-body-1 text-slate-700 whitespace-pre-wrap leading-relaxed">
@@ -167,7 +167,7 @@ height="250"
               />
             </BaseCard>
           </VCol>
-          <VCol cols="12" md="6">
+          <VCol cols="12" md="6" data-aos="fade-up" data-aos-delay="150" data-aos-duration="800">
             <BannerSlider
               v-if="store.banners?.length"
               :banners="store.banners"
@@ -227,9 +227,19 @@ height="250"
             </div>
 
             <VRow class="products-grid">
-              <VCol v-for="product in storeProducts" :key="product.public_id" cols="6" sm="6" md="4" lg="3" class="pa-3">
-                <ProductCard :product="product" />
-              </VCol>
+              <VCol
+              v-for="(product, index) in storeProducts"
+              :key="product.public_id"
+              cols="6"
+              sm="6"
+              md="4"
+              lg="3"
+              class="pa-3"
+              data-aos="fade-up"
+              :data-aos-delay="(index % 12) * 100"
+            >
+              <ProductCard :product="product" />
+            </VCol>
             </VRow>
 
             <div
@@ -256,13 +266,15 @@ height="250"
 
               <VRow v-if="section.products.length" class="store-section-products">
                 <VCol
-                  v-for="product in section.products"
+                  v-for="(product, index) in section.products"
                   :key="product.public_id || product.id"
                   cols="6"
                   sm="4"
                   md="4"
                   lg="3"
                   class="pa-2"
+                  data-aos="fade-up"
+                  :data-aos-delay="(index % 8) * 100"
                 >
                   <ProductCard :product="product" />
                 </VCol>

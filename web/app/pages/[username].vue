@@ -37,7 +37,7 @@
           <div v-else class="profile-cover-placeholder" />
         </div>
 
-        <VContainer :max-width="'var(--shk-container-max-width)'" class="position-relative">
+        <VContainer :max-width="'var(--shk-container-max-width)'" class="position-relative" data-aos="fade-up" data-aos-duration="800">
           <VRow align="end" class="pt-4">
             <VCol cols="12" sm="auto" class="text-center text-sm-right mb-4 mb-sm-0 d-flex justify-center justify-sm-start">
               <VAvatar size="112" class="profile-avatar elevation-6 bg-surface">
@@ -91,7 +91,7 @@
 
       <VContainer :max-width="'var(--shk-container-max-width)'">
         <VRow>
-          <VCol cols="12" md="8">
+          <VCol cols="12" md="8" data-aos="fade-up">
             <BaseCard class="pa-6 mb-4">
               <h2 class="text-h6 font-weight-bold text-ink mb-3">نبذة</h2>
               <p v-if="profile.bio" class="text-body-1 text-slate-700" style="white-space: pre-line">
@@ -122,7 +122,7 @@
           </VCol>
 
           <VCol cols="12" md="4">
-            <BaseCard class="pa-6">
+            <BaseCard class="pa-6" data-aos="fade-up" data-aos-delay="100">
               <h2 class="text-h6 font-weight-bold text-ink mb-4">أرقامه</h2>
 
               <div class="d-flex justify-space-between align-center mb-3">

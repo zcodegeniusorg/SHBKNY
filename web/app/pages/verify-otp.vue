@@ -2,7 +2,7 @@
   <VContainer :max-width="'var(--shk-container-max-width)'" class="py-10">
     <VRow justify="center">
       <VCol cols="12" sm="8" md="6" lg="5">
-        <BaseCard class="pa-6 pa-md-8 shadow-2" style="background: var(--shk-color-surface-soft); border: 1px solid var(--shk-color-gray-200);">
+        <BaseCard class="pa-6 pa-md-8 shadow-2" style="background: var(--shk-color-surface-soft); border: 1px solid var(--shk-color-gray-200);" data-aos="fade-up" data-aos-duration="800">
           <template v-if="configured">
             <div class="text-h5 font-weight-bold mb-1">تحقّق من رمز التحقق</div>
             <p class="text-body-2 text-slate-600 mb-6">

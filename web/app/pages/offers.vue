@@ -1,7 +1,7 @@
 <template>
   <div class="shk-page">
     <VContainer :max-width="'var(--shk-container-max-width)'" class="py-8">
-      <div class="d-flex align-center gap-2 mb-6">
+      <div class="d-flex align-center gap-2 mb-6" data-aos="fade-down" data-aos-duration="800">
         <div class="store-section-bar" />
         <h1 class="text-h5 font-weight-bold text-ink">العروض</h1>
       </div>
@@ -22,7 +22,17 @@
 
       <template v-else>
         <VRow class="products-grid">
-          <VCol v-for="product in products" :key="product.public_id" cols="6" sm="6" md="4" lg="3" class="pa-3">
+          <VCol
+            v-for="(product, index) in products"
+            :key="product.public_id"
+            cols="6"
+            sm="6"
+            md="4"
+            lg="3"
+            class="pa-3"
+            data-aos="fade-up"
+            :data-aos-delay="(index % 12) * 100"
+          >
             <ProductCard :product="product" />
           </VCol>
         </VRow>

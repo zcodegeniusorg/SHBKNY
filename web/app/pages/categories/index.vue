@@ -4,7 +4,7 @@
     <section class="categories-hero">
       <VContainer :max-width="'var(--shk-container-max-width)'">
         <div class="categories-hero-inner">
-          <div class="categories-hero-content">
+          <div class="categories-hero-content" data-aos="fade-down" data-aos-duration="800">
             <div class="categories-hero-badge mb-4">
               <VIcon icon="mdi-shape-outline" size="15" class="me-1" />
               كل التصنيفات
@@ -14,7 +14,7 @@
               تصفّح كل التصنيفات والفرعية في شبكني — من الأشمل إلى الأكثر تخصصًا، بضغطة واحدة.
             </p>
           </div>
-          <div class="categories-hero-stats d-none d-md-flex">
+          <div class="categories-hero-stats d-none d-md-flex" data-aos="fade-down" data-aos-delay="150" data-aos-duration="800">
             <div class="category-hero-stat">
               <div class="stat-value">{{ topCount }}</div>
               <div class="stat-label">تصنيف رئيسي</div>
@@ -49,7 +49,12 @@
       />
 
       <div v-else class="d-flex flex-column ga-6">
-        <section v-for="group in groupedTree" :key="group.category.id">
+        <section
+          v-for="(group, groupIndex) in groupedTree"
+          :key="group.category.id"
+          data-aos="fade-up"
+          :data-aos-delay="(groupIndex % 6) * 100"
+        >
           <BaseCard border class="category-group">
             <div class="category-group-header pa-4">
               <div class="d-flex align-center ga-3">
@@ -72,7 +77,16 @@
             <VDivider />
             <div class="category-group-body pa-4">
               <VRow v-if="group.children.length" class="gy-3">
-                <VCol v-for="child in group.children" :key="child.id" cols="6" sm="4" md="3" lg="2">
+                <VCol
+                  v-for="(child, index) in group.children"
+                  :key="child.id"
+                  cols="6"
+                  sm="4"
+                  md="3"
+                  lg="2"
+                  data-aos="fade-up"
+                  :data-aos-delay="(index % 10) * 60"
+                >
                   <NuxtLink :to="`/categories/${child.slug}`" class="text-decoration-none">
                     <div class="child-card h-100">
                       <div class="child-icon d-flex align-center justify-center mx-auto mb-2">
