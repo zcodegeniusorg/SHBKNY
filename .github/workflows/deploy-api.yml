@@ -91,6 +91,10 @@ jobs:
             warn()  { echo "::warning::$1"; DEGRADED=1; }
             fatal() { echo "::error::$1"; return 1; }
 
+            # tar only adds and overwrites, so a renamed or deleted migration would linger
+            # and `migrate` would run it again (8347d60's rename did exactly that). The
+            # migrations folder must mirror the release.
+            rm -rf "$APP_PATH/database/migrations"
             tar -xzf "$DROP/api.tar.gz" -C "$APP_PATH"
             cd "$APP_PATH"
             # Scribe is a dev dependency (absent with --no-dev) and its config file

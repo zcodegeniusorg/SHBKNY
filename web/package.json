@@ -27,6 +27,7 @@
     "vuetify": "^4.2.1"
   },
   "devDependencies": {
+    "@pinia/testing": "^2.0.1",
     "@types/node": "^26.5.1",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vue/test-utils": "^2.5.0",

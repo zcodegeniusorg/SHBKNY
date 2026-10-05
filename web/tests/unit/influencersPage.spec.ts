@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { defineComponent, h } from 'vue'
 import InfluencersPage from '../../app/pages/influencers.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { api } from '../../app/utils/http'
@@ -8,6 +9,27 @@ vi.mock('../../app/utils/http', () => ({
   api: vi.fn(),
   mapFetchError: vi.fn((e) => ({ message: e.message || 'Error' })),
 }))
+
+// `true` stubs render no slot content, which hid the whole page body; layout
+// wrappers must pass their default slot through.
+const passthrough = defineComponent({
+  setup: (_, { slots }) => () => h('div', slots.default?.()),
+})
+
+const stubs = {
+  VContainer: passthrough,
+  VRow: passthrough,
+  VCol: passthrough,
+  VCard: passthrough,
+  VTextField: true,
+  VSelect: true,
+  VAutocomplete: true,
+  VSkeletonLoader: true,
+  BaseErrorState: true,
+  BaseEmptyState: true,
+  InfluencerCard: true,
+  VPagination: true,
+}
 
 describe('Influencers Page', () => {
   beforeEach(() => {
@@ -19,20 +41,7 @@ describe('Influencers Page', () => {
     const wrapper = mount(InfluencersPage, {
       global: {
         plugins: [createTestingPinia()],
-        stubs: {
-          VContainer: true,
-          VRow: true,
-          VCol: true,
-          VCard: true,
-          VTextField: true,
-          VSelect: true,
-          VAutocomplete: true,
-          VSkeletonLoader: true,
-          BaseErrorState: true,
-          BaseEmptyState: true,
-          InfluencerCard: true,
-          VPagination: true
-        }
+        stubs,
       }
     })
 
@@ -58,20 +67,7 @@ describe('Influencers Page', () => {
     const wrapper = mount(InfluencersPage, {
       global: {
         plugins: [createTestingPinia()],
-        stubs: {
-          VContainer: true,
-          VRow: true,
-          VCol: true,
-          VCard: true,
-          VTextField: true,
-          VSelect: true,
-          VAutocomplete: true,
-          VSkeletonLoader: true,
-          BaseErrorState: true,
-          BaseEmptyState: true,
-          InfluencerCard: true,
-          VPagination: true
-        }
+        stubs,
       }
     })
 
