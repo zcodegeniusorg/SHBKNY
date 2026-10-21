@@ -1,0 +1,37 @@
+{
+    "_note": "صور المشاهير — Unsplash. المفتاح هو معرّف صورة Unsplash (`photo-...`) ويطابق الحقل `avatar`/`cover` في demo/influencers.php. إن فشل التحميل يولّد الـseeder صورة محلية بديلة (أحرف أولى) — لا يبقى الحقل فارغًا أبدًا.",
+    "avatars": {
+        "photo-1494790108377-be9c29b29330": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1500648767791-00dcc994a43e": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1534528741775-53994a69daeb": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1507003211169-0a1dd7228f2d": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1517841905240-472988babdf9": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1506794778202-cad84cf45f1d": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1544005313-94ddf0286df2": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1519345182560-3f2917c472ef": "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1487412720507-e7ab37603c6f": "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1552058544-f2b08422138a": "https://images.unsplash.com/photo-1552058544-f2b08422138a?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1560250097-0b93528c311a": "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1573497019940-1c28c88b4f3e": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1580489944761-15a19d654956": "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1508214751196-bcfd4ca60f91": "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1568602471122-7832951cc4c5": "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=600&h=600&q=80&fm=jpg&fit=crop",
+        "photo-1544725176-7c40e5a71c5e": "https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=600&h=600&q=80&fm=jpg&fit=crop"
+    },
+    "covers": {
+        "photo-1483985988355-763728e1935b": "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1519389950473-47ba0277781c": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1596755094514-f87e34085b2c": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1504674900247-0877df9cc836": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1490481651871-ab68de25d43d": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1461896836934-ffe607ba8211": "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1556911220-bff31c812dba": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1441986300917-64674bd600d8": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1488085061387-422e29b40080": "https://images.unsplash.com/photo-1488085061387-422e29b40080?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1542751371-adc38448a05e": "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1503454537195-1dcabb73ffb9": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1556909212-d5b604d0c90d": "https://images.unsplash.com/photo-1556909212-d5b604d0c90d?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1445205170230-053b83016050": "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&h=700&q=80&fm=jpg&fit=crop",
+        "photo-1512436991641-6745cdb1723f": "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=1600&h=700&q=80&fm=jpg&fit=crop"
+    }
+}
