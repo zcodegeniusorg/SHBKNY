@@ -200,6 +200,7 @@ const initials = computed(() => {
 
 const navItems: Array<{ label: string; to: string; icon: string; permission?: AdminPermission }> = [
   { label: 'نظرة عامة', to: '/admin', icon: 'mdi-view-dashboard-outline', permission: 'reports.manage' },
+  { label: 'جولة في الموقع', to: '/admin/tour', icon: 'mdi-compass-outline', permission: 'roles.manage' },
   { label: 'إدارة المتاجر', to: '/admin/stores', icon: 'mdi-store-cog-outline', permission: 'stores.view' },
   { label: 'إدارة المشاهير', to: '/admin/influencers', icon: 'mdi-account-star-outline', permission: 'influencers.view' },
   { label: 'بانرات المنصة', to: '/admin/banners', icon: 'mdi-image-multiple-outline', permission: 'home_sections.view' },
