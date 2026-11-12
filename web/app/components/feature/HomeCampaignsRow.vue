@@ -95,6 +95,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { api } from '~/utils/http'
+import { displayPrice } from '~/utils/money'
 import { useAuthStore } from '~/stores/auth'
 import { useTrackingLink } from '~/composables/useTrackingLink'
 
@@ -103,7 +104,11 @@ interface CampaignItem {
   name: string
   store: { id: string; name: string } | null
   commission_type: 'percentage' | 'fixed'
+  /** النسبة بنقاط أساس (1100 = 11٪). */
   commission_value_minor: number
+  /** المبلغ الثابت بالوحدة الرئيسية من الـAPI؛ `null` للنسبة. */
+  commission_amount: string | null
+  currency: string
   ends_at: string | null
 }
 
@@ -150,7 +155,7 @@ function formatCommission(campaign: CampaignItem): string {
   if (campaign.commission_type === 'percentage') {
     return `${(campaign.commission_value_minor / 100).toFixed(0)}٪ عمولة`
   }
-  return `${(campaign.commission_value_minor / 100).toFixed(2)} ر.س`
+  return displayPrice(campaign.commission_amount ?? '0', campaign.currency)
 }
 
 function formatDate(dateStr: string): string {

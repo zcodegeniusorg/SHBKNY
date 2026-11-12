@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Commission;
 use App\Models\Influencer;
 use App\Support\Api\ApiResponse;
+use App\Support\Commerce\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -38,6 +39,7 @@ class InfluencerCommissionController extends Controller
                 'status' => $c->status,
                 'type' => $c->type,
                 'value_minor' => $c->value_minor,
+                'value' => Money::toMajor((int) $c->value_minor),
                 'campaign' => $c->campaign ? [
                     'id' => $c->campaign->public_id,
                     'name' => $c->campaign->name,
@@ -50,7 +52,12 @@ class InfluencerCommissionController extends Controller
                     'pending_minor' => (int) $pending,
                     'payable_minor' => (int) $payable,
                     'paid_minor' => (int) $paid,
+                    /* للعرض: الوحدة الرئيسية بعملة المنصة — الطلب يُنشأ بـ`Money::code()` [2.2.6]. */
+                    'pending' => Money::toMajor((int) $pending),
+                    'payable' => Money::toMajor((int) $payable),
+                    'paid' => Money::toMajor((int) $paid),
                 ],
+                'currency' => Money::code(),
             ],
         );
     }

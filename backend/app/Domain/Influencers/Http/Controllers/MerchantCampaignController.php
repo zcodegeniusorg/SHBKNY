@@ -145,6 +145,7 @@ class MerchantCampaignController extends Controller
             'status' => $campaign->status,
             'commission_type' => $campaign->commission_type,
             'commission_value_minor' => $campaign->commission_value_minor,
+            ...$campaign->commissionDisplay(),
             'starts_at' => $campaign->starts_at?->toIso8601String(),
             'ends_at' => $campaign->ends_at?->toIso8601String(),
             'terms' => $campaign->terms,
