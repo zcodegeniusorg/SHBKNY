@@ -183,7 +183,7 @@ useSeoMeta({
   ogTitle: 'شبكني — SHBKNY',
   ogDescription: 'تسوّق من المتاجر الموثوقة في الكويت والمنطقة بثقة وأمان.',
   ogType: 'website',
-  ogImage: () => homeStore.banners[0]?.image_desktop ? absoluteAsset(homeStore.banners[0].image_desktop, config.public.apiBase) : undefined,
+  ogImage: () => homeStore.banners[0]?.image_desktop ? absoluteAsset(homeStore.banners[0].image_desktop, config.public.apiBase) : absoluteUrl('/images/og-default.png', siteUrl),
   ogImageAlt: () => homeStore.banners[0]?.name_ar || homeStore.banners[0]?.name_en || 'شبكني — تسوّق من متاجر الكويت في مكان واحد',
 })
 

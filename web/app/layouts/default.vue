@@ -7,6 +7,7 @@
 
           <NuxtLink to="/" :prefetch="false" class="app-brand" :aria-label="'شبكني — الرئيسية'">
             <span class="brand-lockup">
+              <img :src="'/logo-mark.png'" alt="" width="32" height="32" style="align-self: center; flex-shrink: 0;" />
               <span class="brand-ar">شبكني</span>
               <span class="brand-latin">SHBKNY</span>
             </span>
