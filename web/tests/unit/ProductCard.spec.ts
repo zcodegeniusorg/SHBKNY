@@ -18,6 +18,8 @@ describe('ProductCard prices', () => {
     wrapper.unmount()
     const arrival = mountWithVuetify(ProductCard, { props: { product, badge: 'جديد', badgeTone: 'info' }, global })
     expect(arrival.find('.product-badge--section').text()).toContain('جديد')
+    expect(arrival.find('.product-badge--discount').exists()).toBe(false)
+    expect(arrival.find('.product-price').classes()).toContain('product-price--sale')
     arrival.unmount()
   })
 

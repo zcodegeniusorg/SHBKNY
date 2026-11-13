@@ -9,8 +9,8 @@
             v-if="product.main_image"
             :src="imageSrc"
             :alt="product.name"
-            cover
-            height="200"
+            contain
+            loading="lazy"
             class="product-image"
           />
           <div v-else class="product-image product-image--placeholder d-flex align-center justify-center">
@@ -18,7 +18,7 @@
           </div>
 
           <!-- تدرج الصورة السفلي -->
-          <div class="product-image-overlay" />
+
 
           <!-- شارة القسم (عروض اليوم / جديد) -->
           <div
@@ -32,7 +32,7 @@
 
           <!-- شارة الخصم -->
           <div
-            v-if="(product.discount_percent ?? 0) > 0"
+            v-if="(product.discount_percent ?? 0) > 0 && !showSectionBadge"
             class="product-badge product-badge--discount"
             :class="{ 'product-badge--stacked': showSectionBadge }"
           >
@@ -67,7 +67,7 @@
 
           <!-- الأسعار -->
           <div class="product-pricing">
-            <span class="product-price">
+            <span class="product-price" :class="{ 'product-price--sale': (product.discount_percent ?? 0) > 0 }">
               {{ displayPrice(product.price, product.currency) }}
             </span>
             <span
@@ -93,7 +93,7 @@
                   <img
                     v-if="promoterAvatar(promoter)"
                     :src="promoterAvatar(promoter)"
-                    class="promoter-avatar-img"
+                    class="promoter-avatar-img" loading="lazy"
                     :alt="promoter.display_name"
                     @error="onAvatarError"
                   />
@@ -234,7 +234,7 @@ function onAvatarError(e: Event) {
 
 .product-image--placeholder {
   height: 200px;
-  background: linear-gradient(135deg, #f0f2f5 0%, #e9ecef 100%);
+  background: #F7F9FA;
 }
 
 .product-placeholder-icon {
@@ -245,11 +245,7 @@ function onAvatarError(e: Event) {
 .product-image-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    transparent 50%,
-    rgba(0, 20, 36, 0.10) 100%
-  );
+  background: #F7F9FA;
   pointer-events: none;
 }
 
@@ -270,7 +266,7 @@ function onAvatarError(e: Event) {
 }
 
 .product-badge--discount {
-  background: linear-gradient(135deg, #e53935, #c62828);
+  background: #F7F9FA;
   color: #fff;
   box-shadow: 0 2px 8px rgba(198, 40, 40, 0.35);
 }
@@ -280,7 +276,7 @@ function onAvatarError(e: Event) {
 }
 
 .product-badge--accent {
-  background: linear-gradient(135deg, #00a0bb, #007fa0);
+  background: #F7F9FA;
   color: #fff;
   box-shadow: 0 2px 8px rgba(0, 127, 160, 0.32);
 }
@@ -423,4 +419,21 @@ function onAvatarError(e: Event) {
 .promoter-avatar-wrap:hover { transform: scale(1.15); z-index: 1; }
 .promoter-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .promoter-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; color: var(--shk-color-slate-500); }
+
+.product-card { border: 1px solid #E7ECEF; border-radius: 14px; background: white; box-shadow: none; padding: 0; }
+.product-card:hover { transform: none; box-shadow: none; border-color: #E7ECEF; }
+.product-image-wrap { aspect-ratio: 1 / 1; background: #F7F9FA; border-radius: 0; margin: 0; padding: 12px; }
+.product-image { width: 100%; height: 100%; }
+.product-image--placeholder { height: 100%; background: #F7F9FA; }
+.product-card:hover .product-image { transform: none; }
+.product-badge { font-size: 12px; font-weight: 700; right: 10px; left: auto; inset-inline-start: auto; }
+.product-badge--discount { background: #C7362E; color: white; box-shadow: none; }
+.product-badge--accent { background: #007F91; box-shadow: none; }
+.product-wishlist-btn { inset-inline-end: auto; left: 10px; }
+.product-body { padding: 12px; }
+.product-store { color: #657482; font-size: 12px; font-weight: 400; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.product-name { font-size: 14px; font-weight: 500; color: #00243C; }
+.product-price { font-size: 16px; font-weight: 700; color: #00243C; }
+.product-price--sale { color: #C7362E; }
+.product-price-prev { font-size: 12px; color: #657482; }
 </style>

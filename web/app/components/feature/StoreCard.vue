@@ -3,7 +3,6 @@
     class="store-card d-flex flex-column"
     :class="[viewMode === 'list' ? 'flex-sm-row' : '']"
     :to="`/stores/${store.slug}`"
-    hover
   >
     <!-- Cover & Logo -->
     <div
@@ -13,15 +12,16 @@
       <VImg
         :src="coverSrc"
         cover
+        loading="lazy"
         class="store-cover"
         height="120"
       />
       <VAvatar
-        class="store-logo elevation-2 bg-surface"
-        size="64"
+        class="store-logo bg-surface"
+        size="48"
         :class="[viewMode === 'list' ? 'logo-list' : 'logo-grid']"
       >
-        <VImg v-if="logoSrc" :src="logoSrc" />
+        <VImg v-if="logoSrc" :src="logoSrc" loading="lazy" />
         <VIcon v-else size="32" class="text-slate-600">mdi-store-outline</VIcon>
       </VAvatar>
     </div>
@@ -63,7 +63,7 @@
             <img
               v-if="promoterAvatar(promoter)"
               :src="promoterAvatar(promoter)"
-              class="promoter-avatar-img"
+              class="promoter-avatar-img" loading="lazy"
               :alt="promoter.display_name"
               @error="onAvatarError"
             />
@@ -263,4 +263,10 @@ function onAvatarError(e: Event) {
   background: rgba(255, 171, 0, 0.1) !important;
   border-color: rgba(255, 171, 0, 0.2);
 }
+
+.store-card, .store-card:hover { background: white; border: 1px solid #E7ECEF; border-radius: 14px !important; box-shadow: none; transform: none; }
+.store-logo { width: 48px; height: 48px; box-shadow: none; }
+.logo-grid { bottom: -24px; }
+.store-cover-container { overflow: visible; background: #F7F9FA; }
+.store-cover { overflow: hidden; }
 </style>

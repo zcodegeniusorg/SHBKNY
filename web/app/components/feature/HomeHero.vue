@@ -2,7 +2,7 @@
   <div class="home-hero">
     <h1 v-if="banner" class="hero-sr-only">شبكني — تسوّق من متاجر الكويت في مكان واحد</h1>
     <!-- قائمة التصنيفات الجانبية (Desktop) -->
-    <aside v-if="categories.length" class="home-hero-nav d-none d-lg-block">
+    <aside v-if="categories.length" class="home-hero-nav">
       <NuxtLink to="/categories" class="home-hero-nav-head">
         <VIcon icon="mdi-view-grid-outline" size="18" class="me-2" />
         كل التصنيفات
@@ -19,7 +19,7 @@
 
     <!-- البانر الرئيسي -->
     <div class="home-hero-main">
-      <BannerSlider v-if="banner" :banners="[banner]" contained />
+      <BannerSlider v-if="banner" :banners="sliderBanners" contained />
       <div v-else class="home-hero-fallback">
         <div class="home-hero-fallback-badge">
           <VIcon icon="mdi-star-four-points" size="14" class="me-1" />
@@ -60,12 +60,10 @@
         class="hero-tile"
         :class="{ 'hero-tile--link': tile.link, 'hero-tile--image': tile.image }"
       >
-        <VImg v-if="tile.image" :src="tile.image" :alt="tile.title" cover class="hero-tile-media" />
-        <div v-if="tile.image" class="hero-tile-scrim" />
+        <VImg v-if="tile.image" :src="tile.image" :alt="tile.title" cover loading="lazy" class="hero-tile-media" />
         <div class="hero-tile-body">
-          <VIcon :icon="tile.icon" size="22" class="hero-tile-icon" />
           <div class="hero-tile-title">{{ tile.title }}</div>
-          <div v-if="tile.text" class="hero-tile-text">{{ tile.text }}</div>
+          <span v-if="tile.link" class="hero-tile-cta">تسوّق الآن</span>
         </div>
       </component>
     </div>
@@ -75,12 +73,15 @@
 <script setup lang="ts">
 import type { HomeBanner, HomeHeroTile } from '~/types/home'
 
-defineProps<{
+const props = defineProps<{
+  banners?: HomeBanner[]
   banner: HomeBanner | null
   tiles: HomeHeroTile[]
   categories: Array<{ id: number; name: string; slug: string; icon?: string | null }>
   canBecomeMerchant?: boolean
 }>()
+
+const sliderBanners = computed(() => props.banners?.length ? props.banners.slice(0, 3) : props.banner ? [props.banner] : [])
 
 function categoryLink(item: { slug: string }): string {
   return `/categories/${item.slug}`
@@ -97,7 +98,7 @@ function categoryLink(item: { slug: string }): string {
 
 @media (min-width: 1024px) {
   .home-hero {
-    grid-template-columns: 230px minmax(0, 1fr);
+    grid-template-columns: 200px minmax(0, 1fr) 240px;
     align-items: stretch;
   }
 }
@@ -127,7 +128,7 @@ function categoryLink(item: { slug: string }): string {
   display: flex;
   align-items: center;
   padding: 0.75rem 1rem;
-  background: var(--shk-gradient-accent);
+  background: #007F91;
   color: var(--shk-color-on-secondary);
   font-weight: 700;
   font-size: 0.9rem;
@@ -160,7 +161,7 @@ function categoryLink(item: { slug: string }): string {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(0, 160, 187, 0.08) 0%, transparent 100%);
+  background: #EAF7F9;
   opacity: 0;
   transition: opacity 0.3s ease;
   z-index: 0;
@@ -203,7 +204,7 @@ function categoryLink(item: { slug: string }): string {
   gap: var(--shk-space-md);
 }
 
-@media (max-width: 1279px) {
+@media (max-width: 1023.98px) {
   .home-hero-tiles {
     grid-template-rows: none;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -224,14 +225,14 @@ function categoryLink(item: { slug: string }): string {
   min-height: 120px;
   border-radius: var(--shk-radius-xl);
   overflow: hidden;
-  background: linear-gradient(135deg, #00243c 0%, #00466e 55%, #006080 100%);
+  background: #EAF7F9;
   color: #fff;
   box-shadow: 0 4px 15px rgba(0, 36, 60, 0.08);
   transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
 }
 
 .hero-tile:nth-child(2n) {
-  background: linear-gradient(135deg, #e0f7f5 0%, #ccf0f8 60%, #e4f9f7 100%);
+  background: #EAF7F9;
   color: var(--shk-color-on-surface);
 }
 
@@ -260,7 +261,7 @@ function categoryLink(item: { slug: string }): string {
 .hero-tile-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(0, 20, 36, 0.4), rgba(0, 20, 36, 0.85));
+  background: #EAF7F9;
   pointer-events: none;
 }
 
@@ -291,7 +292,7 @@ function categoryLink(item: { slug: string }): string {
 /* بانر بديل عند غياب البانرات */
 .home-hero-fallback {
   flex: 1;
-  background: var(--shk-gradient-hero);
+  background: #00243C;
   color: #fff;
   border-radius: var(--shk-radius-lg);
   padding: clamp(1.5rem, 4vw, 3rem);
@@ -344,5 +345,18 @@ function categoryLink(item: { slug: string }): string {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+.home-hero-nav { display: block; box-shadow: none; border-color: #E7ECEF; border-radius: 14px; }
+.home-hero-nav-head { color: white; }
+.hero-tile, .hero-tile:nth-child(2n) { background: #EAF7F9; border-radius: 14px; box-shadow: none; align-items: end; }
+.hero-tile--link:hover { transform: none; box-shadow: none; }
+.hero-tile-body { display: flex; flex-direction: row; align-items: center; gap: 8px; background: rgba(0,36,60,0.78); color: white; padding: 10px 12px; }
+.hero-tile-title { font-size: 16px; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1; }
+.hero-tile-cta { border-radius: 999px; background: white; color: #007F91; padding: 6px 10px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 1023.98px) {
+ .home-hero-nav, .home-hero-tiles, .home-hero-fallback { display: none; }
+ .home-hero-main { min-height: 160px; }
+ .home-hero { padding-top: 0; }
 }
 </style>

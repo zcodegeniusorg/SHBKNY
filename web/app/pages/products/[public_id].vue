@@ -103,20 +103,20 @@
 
             <!-- Price -->
             <div class="d-flex align-end gap-3 mt-4 mb-3">
-              <span class="text-h4 font-weight-bold text-primary">
+              <span class="text-h4 font-weight-bold purchase-price" :class="{ 'purchase-price--sale': hasDiscount }">
                 {{ displayPrice(currentPrice, product.currency) }}
               </span>
               <span
                 v-if="hasDiscount"
-                class="text-h6 text-slate-400 text-decoration-line-through"
+                class="text-h6 text-slate-600 text-decoration-line-through"
               >
                 {{ displayPrice(currentPricePrev, product.currency) }}
               </span>
               <BaseBadge
                 v-if="hasDiscount"
                 :label="`خصم ${currentDiscount}%`"
-                color="error"
-                class="mb-2"
+                color="sale-soft"
+                class="mb-2 discount-pill"
               />
             </div>
 
@@ -124,16 +124,16 @@
             <div v-if="activeVariants.length" class="mb-4">
               <div class="text-subtitle-2 font-weight-bold text-ink mb-2">الخيارات المتاحة</div>
               <div class="d-flex flex-wrap gap-2">
-                <BaseButton
+                <button
                   v-for="variant in availableVariants"
                   :key="variant.id"
-                  :label="variantLabel(variant)"
-                  :variant="selectedVariantId === variant.id ? 'solid' : 'outline'"
-                  :color="selectedVariantId === variant.id ? 'primary' : 'info'"
-                  size="small"
+                  type="button"
+                  class="option-chip"
+                  :class="{ 'option-chip--selected': selectedVariantId === variant.id, 'option-chip--unavailable': !variant.has_stock }"
+                  :aria-pressed="selectedVariantId === variant.id"
                   :disabled="!variant.has_stock"
                   @click="selectVariant(variant)"
-                />
+                >{{ variantLabel(variant) }}</button>
               </div>
             </div>
 
@@ -166,7 +166,7 @@
               </div>
 
               <BaseButton
-                color="primary"
+                color="accent"
                 class="product-cta"
                 :disabled="cannotAddToCart"
                 :loading="adding"
@@ -283,8 +283,8 @@
       </VDialog>
 
       <div class="mobile-purchase-bar">
-        <span class="font-weight-bold text-primary">{{ displayPrice(currentPrice, product.currency) }}</span>
-        <BaseButton color="primary" :disabled="cannotAddToCart" :loading="adding" @click="addToCart">
+        <span class="font-weight-bold purchase-price" :class="{ 'purchase-price--sale': hasDiscount }">{{ displayPrice(currentPrice, product.currency) }}</span>
+        <BaseButton class="product-cta" color="accent" :disabled="cannotAddToCart" :loading="adding" @click="addToCart">
           أضف إلى السلة
         </BaseButton>
         <span v-if="needsVariant" class="text-caption">اختر أحد الخيارات أولاً</span>
@@ -668,4 +668,13 @@ useHead({
     box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.1);
   }
 }
+
+.purchase-price { color: #00243C; }
+.purchase-price--sale { color: #C7362E; }
+.discount-pill { background: #FBEAE9 !important; color: #C7362E !important; border-radius: 999px; }
+.option-chip { min-height: 44px; min-width: 52px; padding: 8px 12px; border: 1px solid #E7ECEF; border-radius: 10px; background: white; color: #00243C; cursor: pointer; }
+.option-chip--selected { border: 2px solid #007F91; background: #EAF7F9; color: #007F91; font-weight: 700; }
+.option-chip--unavailable { color: #657482; text-decoration: line-through; border-style: dashed; cursor: not-allowed; }
+.product-cta { background: #007F91 !important; color: white !important; font-size: 16px; font-weight: 700 !important; border-radius: 12px !important; }
+.mobile-purchase-bar .product-cta { height: 52px; }
 </style>

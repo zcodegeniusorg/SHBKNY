@@ -1,9 +1,9 @@
 <template>
-  <div class="shk-layout">
-    <VAppBar elevation="0" class="shk-header" color="primary" :height="128">
+  <div class="shk-layout" :class="{ 'has-mobile-nav': showMobileBottomNav }">
+    <VAppBar elevation="0" class="shk-header" color="surface" :height="128">
       <div class="header-top">
         <VContainer fluid class="header-top-inner px-4 px-xl-12">
-          <VAppBarNavIcon v-if="!isDesktopNav" class="text-white d-none d-md-flex" :aria-label="'القائمة'" @click="drawer = true" />
+          <VAppBarNavIcon v-if="!isDesktopNav" class="header-menu d-none d-md-flex" :aria-label="'القائمة'" @click="drawer = true" />
 
           <NuxtLink to="/" :prefetch="false" class="app-brand" :aria-label="'شبكني — الرئيسية'">
             <span class="brand-lockup">
@@ -72,7 +72,7 @@
 
           <VBtn
             variant="outlined"
-            color="white"
+            color="primary"
             size="small"
             min-width="48"
             class="lang-toggle ms-2 d-none d-md-flex"
@@ -83,17 +83,17 @@
           </VBtn>
 
           <div class="header-icons d-none d-md-flex align-center ms-2">
-            <VBtn icon variant="text" class="text-white" :aria-label="'المفضلة'" :title="'المفضلة'">
+            <VBtn icon variant="text" class="header-icon" :aria-label="'المفضلة'" :title="'المفضلة'">
               <VBadge :content="favCount" :model-value="favCount > 0">
                 <VIcon icon="mdi-heart-outline" />
               </VBadge>
             </VBtn>
-            <VBtn icon variant="text" class="text-white" :aria-label="'السلة'" :title="'السلة'" @click="openCart">
+            <VBtn icon variant="text" class="header-icon" :aria-label="'السلة'" :title="'السلة'" @click="openCart">
               <VBadge :content="cartStore.productsCount" :model-value="cartStore.productsCount > 0" color="secondary">
                 <VIcon icon="mdi-cart-outline" />
               </VBadge>
             </VBtn>
-            <VBtn icon variant="text" class="text-white" :aria-label="'الإشعارات'" :title="'الإشعارات'">
+            <VBtn icon variant="text" class="header-icon" :aria-label="'الإشعارات'" :title="'الإشعارات'">
               <VBadge :content="notifCount" :model-value="notifCount > 0" color="error">
                 <VIcon icon="mdi-bell-outline" />
               </VBadge>
@@ -221,7 +221,6 @@
 
       <div class="header-bottom">
         <VContainer fluid class="header-bottom-inner px-4 px-xl-12">
-          <VAppBarNavIcon class="text-white d-md-none" aria-label="القائمة" @click="drawer = true" />
           <div class="header-search w-100 flex-grow-1 d-flex justify-center">
             <BaseTextField
               v-model="query"
@@ -236,13 +235,6 @@
               @keyup.enter="submitSearch"
               @update:model-value="onQueryChange"
             />
-          </div>
-          <div class="mobile-cart d-md-none">
-            <VBtn icon variant="text" class="text-white" aria-label="السلة" title="السلة" @click="openCart">
-              <VBadge :content="cartStore.productsCount" :model-value="cartStore.productsCount > 0" color="secondary">
-                <VIcon icon="mdi-cart-outline" />
-              </VBadge>
-            </VBtn>
           </div>
         </VContainer>
       </div>
@@ -323,6 +315,8 @@
 
     <TheFooter />
 
+    <MobileBottomNav :cart-count="cartStore.productsCount" @open-cart="openCart" @open-account="drawer = true" />
+
     <ConsentDialog v-model="showConsentGate" />
 
     <CartDrawer />
@@ -347,9 +341,11 @@ import { useDirection } from '~/composables/useDirection'
 import { useConsent } from '~/composables/useConsent'
 import { can as canPermission, isAdminRole, isDeveloperRole } from '~/utils/admin-access'
 import type { AdminPermission } from '~/utils/admin-access'
+import MobileBottomNav from '~/components/feature/MobileBottomNav.vue'
 
 const router = useRouter()
 const route = useRoute()
+const showMobileBottomNav = computed(() => !/^\/products\/[^/]+\/?$/.test(route.path) && !/^\/checkout(?:\/|$)/.test(route.path))
 const authStore = useAuthStore()
 const cartStore = useCartStore()
 const direction = useDirection()
@@ -536,18 +532,11 @@ function onQueryChange(value: string | number | null | undefined) {
 
 .shk-header {
   overflow: visible;
-  background: var(--shk-gradient-hero) !important;
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #E7ECEF;
   position: sticky !important;
   top: 0;
   z-index: var(--shk-z-sticky);
-}
-
-.shk-header::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 36, 60, 0.12);
-  pointer-events: none;
 }
 
 .shk-header :deep(.v-toolbar__content) {
@@ -576,10 +565,7 @@ function onQueryChange(value: string | number | null | undefined) {
   height: 64px;
   width: 100%;
   padding-bottom: 12px;
-  background: rgba(0, 24, 40, 0.25);
-  backdrop-filter: var(--shk-glass-backdrop);
-  -webkit-backdrop-filter: var(--shk-glass-backdrop);
-  border-top: 1px solid var(--shk-glass-border);
+  background: #FFFFFF;
 }
 
 .header-bottom-inner {
@@ -595,7 +581,7 @@ function onQueryChange(value: string | number | null | undefined) {
 .app-brand {
   display: inline-flex;
   align-items: center;
-  color: #fff;
+  color: #00243C;
   text-decoration: none;
   white-space: nowrap;
   transition: opacity var(--shk-duration-fast) var(--shk-ease-default);
@@ -613,18 +599,17 @@ function onQueryChange(value: string | number | null | undefined) {
 }
 
 .brand-ar {
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   font-weight: var(--shk-font-weight-bold);
   letter-spacing: -0.01em;
 }
 
 .brand-latin {
   font-family: var(--shk-font-family-latin);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   font-weight: var(--shk-font-weight-semibold);
-  letter-spacing: 0.2em;
-  color: var(--shk-color-accent-vivid);
-  opacity: 0.9;
+  letter-spacing: 2px;
+  color: #657482;
 }
 
 /* Search field */
@@ -639,9 +624,10 @@ function onQueryChange(value: string | number | null | undefined) {
 }
 
 .search-field :deep(.v-field--variant-solo) {
-  background-color: rgba(255, 255, 255, 0.96);
+  background-color: #F7F9FA;
+  border: 1px solid #E7ECEF;
   border-radius: var(--shk-radius-full);
-  box-shadow: 0 2px 16px rgba(0, 36, 60, 0.18), 0 1px 4px rgba(0, 36, 60, 0.12);
+  box-shadow: none;
   transition: box-shadow var(--shk-duration-base) var(--shk-ease-default);
 }
 
@@ -671,24 +657,24 @@ function onQueryChange(value: string | number | null | undefined) {
 }
 
 .header-icons :deep(.v-btn:hover) {
-  background-color: var(--shk-glass-bg-strong) !important;
+  background-color: var(--shk-color-accent-soft) !important;
   transform: translateY(-1px);
 }
 
 /* Account chip */
 .account-chip {
   border-radius: var(--shk-radius-full) !important;
-  background-color: var(--shk-glass-bg-strong) !important;
-  color: #fff !important;
-  border: 1px solid var(--shk-glass-border-strong) !important;
+  background-color: var(--shk-color-accent-soft) !important;
+  color: #00243C !important;
+  border: 1px solid #E7ECEF !important;
   padding-inline: 0.875rem !important;
   backdrop-filter: blur(6px);
   transition: background-color var(--shk-duration-fast) ease, border-color var(--shk-duration-fast) ease, transform var(--shk-duration-fast) ease;
 }
 
 .account-chip:hover {
-  background-color: rgba(255, 255, 255, 0.22) !important;
-  border-color: rgba(255, 255, 255, 0.38) !important;
+  background-color: #EAF7F9 !important;
+  border-color: #007F91 !important;
   transform: translateY(-1px);
 }
 
@@ -728,17 +714,17 @@ function onQueryChange(value: string | number | null | undefined) {
   border-radius: var(--shk-radius-full);
   font-size: 0.72rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.82);
+  color: #4C5A66;
   text-decoration: none;
   white-space: nowrap;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #F7F9FA;
+  border: 1px solid #E7ECEF;
   transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .iq-link:hover {
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  background: #EAF7F9;
+  color: #007F91;
   transform: translateY(-1px);
 }
 
@@ -758,7 +744,7 @@ function onQueryChange(value: string | number | null | undefined) {
 .nav-link {
   position: relative;
   padding: 0.5rem 1rem;
-  color: rgba(255, 255, 255, 0.85);
+  color: #00243C;
   font-size: 0.95rem;
   font-weight: 700;
   text-decoration: none;
@@ -768,34 +754,13 @@ function onQueryChange(value: string | number | null | undefined) {
   overflow: hidden;
 }
 
-.nav-link::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--shk-gradient-accent);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: -1;
-  border-radius: inherit;
-}
-
 .nav-link:hover {
-  color: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 160, 187, 0.3);
-}
-
-.nav-link:hover::before {
-  opacity: 0.8;
+  color: #007F91;
+  background: #EAF7F9;
 }
 
 .nav-link-active {
-  color: #fff;
-  box-shadow: 0 4px 15px rgba(0, 160, 187, 0.4);
-}
-
-.nav-link-active::before {
-  opacity: 1;
+  color: #007F91;
 }
 
 /* Admin pill */
@@ -813,13 +778,13 @@ function onQueryChange(value: string | number | null | undefined) {
 /* Language toggle */
 .lang-toggle {
   font-weight: var(--shk-font-weight-bold) !important;
-  border-color: rgba(255,255,255,0.32) !important;
+  border-color: #E7ECEF !important;
   transition: border-color var(--shk-duration-fast) ease, background-color var(--shk-duration-fast) ease !important;
 }
 
 .lang-toggle:hover {
-  background-color: var(--shk-glass-bg) !important;
-  border-color: rgba(255,255,255,0.55) !important;
+  background-color: #EAF7F9 !important;
+  border-color: #007F91 !important;
 }
 
 /* Drawer links */
@@ -852,10 +817,10 @@ function onQueryChange(value: string | number | null | undefined) {
   font-size: var(--shk-font-size-base);
   font-family: inherit;
 }
-.mobile-cart { flex-shrink: 0; }
+.header-icon, .header-menu { color: #00243C !important; }
 @media (max-width: 839.98px) {
   .shk-header { top: -64px !important; }
-  .header-top-inner { justify-content: center; }
+  .has-mobile-nav { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .header-search { min-width: 0; margin-inline: 0; }
 }
 </style>

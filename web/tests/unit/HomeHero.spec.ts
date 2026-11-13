@@ -58,11 +58,13 @@ function mountHero(props: {
 }
 
 describe('HomeHero', () => {
-  it('adds a scrim only to tiles with images', () => {
+  it('uses the same title band for image and fallback tiles without decorative icons', () => {
     const wrapper = mountHero({ tiles: [tile({ image: '/cover.png', link: '/products' }), tile({ key: 'plain' })] })
     const tiles = wrapper.findAll('.hero-tile')
     expect(tiles[0].classes()).toContain('hero-tile--image')
-    expect(tiles[0].find('.hero-tile-scrim').exists()).toBe(true)
+    expect(tiles[0].find('.hero-tile-body').exists()).toBe(true)
+    expect(tiles[0].find('.hero-tile-cta').text()).toBe('تسوّق الآن')
+    expect(tiles[0].find('.hero-tile-icon').exists()).toBe(false)
     expect(tiles[1].find('.hero-tile-scrim').exists()).toBe(false)
     wrapper.unmount()
   })

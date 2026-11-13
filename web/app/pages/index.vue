@@ -7,9 +7,11 @@
     <PromoStripBar :strips="homeStore.promoStrips" />
 
     <!-- Hero: قائمة التصنيفات + البانر الرئيسي + بانران جانبيان (بنمط أمازون) -->
+    <HomeStoriesRow />
     <VContainer :max-width="'var(--shk-container-max-width)'">
       <HomeHero
         :banner="heroBanner"
+        :banners="homeStore.banners.slice(0, 3)"
         :tiles="heroTiles"
         :categories="heroCategories"
         :can-become-merchant="canBecomeMerchant"
@@ -52,9 +54,6 @@
 
     <!-- الحملات التسويقية (فرص المشاهير) -->
     <HomeCampaignsRow />
-
-    <!-- قائمة المشاهير (تم إضافتها لتتصدر وتظهر للجميع) -->
-    <HomeInfluencersRow />
 
     <!-- بانر عريض بين الأقسام -->
     <HomeWideBanner :banners="wideBanners" :height="wideBannerHeight" />
@@ -361,14 +360,11 @@ function sectionMoreLink(type: HomeSectionType): string | undefined {
 }
 
 .section-block {
-  padding-top: var(--shk-space-5xl);
-  padding-bottom: var(--shk-space-5xl);
+  padding-top: 16px;
+  padding-bottom: 16px;
 }
 
 /* فاصل خفيف بين الأقسام */
-.section-block + .section-block {
-  border-top: 1px solid rgba(0, 36, 60, 0.05);
-}
 
 .section-block > *:first-child {
   animation: shp-category-rise 0.5s var(--shk-ease-out) forwards;
@@ -384,4 +380,7 @@ function sectionMoreLink(type: HomeSectionType): string | undefined {
 
 .skeleton-item { flex: 1 1 200px; }
 .gap-3 { gap: var(--shk-space-md); }
+@media (max-width: 839.98px) {
+  .section-block { padding-block: 12px; }
+}
 </style>

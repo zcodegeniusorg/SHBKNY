@@ -51,57 +51,16 @@ defineOptions({ name: 'HomeSectionBox' })
 </script>
 
 <style scoped>
-.home-section {
-  padding-top: var(--shk-space-5xl);
-  padding-bottom: var(--shk-space-5xl);
-}
 
-/* فاصل خفيف بين الأقسام */
-.home-section + .home-section {
-  border-top: 1px solid rgba(0, 36, 60, 0.05);
-}
-
-.home-box {
-  background: #ffffff;
-  border: 1px solid rgba(0, 36, 60, 0.05);
-  border-radius: 24px;
-  padding: 2rem 2rem 1.5rem;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
-  overflow: visible;
-}
-
-.home-box-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--shk-space-md);
-  flex-wrap: wrap;
-  margin-bottom: 1.75rem;
-}
-
-.home-box-aside {
-  flex-shrink: 0;
-}
-
-/* يملأ العنوان عرض الصندوق كله حتى يستقر زر "عرض المزيد" في أقصى طرف صفه */
-.home-box-heading {
-  flex: 1;
-  min-width: 0;
-}
-
-@media (max-width: 600px) {
-  .home-section {
-    padding-top: var(--shk-space-3xl);
-    padding-bottom: var(--shk-space-3xl);
-  }
-
-  .home-box {
-    padding: var(--shk-space-md) var(--shk-space-sm);
-  }
-}
+.home-section { padding-block: 16px; }
+.home-box { background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+.home-box-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.home-box-heading { flex: 1; min-width: 0; }
+.home-box-aside { flex-shrink: 0; }
 @media (max-width: 839.98px) {
-  .home-box-head { flex-direction: column; align-items: stretch; }
-  .home-box-heading, .home-box-aside { width: 100%; }
+ .home-section { padding-block: 12px; }
+ .home-box-head { flex-direction: column; align-items: stretch; }
+ .home-box-heading, .home-box-aside { width: 100%; }
 }
 </style>
 

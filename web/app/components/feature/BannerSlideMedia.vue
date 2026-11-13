@@ -4,6 +4,8 @@
       v-if="desktopImage"
       :src="desktopImage"
       cover
+      :eager="eager"
+      :loading="eager ? 'eager' : 'lazy'"
       class="banner-img d-none d-md-block"
       :alt="alt"
     />
@@ -12,6 +14,8 @@
       v-if="mobileImage"
       :src="mobileImage"
       cover
+      :eager="eager"
+      :loading="eager ? 'eager' : 'lazy'"
       class="banner-img d-md-none"
       :alt="alt"
     />
@@ -32,6 +36,7 @@
 import type { HomeBanner } from '~/types/home'
 
 const props = defineProps<{
+  eager?: boolean
   banner: HomeBanner
 }>()
 
@@ -50,7 +55,7 @@ const alt = computed(() => name.value)
 }
 
 .banner-fallback {
-  background: linear-gradient(120deg, var(--shk-color-primary-soft), var(--shk-color-accent-soft));
+  background: #EAF7F9;
   color: var(--shk-color-on-surface);
 }
 

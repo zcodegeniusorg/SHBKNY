@@ -7,9 +7,10 @@
     class="banner-slide d-block position-relative"
     :style="{ height: `${height}px` }"
   >
-    <BannerSlideMedia :banner="banner" />
+    <BannerSlideMedia :banner="banner" :eager="eager" />
     <div class="banner-overlay">
-      <div class="banner-name">{{ displayName }}</div>
+      <div class="banner-title">{{ displayName }}</div>
+      <span class="banner-cta">تسوّق الآن</span>
     </div>
   </a>
 
@@ -20,9 +21,10 @@
     class="banner-slide d-block position-relative"
     :style="{ height: `${height}px` }"
   >
-    <BannerSlideMedia :banner="banner" />
+    <BannerSlideMedia :banner="banner" :eager="eager" />
     <div class="banner-overlay">
-      <div class="banner-name">{{ displayName }}</div>
+      <div class="banner-title">{{ displayName }}</div>
+      <span class="banner-cta">تسوّق الآن</span>
     </div>
   </NuxtLink>
 </template>
@@ -34,6 +36,7 @@ import { useDirection } from '~/composables/useDirection'
 const props = defineProps<{
   banner: HomeBanner
   height: number
+  eager?: boolean
 }>()
 
 const { language } = useDirection()
@@ -56,27 +59,10 @@ const target = computed(() => {
 </script>
 
 <style scoped>
-.banner-slide {
-  background: var(--shk-color-surface);
-  overflow: hidden;
-  text-decoration: none;
-}
 
-.banner-overlay {
-  position: absolute;
-  inset-block-end: 1rem;
-  inset-inline-start: 1.5rem;
-  z-index: 2;
-  pointer-events: none;
-}
+.banner-slide { background: #F7F9FA; overflow: hidden; text-decoration: none; }
+.banner-overlay { position: absolute; inset-inline: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: rgba(0,36,60,0.78); z-index: 2; }
+.banner-title { font-size: 16px; font-weight: 700; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.banner-cta { background: white; border-radius: 999px; color: #007F91; font-size: 14px; font-weight: 600; padding: 6px 12px; white-space: nowrap; }
 
-.banner-name {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  padding: 0.375rem 0.875rem;
-  border-radius: var(--shk-radius-full);
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(6px);
-  color: var(--shk-color-on-surface);
-}
 </style>

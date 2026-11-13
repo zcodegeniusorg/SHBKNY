@@ -164,10 +164,6 @@ onMounted(() => fetchCampaigns())
 </script>
 
 <style scoped>
-.home-campaigns-row {
-  margin-bottom: var(--shk-spacing-xl);
-}
-
 .campaign-item {
   width: 290px;
   flex-shrink: 0;
@@ -192,7 +188,7 @@ onMounted(() => fetchCampaigns())
 }
 
 .campaign-header {
-  background: linear-gradient(135deg, #00243c 0%, #00466e 60%, #006080 100%);
+  background: #007F91;
   padding: 1.25rem;
   display: flex;
   align-items: flex-start;
@@ -286,7 +282,7 @@ onMounted(() => fetchCampaigns())
 }
 
 .campaign-cta:hover {
-  background: linear-gradient(135deg, #00243c 0%, #006080 100%);
+  background: #007F91;
   color: #fff;
   border-color: transparent;
   box-shadow: 0 6px 14px rgba(0,36,60,0.2);
