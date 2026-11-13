@@ -89,7 +89,7 @@
               </VBadge>
             </VBtn>
             <VBtn icon variant="text" class="header-icon" :aria-label="'السلة'" :title="'السلة'" @click="openCart">
-              <VBadge :content="cartStore.productsCount" :model-value="cartStore.productsCount > 0" color="secondary">
+              <VBadge :key="cartPulseKey" :content="cartStore.productsCount" :model-value="cartStore.productsCount > 0" color="secondary" :class="{ 'cart-badge-pulse': cartPulseKey > 0 }">
                 <VIcon icon="mdi-cart-outline" />
               </VBadge>
             </VBtn>
@@ -315,7 +315,7 @@
 
     <TheFooter />
 
-    <MobileBottomNav :cart-count="cartStore.productsCount" @open-cart="openCart" @open-account="drawer = true" />
+    <MobileBottomNav :cart-count="cartStore.productsCount" :pulse-key="cartPulseKey" @open-cart="openCart" @open-account="drawer = true" />
 
     <ConsentDialog v-model="showConsentGate" />
 
@@ -325,7 +325,7 @@
       :model-value="cartStore.noticeText !== ''"
       :color="cartStore.noticeType === 'error' ? 'error' : 'success'"
       location="bottom"
-      :timeout="2600"
+      :timeout="2500"
       @update:model-value="cartStore.noticeText = ''"
     >
       {{ cartStore.noticeText }}
@@ -348,6 +348,17 @@ const route = useRoute()
 const showMobileBottomNav = computed(() => !/^\/products\/[^/]+\/?$/.test(route.path) && !/^\/checkout(?:\/|$)/.test(route.path))
 const authStore = useAuthStore()
 const cartStore = useCartStore()
+const cartPulseKey = ref(0)
+if (import.meta.client) {
+  watch(() => cartStore.lastAddedAt, (value) => {
+    if (value == null) return
+    cartStore.noticeText = 'أُضيف إلى السلة'
+    cartPulseKey.value++
+    try {
+      if (/Android/i.test(navigator.userAgent)) navigator.vibrate?.(10)
+    } catch { /* Haptics are optional. */ }
+  })
+}
 const direction = useDirection()
 const { lgAndUp } = useDisplay()
 
@@ -565,7 +576,7 @@ function onQueryChange(value: string | number | null | undefined) {
   height: 64px;
   width: 100%;
   padding-bottom: 12px;
-  background: #FFFFFF;
+  background: var(--shk-joy-sand-tint, #F7EFE4);
 }
 
 .header-bottom-inner {
@@ -624,7 +635,7 @@ function onQueryChange(value: string | number | null | undefined) {
 }
 
 .search-field :deep(.v-field--variant-solo) {
-  background-color: #F7F9FA;
+  background-color: #FFFFFF;
   border: 1px solid #E7ECEF;
   border-radius: var(--shk-radius-full);
   box-shadow: none;
@@ -818,6 +829,8 @@ function onQueryChange(value: string | number | null | undefined) {
   font-family: inherit;
 }
 .header-icon, .header-menu { color: #00243C !important; }
+.cart-badge-pulse :deep(.v-badge__badge) { animation: cart-badge-pulse 300ms ease; }
+@keyframes cart-badge-pulse { 50% { transform: scale(1.25); } }
 @media (max-width: 839.98px) {
   .shk-header { top: -64px !important; }
   .has-mobile-nav { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }

@@ -206,7 +206,7 @@ describe('home page (SSR smoke)', () => {
     })
 
     /* B1: كل قسم محتوى داخل `.home-box`، وبطاقات المنتجات كلها `.home-box-item`. */
-    const boxes = (html.match(/class="home-box"/g) ?? []).length
+    const boxes = (html.match(/class="home-box(?:\s[^"]*)?"/g) ?? []).length
     const offers = new RegExp(`${'عروض اليوم'}[\\s\\S]*?home-box-item`).test(html)
 
     expect(boxes).toBeGreaterThanOrEqual(6)

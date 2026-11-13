@@ -18,6 +18,11 @@ function mountStrip(props: { categories?: typeof categories; title?: string; sub
 }
 
 describe('HomeCategoryStrip', () => {
+  it('cycles tile tones in category order and repeats after mint', () => {
+    const wrapper = mountStrip({ categories: Array.from({ length: 6 }, (_, index) => ({ ...categories[0]!, id: index })) })
+    expect(wrapper.findAll('.home-cat-icon').map(tile => tile.classes()[1])).toEqual(['home-cat-icon--coral', 'home-cat-icon--sky', 'home-cat-icon--sand', 'home-cat-icon--yellow', 'home-cat-icon--mint', 'home-cat-icon--coral'])
+    wrapper.unmount()
+  })
   it('renders category images and keeps the icon fallback', () => {
     const wrapper = mountWithVuetify(HomeCategoryStrip, {
       props: { categories: [{ ...categories[0], image_url: 'https://example.test/category.png' }, categories[1]] },

@@ -2,7 +2,7 @@
   <div class="section-heading mb-6">
     <div class="section-heading-content">
       <div class="section-heading-label-row">
-        <h2 class="section-heading-title">{{ title }}</h2>
+        <h2 class="section-heading-title"><VIcon v-if="icon" :icon="icon" size="20" class="section-heading-icon" aria-hidden="true" />{{ title }}</h2>
         <NuxtLink v-if="to" :to="to" class="section-heading-link">
           <span>{{ label }}</span>
           <div class="section-heading-link-icon">
@@ -24,6 +24,7 @@ withDefaults(
     subtitle?: string
     to?: string
     label?: string
+    icon?: string
   }>(),
   {
     subtitle: undefined,
@@ -40,6 +41,8 @@ const chevronIcon = computed(() => (language.value === 'en' ? 'mdi-chevron-right
 <style scoped>
 
 .section-heading-content { min-width: 0; }
+.section-heading-title { display: flex; align-items: center; gap: 6px; }
+.section-heading-icon { color: var(--section-icon); flex-shrink: 0; }
 .section-heading-label-row { display: flex; align-items: center; gap: 12px; }
 .section-heading-title { font-size: 22px; font-weight: 700; color: #00243C; margin: 0; line-height: 1.4; }
 .section-heading-subtitle { font-size: 14px; color: #657482; margin: 4px 0 0; }

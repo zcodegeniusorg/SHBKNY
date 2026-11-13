@@ -1,4 +1,15 @@
 :root {
+  --shk-joy-coral: #F2605C;
+  --shk-joy-coral-tint: #FFECEB;
+  --shk-joy-sky: #29B0E8;
+  --shk-joy-sky-tint: #E4F5FD;
+  --shk-joy-yellow: #FFC23D;
+  --shk-joy-yellow-tint: #FFF6DC;
+  --shk-joy-yellow-ink: #B98500;
+  --shk-joy-sand: #C99A6B;
+  --shk-joy-sand-tint: #F7EFE4;
+  --shk-joy-mint: #2DB67C;
+  --shk-joy-mint-tint: #E3F6EE;
   /* Brand */
   --shk-color-primary: #00243C;
   --shk-color-primary-emphasis: #0C3048;
@@ -206,3 +217,17 @@ code, kbd, samp, pre {
 .shk-animate-fade-in  { animation: shk-fade-in   var(--shk-duration-base) var(--shk-ease-out) both; }
 .shk-animate-scale-in { animation: shk-scale-in  var(--shk-duration-fast) var(--shk-ease-spring) both; }
 .shk-animate-slide-up { animation: shk-slide-in-up var(--shk-duration-slow) var(--shk-ease-out) both; }
+
+@keyframes shk-image-reveal {
+  from { opacity: .001; }
+  to { opacity: 1; }
+}
+.v-img__img--contain, .v-img__img--cover { animation: shk-image-reveal 200ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

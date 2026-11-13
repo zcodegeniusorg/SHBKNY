@@ -41,7 +41,7 @@
               height="420"
               cover
               @click="zoomOpen = true"
-              :style="{ transition: 'transform var(--shk-duration-fast) ease', cursor: 'zoom-in' }"
+              :style="{ viewTransitionName: productImageTransitionName, cursor: 'zoom-in' }"
             >
               <template #error>
                 <div class="d-flex align-center justify-center gallery-main" style="height: 420px;">
@@ -166,6 +166,7 @@
               </div>
 
               <BaseButton
+                ref="mainPurchaseButton"
                 color="accent"
                 class="product-cta"
                 :disabled="cannotAddToCart"
@@ -282,7 +283,7 @@
         </VCard>
       </VDialog>
 
-      <div class="mobile-purchase-bar">
+      <div class="mobile-purchase-bar" :class="{ 'mobile-purchase-bar--visible': showMobilePurchaseBar }" :inert="showMobilePurchaseBar ? undefined : true" :aria-hidden="!showMobilePurchaseBar">
         <span class="font-weight-bold purchase-price" :class="{ 'purchase-price--sale': hasDiscount }">{{ displayPrice(currentPrice, product.currency) }}</span>
         <BaseButton class="product-cta" color="accent" :disabled="cannotAddToCart" :loading="adding" @click="addToCart">
           أضف إلى السلة
@@ -314,6 +315,24 @@ const { data, status, error } = await useAsyncData(`product-${publicId}`, async 
 }, { lazy: true })
 
 const product = computed(() => data.value ?? null)
+const productImageTransitionName = computed(() => product.value?.public_id
+  ? `product-${Array.from(product.value.public_id).map(char => char.codePointAt(0)!.toString(16)).join('-')}`
+  : 'none')
+const mainPurchaseButton = ref<{ $el: HTMLElement } | null>(null)
+const showMobilePurchaseBar = ref(false)
+let purchaseObserver: IntersectionObserver | undefined
+onMounted(() => {
+  watch(mainPurchaseButton, (button) => {
+    purchaseObserver?.disconnect()
+    showMobilePurchaseBar.value = false
+    if (!button || typeof IntersectionObserver === 'undefined') return
+    purchaseObserver = new IntersectionObserver(([entry]) => {
+      if (entry) showMobilePurchaseBar.value = !entry.isIntersecting
+    })
+    purchaseObserver.observe(button.$el)
+  }, { immediate: true, flush: 'post' })
+})
+onBeforeUnmount(() => purchaseObserver?.disconnect())
 
 const activeVideo = computed(() => (product.value?.videos?.length ? product.value.videos[0] : null))
 
@@ -502,9 +521,7 @@ useHead({
   border: 2px solid transparent;
   border-radius: var(--shk-radius-lg);
   overflow: hidden;
-  transition: border-color var(--shk-duration-fast) ease,
-              transform var(--shk-duration-fast) ease,
-              box-shadow var(--shk-duration-fast) ease;
+  transition: transform 200ms ease;
 }
 
 .gallery-thumb:hover {
@@ -559,8 +576,6 @@ useHead({
   background: transparent;
   color: var(--shk-color-primary);
   cursor: pointer;
-  transition: background-color var(--shk-duration-fast) ease,
-              color var(--shk-duration-fast) ease;
 }
 
 .qty-btn:hover:not(:disabled) {
@@ -591,9 +606,7 @@ useHead({
 .store-chip-card {
   background: var(--shk-color-surface-soft);
   border: 1px solid var(--shk-color-gray-200);
-  transition: border-color var(--shk-duration-fast) ease,
-              box-shadow var(--shk-duration-fast) ease,
-              transform var(--shk-duration-fast) ease;
+  transition: transform 200ms ease;
 }
 
 .store-chip-card:hover {
@@ -641,7 +654,6 @@ useHead({
 /* Description and specs cards */
 .specs-card,
 .description-card {
-  transition: box-shadow var(--shk-duration-base) ease;
   border-radius: var(--shk-radius-lg);
   background: var(--shk-color-surface);
 }
@@ -650,7 +662,8 @@ useHead({
 .description-card:hover {
   box-shadow: var(--shk-shadow-sm);
 }
-.mobile-purchase-bar { display: none; }
+.mobile-purchase-bar { display: none; transform: translateY(100%); transition: transform 200ms ease; pointer-events: none; }
+.mobile-purchase-bar--visible { transform: translateY(0); pointer-events: auto; }
 @media (max-width: 839.98px) {
   .product-page { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
   .mobile-purchase-bar {
@@ -677,4 +690,14 @@ useHead({
 .option-chip--unavailable { color: #657482; text-decoration: line-through; border-style: dashed; cursor: not-allowed; }
 .product-cta { background: #007F91 !important; color: white !important; font-size: 16px; font-weight: 700 !important; border-radius: 12px !important; }
 .mobile-purchase-bar .product-cta { height: 52px; }
+@media (prefers-reduced-motion: reduce) {
+  .product-page :deep(*) { transition: none !important; animation: none !important; }
+}
+</style>
+
+<style>
+::view-transition-group(*) { animation-duration: 200ms; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
 </style>

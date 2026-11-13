@@ -9,6 +9,7 @@
   >
     <BannerSlideMedia :banner="banner" :eager="eager" />
     <div class="banner-overlay">
+      <span class="banner-offer">عرض</span>
       <div class="banner-title">{{ displayName }}</div>
       <span class="banner-cta">تسوّق الآن</span>
     </div>
@@ -23,6 +24,7 @@
   >
     <BannerSlideMedia :banner="banner" :eager="eager" />
     <div class="banner-overlay">
+      <span class="banner-offer">عرض</span>
       <div class="banner-title">{{ displayName }}</div>
       <span class="banner-cta">تسوّق الآن</span>
     </div>
@@ -61,6 +63,7 @@ const target = computed(() => {
 <style scoped>
 
 .banner-slide { background: #F7F9FA; overflow: hidden; text-decoration: none; }
+.banner-offer { flex-shrink: 0; padding: 3px 9px; border-radius: 999px; background: var(--shk-joy-yellow, #FFC23D); color: #00243C; font-size: 12px; font-weight: 700; }
 .banner-overlay { position: absolute; inset-inline: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: rgba(0,36,60,0.78); z-index: 2; }
 .banner-title { font-size: 16px; font-weight: 700; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
 .banner-cta { background: white; border-radius: 999px; color: #007F91; font-size: 14px; font-weight: 600; padding: 6px 12px; white-space: nowrap; }

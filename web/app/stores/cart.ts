@@ -16,6 +16,7 @@ export const useCartStore = defineStore('cart', () => {
   const countLoading = ref(false)
   const mutatingIds = ref<number[]>([])
   const error = ref('')
+  const lastAddedAt = ref<number | null>(null)
 
   const noticeText = ref('')
   const noticeType = ref<'success' | 'error'>('success')
@@ -119,6 +120,7 @@ export const useCartStore = defineStore('cart', () => {
       })
       await refresh()
       flash('أُضيف إلى السلة ✓')
+      lastAddedAt.value = Date.now()
     } catch (e) {
       const message = friendlyMessage(
         mapFetchError(e),
@@ -194,6 +196,7 @@ export const useCartStore = defineStore('cart', () => {
     countLoading,
     mutatingIds,
     error,
+    lastAddedAt,
     noticeText,
     noticeType,
     flash,

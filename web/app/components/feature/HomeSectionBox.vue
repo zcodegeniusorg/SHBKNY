@@ -3,7 +3,7 @@
     :max-width="'var(--shk-container-max-width)'"
     class="home-section"
   >
-    <section class="home-box">
+    <section class="home-box" :class="tone ? `home-box--${tone}` : undefined">
       <header v-if="title" class="home-box-head">
         <SectionHeading
           class="home-box-heading mb-0"
@@ -11,6 +11,7 @@
           :subtitle="subtitle"
           :to="to"
           :label="label"
+          :icon="tone ? (tone === 'coral' ? 'mdi-fire' : 'mdi-storefront-outline') : undefined"
         />
         <div v-if="$slots.aside" class="home-box-aside">
           <slot name="aside" />
@@ -38,6 +39,7 @@ withDefaults(
     subtitle?: string
     to?: string
     label?: string
+    tone?: 'coral' | 'sky' | 'yellow' | 'sand' | 'mint'
   }>(),
   {
     title: undefined,
@@ -54,6 +56,12 @@ defineOptions({ name: 'HomeSectionBox' })
 
 .home-section { padding-block: 16px; }
 .home-box { background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+.home-box[class*="home-box--"] { background: var(--section-tint); border-radius: 20px; padding: 16px; color: #00243C; }
+.home-box--coral { --section-tint: var(--shk-joy-coral-tint, #FFECEB); --section-icon: var(--shk-joy-coral, #F2605C); }
+.home-box--sky { --section-tint: var(--shk-joy-sky-tint, #E4F5FD); --section-icon: var(--shk-joy-sky, #29B0E8); }
+.home-box--yellow { --section-tint: var(--shk-joy-yellow-tint, #FFF6DC); --section-icon: var(--shk-joy-yellow-ink, #B98500); }
+.home-box--sand { --section-tint: var(--shk-joy-sand-tint, #F7EFE4); --section-icon: var(--shk-joy-sand, #C99A6B); }
+.home-box--mint { --section-tint: var(--shk-joy-mint-tint, #E3F6EE); --section-icon: var(--shk-joy-mint, #2DB67C); }
 .home-box-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
 .home-box-heading { flex: 1; min-width: 0; }
 .home-box-aside { flex-shrink: 0; }

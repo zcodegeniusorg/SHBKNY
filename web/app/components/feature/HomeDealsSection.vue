@@ -1,5 +1,5 @@
 <template>
-  <HomeSectionBox :title="title" :subtitle="subtitle" :to="to" :label="label">
+  <HomeSectionBox :title="title" :subtitle="subtitle" :to="to" :label="label" tone="coral">
     <HorizontalScroller :to="to" :label="label">
       <div
         v-for="(product, index) in products"

@@ -1,5 +1,5 @@
 <template>
-  <HomeSectionBox :title="title" :subtitle="subtitle" :to="to" :label="label">
+  <HomeSectionBox :title="title" :subtitle="subtitle" :to="to" :label="label" tone="sky">
     <div class="stores-grid">
       <div 
         v-for="(store, index) in stores" 

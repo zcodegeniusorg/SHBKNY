@@ -1,6 +1,6 @@
 <template>
   <div class="product-card-wrapper pa-2">
-    <NuxtLink :to="productHref" class="product-card-link" :aria-label="product.name">
+    <NuxtLink :to="productHref" class="product-card-link" :aria-label="product.name" @click.capture="prepareImageTransition">
       <div class="product-card" :class="{ 'product-card--out-of-stock': isOutOfStock }">
 
         <!-- صورة المنتج -->
@@ -149,6 +149,24 @@ const productHref = computed(() =>
   props.product.public_id ? `/products/${props.product.public_id}` : '',
 )
 
+// Assign synchronously before NuxtLink navigates: the same product can appear
+// in several home rows, but a transition snapshot must never contain duplicates.
+function prepareImageTransition(event: MouseEvent) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  if ((event.target as Element).closest('button, .promoter-avatar-wrap') || !props.product.public_id) return
+  if (!('startViewTransition' in document) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  document.querySelectorAll<HTMLElement>('[data-product-transition]').forEach((image) => {
+    image.style.removeProperty('view-transition-name')
+    image.removeAttribute('data-product-transition')
+  })
+  const image = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('.product-image')
+  if (image) {
+    const id = Array.from(props.product.public_id).map(char => char.codePointAt(0)!.toString(16)).join('-')
+    image.style.setProperty('view-transition-name', `product-${id}`)
+    image.setAttribute('data-product-transition', '')
+  }
+}
+
 /*
  * `promoter.avatar` coming from the API is a relative path like
  * `/storage/avatars/x.jpg`; `main_image` above goes through `assetUrl()` but
@@ -189,10 +207,7 @@ function onAvatarError(e: Event) {
   display: flex;
   flex-direction: column;
   height: 100%;
-  transition:
-    transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-    box-shadow 0.4s ease,
-    border-color 0.4s ease;
+  transition: transform 120ms ease;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
   padding: 8px;
 }
@@ -228,7 +243,7 @@ function onAvatarError(e: Event) {
 }
 
 .product-image {
-  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform 200ms ease;
   display: block;
 }
 
@@ -313,9 +328,7 @@ function onAvatarError(e: Event) {
   transform: scale(0.8);
   transition:
     opacity var(--shk-duration-fast) ease,
-    transform var(--shk-duration-fast) var(--shk-ease-spring),
-    color var(--shk-duration-fast) ease,
-    background var(--shk-duration-fast) ease;
+    transform var(--shk-duration-fast) var(--shk-ease-spring);
   backdrop-filter: blur(6px);
   box-shadow: var(--shk-shadow-sm);
 }
@@ -436,4 +449,9 @@ function onAvatarError(e: Event) {
 .product-price { font-size: 16px; font-weight: 700; color: #00243C; }
 .product-price--sale { color: #C7362E; }
 .product-price-prev { font-size: 12px; color: #657482; }
+.product-card-link:active .product-card { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) {
+  .product-card-wrapper :deep(*) { transition: none !important; animation: none !important; }
+  .product-card-link:active .product-card { transform: none; }
+}
 </style>

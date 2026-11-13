@@ -36,4 +36,15 @@ describe('mobile bottom navigation', () => {
     expect(wrapper.emitted('openAccount')).toHaveLength(1)
     expect(mountNav().find('.badge').exists()).toBe(false)
   })
+
+  it('restarts the badge pulse when the pulse key changes', async () => {
+    route.path = '/'
+    const wrapper = mountNav(3)
+    expect(wrapper.get('.badge').classes()).not.toContain('badge--pulse')
+    await wrapper.setProps({ pulseKey: 1 })
+    const badge = wrapper.get('.badge').element
+    expect(wrapper.get('.badge').classes()).toContain('badge--pulse')
+    await wrapper.setProps({ pulseKey: 2 })
+    expect(wrapper.get('.badge').element).not.toBe(badge)
+  })
 })

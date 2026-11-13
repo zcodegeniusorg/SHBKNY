@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
 
 export default defineNuxtConfig({
+  experimental: { viewTransition: true },
 
   components: [
     { path: '~/components', pathPrefix: false },

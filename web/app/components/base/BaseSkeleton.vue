@@ -3,7 +3,7 @@
     <VSkeletonLoader
       :type="skeletonType"
       :loading="true"
-      class="ma-4"
+      class="ma-4 shk-skeleton"
     />
   </VCard>
 </template>
@@ -33,3 +33,20 @@ const skeletonType = computed(() => {
   return base[props.type]
 })
 </script>
+
+<style scoped>
+.shk-skeleton :deep(.v-skeleton-loader__bone) {
+  position: relative;
+  overflow: hidden;
+  background: #F7F9FA;
+}
+.shk-skeleton :deep(.v-skeleton-loader__bone::after) {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #EEF2F5;
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.2s linear infinite;
+}
+@keyframes skeleton-sweep { to { transform: translateX(100%); } }
+</style>
