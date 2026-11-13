@@ -98,7 +98,7 @@
 
         <div class="text-center text-body-2">
           <span class="text-slate-600">ليس لديك حساب؟ </span>
-          <NuxtLink to="/register" class="link-primary font-weight-semibold">أنشئ حسابًا مجانًا</NuxtLink>
+          <NuxtLink :to="{ path: '/register', query: route.query.redirect ? { redirect: route.query.redirect } : {} }" class="link-primary font-weight-semibold">أنشئ حسابًا مجانًا</NuxtLink>
         </div>
       </div>
     </div>
@@ -106,6 +106,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeRedirect } from '~/utils/safe-redirect'
 import { useAuthStore } from '~/stores/auth'
 import { useAuth } from '~/composables/useAuth'
 import { ADMIN_ROLE_NAMES } from '~/utils/admin-access'
@@ -145,7 +146,7 @@ async function submit() {
   submitting.value = true
   try {
     await store.login({ identifier: form.identifier, password: form.password })
-    const redirectQuery = typeof route.query.redirect === 'string' ? route.query.redirect : null
+    const redirectQuery = safeRedirect(route.query.redirect)
     const isAdmin = ADMIN_ROLE_NAMES.includes(store.user?.role ?? '')
     const isMerchant = store.user?.role === 'store'
     const defaultPath = isAdmin ? '/admin' : isMerchant ? '/account/store' : '/'

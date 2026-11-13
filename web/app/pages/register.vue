@@ -152,6 +152,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeRedirect } from '~/utils/safe-redirect'
 import { useAuthStore } from '~/stores/auth'
 import { useAuth } from '~/composables/useAuth'
 import { api } from '~/utils/http'
@@ -163,6 +164,7 @@ definePageMeta({ layout: false, middleware: ['guest'] })
 useHead({ title: 'إنشاء حساب — شبكني' })
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuth()
 const store = useAuthStore()
 
@@ -211,7 +213,7 @@ async function submit() {
 
   submitting.value = true
   try {
-    await store.register({
+    const otp = await store.register({
       name: form.name.trim(),
       email: form.email.trim() || undefined,
       phone: form.phone.trim() || undefined,
@@ -223,6 +225,10 @@ async function submit() {
         consent_type: agreements[p.key] === false ? 'rejection' : 'agreement',
       })),
     })
+    if (otp === null) {
+      await router.push(safeRedirect(route.query.redirect) ?? '/')
+      return
+    }
     await router.push('/verify-otp')
   } catch (error) {
     const mapped = auth.toError(error)
