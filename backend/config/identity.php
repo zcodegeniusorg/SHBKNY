@@ -16,6 +16,7 @@ return [
         'max_attempts' => (int) env('IDENTITY_OTP_MAX_ATTEMPTS', 5),
         'resend_cooldown' => (int) env('IDENTITY_OTP_RESEND_COOLDOWN', 60),
         'digest' => 'sha256',
+        'daily_cap' => (int) env('IDENTITY_OTP_DAILY_CAP', 10),
     ],
 
     /*
