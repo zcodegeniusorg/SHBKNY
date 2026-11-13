@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import ProductPage from '../../app/pages/products/[public_id].vue'
 import { mountWithVuetify } from '../helpers/mount'
 
-const { add } = vi.hoisted(() => ({ add: vi.fn().mockResolvedValue(undefined) }))
-vi.mock('~/stores/auth', () => ({ useAuthStore: () => ({ isAuthenticated: true }) }))
+const { add, push } = vi.hoisted(() => ({ add: vi.fn().mockResolvedValue(undefined), push: vi.fn() }))
+vi.mock('~/stores/auth', () => ({ useAuthStore: () => ({ isAuthenticated: false }) }))
 vi.mock('~/stores/cart', () => ({ useCartStore: () => ({ add }) }))
 vi.mock('vue-router', () => ({
   useRoute: () => ({ params: { public_id: 'product-1' }, fullPath: '/products/product-1' }),
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
 }))
 
 afterEach(() => { vi.unstubAllGlobals(); add.mockClear() })
@@ -74,6 +74,7 @@ describe('Product page options and purchase', () => {
     await wrapper.find('.product-cta').trigger('click')
     await flushPromises()
     expect(add).toHaveBeenCalledWith({ productId: 1, variantId: 2, quantity: 1 })
+    expect(push).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 })

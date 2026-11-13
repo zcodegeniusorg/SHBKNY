@@ -21,23 +21,12 @@
     <VDivider />
 
     <ClientOnly>
-      <!-- غير مسجّل: الحساب الإجباري للإضافة -->
-      <div v-if="!authStore.isAuthenticated" class="cart-pane-gate">
-        <BaseEmptyState
-          icon="mdi-lock-outline"
-          title="سجّل دخولك أولًا"
-          text="السلة مرتبطة بحسابك — يُرجى تسجيل الدخول لمتابعة التسوق."
-          action-text="تسجيل الدخول"
-          @action="goLogin"
-        />
-      </div>
-
-      <div v-else-if="cartStore.loading && cartStore.cart === null" class="cart-pane-body">
+      <div v-if="cartStore.loading && cartStore.cart === null" class="cart-pane-body">
         <BaseSkeleton type="list" :lines="4" class="mx-3 mt-4" />
         <BaseSkeleton type="card" :lines="2" class="mx-3 mt-3" />
       </div>
 
-      <div v-else-if="cartStore.isEmpty" class="cart-pane-body">
+      <div v-else-if="cartStore.isEmpty && !cartStore.unavailable.length" class="cart-pane-body">
         <BaseEmptyState
           icon="mdi-cart-off"
           title="سلتك فارغة"
@@ -59,6 +48,10 @@
         </div>
 
         <div class="cart-groups">
+          <div v-for="line in cartStore.unavailable" :key="`${line.product_id}:${line.variant_id}`" class="cart-group">
+            <span>المنتج {{ line.product_id }}: {{ unavailableReason(line.reason) }}</span>
+            <VBtn variant="text" color="error" @click="cartStore.removeUnavailable(line)">إزالة</VBtn>
+          </div>
           <div v-for="group in cartStore.stores" :key="group.id" class="cart-group">
             <NuxtLink :to="`/stores/${group.slug}`" class="cart-group-store text-decoration-none" @click="cartStore.closeDrawer()">
               <VIcon size="16" class="cart-group-store-icon">mdi-storefront-outline</VIcon>
@@ -156,7 +149,7 @@
     </ClientOnly>
 
     <template #append>
-      <div v-if="authStore.isAuthenticated && !cartStore.isEmpty" class="cart-drawer-footer">
+      <div v-if="!cartStore.isEmpty" class="cart-drawer-footer">
         <div class="cart-drawer-total d-flex justify-space-between align-center">
           <span class="text-subtitle-2 font-weight-semibold text-slate-600">الإجمالي</span>
           <span class="text-h6 font-weight-bold text-primary">
@@ -164,11 +157,11 @@
           </span>
         </div>
         <BaseButton
-          label="إتمام الشراء"
+          :label="authStore.isAuthenticated ? 'إتمام الشراء' : 'أكمل الشراء'"
           color="accent"
           block
-          :disabled="true"
-          title="يُتاح في النطاق 3.2 (Checkout)"
+          :to="authStore.isAuthenticated ? '/checkout' : '/login?redirect=/checkout'"
+          @click="cartStore.closeDrawer()"
           class="mt-2"
         />
         <NuxtLink to="/cart" class="text-decoration-none" @click="cartStore.closeDrawer()">
@@ -185,23 +178,16 @@ import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
 import { displayPrice } from '~/utils/money'
 import { mapFetchError } from '~/utils/http'
+import { unavailableReason } from '~/utils/guest-cart'
 
 const router = useRouter()
-const route = useRoute()
 const authStore = useAuthStore()
 const cartStore = useCartStore()
 const assetUrl = useAssetUrl()
 
 onMounted(() => {
-  if (authStore.isAuthenticated) {
-    cartStore.refresh().catch(() => {})
-  }
+  cartStore.refresh().catch(() => {})
 })
-
-function goLogin(): void {
-  cartStore.closeDrawer()
-  router.push({ path: '/login', query: { redirect: route.fullPath } })
-}
 
 function goStores(): void {
   cartStore.closeDrawer()

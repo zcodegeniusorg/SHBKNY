@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useCartStore } from '../../app/stores/cart'
 
-const { api } = vi.hoisted(() => ({ api: vi.fn() }))
+const { api, auth } = vi.hoisted(() => ({ api: vi.fn(), auth: { isAuthenticated: true } }))
+vi.mock('~/stores/auth', () => ({ useAuthStore: () => auth }))
 vi.mock('~/utils/http', () => ({
   api,
   mapFetchError: () => ({ message: 'failed' }),
@@ -12,6 +13,8 @@ describe('cart add feedback', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     api.mockReset()
+    auth.isAuthenticated = true
+    localStorage.clear()
   })
 
   it('sets lastAddedAt after a successful add and refresh', async () => {

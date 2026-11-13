@@ -18,7 +18,7 @@
         </div>
 
         <BaseEmptyState
-          v-else-if="cartStore.isEmpty"
+          v-else-if="cartStore.isEmpty && !cartStore.unavailable.length"
           icon="mdi-cart-off"
           title="سلتك فارغة"
           text="لا توجد عناصر بعد — تصفّح المتاجر والمنتجات لتبدأ التسوق."
@@ -28,6 +28,10 @@
         />
 
         <template v-else>
+          <BaseCard v-for="line in cartStore.unavailable" :key="`${line.product_id}:${line.variant_id}`" class="pa-5 mb-4">
+            <span>المنتج {{ line.product_id }}: {{ unavailableReason(line.reason) }}</span>
+            <VBtn variant="text" color="error" @click="cartStore.removeUnavailable(line)">إزالة</VBtn>
+          </BaseCard>
           <div v-if="cartStore.error" class="mb-4">
             <BaseAlert
               :model-value="true"
@@ -157,11 +161,11 @@
           </div>
 
           <BaseButton
-            label="إتمام الشراء"
+            :label="authStore.isAuthenticated ? 'إتمام الشراء' : 'أكمل الشراء'"
             color="accent"
             block
             class="mt-4"
-            to="/checkout"
+            :to="authStore.isAuthenticated ? '/checkout' : '/login?redirect=/checkout'"
           />
           <p class="text-caption text-slate-500 text-center mt-2 mb-0">
             سيُوزَّع طلبك على المتاجر المعنية ويُحسب الشحن عند التأكيد.
@@ -175,6 +179,8 @@
 <script setup lang="ts">
 import { variantAttributeLabel } from '~/utils/variants'
 import { useCartStore } from '~/stores/cart'
+import { useAuthStore } from '~/stores/auth'
+import { unavailableReason } from '~/utils/guest-cart'
 import { displayPrice } from '~/utils/money'
 import { mapFetchError } from '~/utils/http'
 
@@ -182,6 +188,7 @@ definePageMeta({})
 
 const router = useRouter()
 const cartStore = useCartStore()
+const authStore = useAuthStore()
 const assetUrl = useAssetUrl()
 const clearing = ref(false)
 

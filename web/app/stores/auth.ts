@@ -62,7 +62,8 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const cart = useCartStore()
       cart.reset()
-      cart.refresh().catch(() => {})
+      // ما أضافه الزائر قبل الدخول يُنقل إلى سلة حسابه، ثم تُحدَّث السلة (#71)
+      cart.mergeGuestCart().catch(() => cart.refresh().catch(() => {}))
     } catch {
       /* خارج سياق بينيا — تُقلَّع السلة لاحقًا عند فتحها */
     }

@@ -300,13 +300,10 @@ import { api } from '~/utils/http'
 import type { Product, ProductVariant } from '~/types/products'
 import { displayPrice } from '~/utils/money'
 import { absoluteAsset, absoluteUrl, ldBreadcrumb, ldProduct } from '~/utils/seo'
-import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
 
 const route = useRoute()
-const router = useRouter()
 const publicId = route.params.public_id as string
-const authStore = useAuthStore()
 const cartStore = useCartStore()
 
 const { data, status, error } = await useAsyncData(`product-${publicId}`, async () => {
@@ -428,11 +425,6 @@ function variantLabel(variant: ProductVariant): string {
 
 async function addToCart(): Promise<void> {
   if (cannotAddToCart.value || adding.value) return
-  if (!authStore.isAuthenticated) {
-    await router.push({ path: '/login', query: { redirect: route.fullPath } })
-    return
-  }
-
   adding.value = true
   try {
     await cartStore.add({
