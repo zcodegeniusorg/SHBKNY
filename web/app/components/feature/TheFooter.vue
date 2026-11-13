@@ -1,32 +1,5 @@
 <template>
   <footer class="shk-footer text-on-primary">
-    <!-- Newsletter / Top Footer Section -->
-    <div class="footer-top">
-      <VContainer :max-width="'var(--shk-container-max-width)'" class="py-10">
-        <VRow align="center" justify="space-between">
-          <VCol cols="12" md="6" class="text-center text-md-start">
-            <h3 class="text-h4 font-weight-bold mb-2">ابقى على اطلاع دائماً</h3>
-            <p class="text-body-1 opacity-80">انضم إلى نشرتنا البريدية لتصلك أحدث العروض والمنتجات</p>
-          </VCol>
-          <VCol cols="12" md="6">
-            <div class="newsletter-form d-flex ga-2">
-              <BaseTextField
-                placeholder="أدخل بريدك الإلكتروني"
-                variant="solo"
-                density="comfortable"
-                hide-details
-                rounded="pill"
-                class="newsletter-input flex-grow-1"
-              />
-              <VBtn color="accent" height="48" rounded="pill" class="px-6 font-weight-bold" elevation="2">
-                اشترك الآن
-              </VBtn>
-            </div>
-          </VCol>
-        </VRow>
-      </VContainer>
-    </div>
-
     <!-- Main Footer Links -->
     <VContainer :max-width="'var(--shk-container-max-width)'" class="py-12">
       <VRow class="align-start">

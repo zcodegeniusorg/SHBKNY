@@ -64,6 +64,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatNumber } from '~/utils/numbers'
 import type { InfluencerCardRef } from '~/types/influencer'
 import { INFLUENCER_NICHE_LABEL } from '~/utils/influencers'
 
@@ -108,12 +109,12 @@ function formatCount(value: number | undefined): string {
   const n = value ?? 0
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'م'
   if (n >= 1_000) return (n / 1_000).toFixed(1) + 'ك'
-  return new Intl.NumberFormat('ar-EG').format(n)
+  return formatNumber(n)
 }
 
 function formatRate(value: number | undefined): string {
   if (!value) return '—'
-  return `${new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 1 }).format(value)}٪`
+  return `${formatNumber(value, { maximumFractionDigits: 1 })}٪`
 }
 </script>
 

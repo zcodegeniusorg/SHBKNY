@@ -247,4 +247,7 @@ watch(smAndDown, () => measure())
   color: var(--shk-color-accent);
   text-align: center;
 }
+@media (max-width: 839.98px) {
+  .shk-scroller-btn { display: none; }
+}
 </style>

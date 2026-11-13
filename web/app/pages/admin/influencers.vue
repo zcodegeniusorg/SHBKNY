@@ -481,6 +481,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatNumber as formatWesternNumber } from '~/utils/numbers'
 import { ref, reactive, onMounted } from 'vue'
 import { useAdmin } from '~/composables/useAdmin'
 import { api, mapFetchError } from '~/utils/http'
@@ -741,7 +742,7 @@ function nicheTitle(niche: string) {
 }
 
 function formatNumber(value: number) {
-  return new Intl.NumberFormat('ar-SA').format(value ?? 0)
+  return formatWesternNumber(value ?? 0)
 }
 
 function formatDate(dateStr?: string | null) {

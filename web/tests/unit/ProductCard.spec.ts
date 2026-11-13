@@ -8,6 +8,19 @@ vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 const global = { stubs: { NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } } }
 
 describe('ProductCard prices', () => {
+  it('shows only the discount badge for deals and preserves new-arrival badges', () => {
+    const product = productFromBrief({ id: 1, name: 'Sale', slug: 'sale', price: 30, stock: 1, discount_percent: 20 })
+    const wrapper = mountWithVuetify(ProductCard, { props: { product, badge: 'عرض اليوم' }, global })
+    expect(wrapper.find('.product-badge--section').exists()).toBe(false)
+    expect(wrapper.find('.product-badge--discount').text()).toContain('خصم 20%')
+    expect(wrapper.find('.product-promoters').exists()).toBe(false)
+    expect(wrapper.find('.product-details-btn').exists()).toBe(false)
+    wrapper.unmount()
+    const arrival = mountWithVuetify(ProductCard, { props: { product, badge: 'جديد', badgeTone: 'info' }, global })
+    expect(arrival.find('.product-badge--section').text()).toContain('جديد')
+    arrival.unmount()
+  })
+
   it.each(['KWD', 'USD'])('renders the API previous major price in %s', (currency) => {
     const product = {
       ...productFromBrief({ id: 1, name: 'Sale', slug: 'sale', price: '30.000', stock: 1, currency }),

@@ -76,7 +76,8 @@ const chevronIcon = computed(() => (language.value === 'en' ? 'mdi-chevron-right
 .section-heading-subtitle {
   font-size: 0.95rem;
   color: var(--shk-color-slate-500);
-  margin: 0.25rem 0 0 1.5rem; /* indent to align with title */
+  margin: 0.25rem 0 0;
+  margin-inline-start: 1.5rem; /* indent to align with title */
   line-height: 1.5;
 }
 
@@ -123,5 +124,8 @@ const chevronIcon = computed(() => (language.value === 'en' ? 'mdi-chevron-right
   height: 20px;
   border-radius: 50%;
   background: rgba(0, 160, 187, 0.1);
+}
+@media (max-width: 839.98px) {
+  .section-heading-title { font-size: 1.25rem; }
 }
 </style>

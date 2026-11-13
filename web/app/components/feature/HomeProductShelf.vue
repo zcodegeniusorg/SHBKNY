@@ -5,8 +5,6 @@
         v-for="(product, index) in products"
         :key="product.public_id || product.id"
         class="home-box-item"
-        data-aos="fade-right"
-        :data-aos-delay="index * 100"
       >
         <ProductCard :product="product" :badge="badge" :badge-tone="badgeTone" />
       </div>

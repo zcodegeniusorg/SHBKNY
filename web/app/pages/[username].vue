@@ -170,6 +170,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatNumber } from '~/utils/numbers'
 import { api, canonicalRedirectFrom, mapFetchError } from '~/utils/http'
 import type { InfluencerPublic } from '~/types/influencer'
 import { INFLUENCER_NICHE_LABEL, USERNAME_PATTERN } from '~/utils/influencers'
@@ -300,12 +301,12 @@ const joinedLabel = computed(() => {
 })
 
 function formatCount(value: number): string {
-  return new Intl.NumberFormat('ar-EG').format(value ?? 0)
+  return formatNumber(value ?? 0)
 }
 
 function formatRate(value: number): string {
   if (!value) return '—'
-  return `${new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 1 }).format(value)}٪`
+  return `${formatNumber(value, { maximumFractionDigits: 1 })}٪`
 }
 
 async function share() {

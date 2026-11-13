@@ -43,6 +43,28 @@ beforeEach(function () {
     Http::fake($responses);
 });
 
+test('demo compare-at repair is scoped, dry-run by default and idempotent', function () {
+    $catalog = require database_path('seeders/demo/catalog.php');
+    $entry = $catalog['stores'][0];
+    $owner = User::factory()->create(['email' => 'merchant1@shbkny.demo']);
+    $store = Store::create(['user_id' => $owner->id, 'slug' => $entry['slug'], 'name' => $entry['name']]);
+    $product = $store->products()->create(['name' => $entry['products'][0][0], 'slug' => $entry['slug'].'-1', 'price_minor' => 10000, 'price_prev_minor' => 12000]);
+    $variant = $product->variants()->create(['attributes' => ['size' => 'M'], 'price_minor' => 10000]);
+    $different = $product->variants()->create(['attributes' => ['size' => 'L'], 'price_minor' => 11000]);
+    $existing = $product->variants()->create(['attributes' => ['size' => 'S'], 'price_minor' => 10000, 'price_prev_minor' => 13000]);
+    $other = $store->products()->create(['name' => 'Other', 'slug' => 'other', 'price_minor' => 10000, 'price_prev_minor' => 12000]);
+    $unrelated = $other->variants()->create(['attributes' => [], 'price_minor' => 10000]);
+
+    $this->artisan('shbkny:repair-demo-compare-at')->expectsOutputToContain('matched: 1; updated: 0; mode: dry-run')->assertSuccessful();
+    expect($variant->fresh()->price_prev_minor)->toBeNull();
+    $this->artisan('shbkny:repair-demo-compare-at', ['--apply' => true])->expectsOutputToContain('matched: 1; updated: 1')->assertSuccessful();
+    expect($variant->fresh()->price_prev_minor)->toBe(12000)
+        ->and($different->fresh()->price_prev_minor)->toBeNull()
+        ->and($existing->fresh()->price_prev_minor)->toBe(13000)
+        ->and($unrelated->fresh()->price_prev_minor)->toBeNull();
+    $this->artisan('shbkny:repair-demo-compare-at', ['--apply' => true])->expectsOutputToContain('matched: 0; updated: 0')->assertSuccessful();
+});
+
 test('DemoDataSeeder refuses to run without the explicit config flag', function () {
     config(['app.demo_data_allowed' => false]);
 
@@ -105,6 +127,11 @@ test('DemoDataSeeder creates a complete Kuwait marketplace through commerce acti
             : ($product->variants->count() - 1) * 12 + 2;
         expect($product->stock)->toBe($initialStock - $sold);
         foreach ($product->variants as $index => $variant) {
+            if ($variant->price_minor === $product->price_minor) {
+                expect($variant->pricePrev())->toBe($product->pricePrev());
+            } else {
+                expect($variant->pricePrev())->toBeNull();
+            }
             $consumed = DB::table('order_items')->join('sub_orders', 'sub_orders.id', '=', 'order_items.sub_order_id')
                 ->where('product_variant_id', $variant->id)->where('sub_orders.status', '!=', 'cancelled')->sum('quantity');
             expect($variant->stock)->toBe(($index === $product->variants->count() - 1 ? 2 : 12) - $consumed);

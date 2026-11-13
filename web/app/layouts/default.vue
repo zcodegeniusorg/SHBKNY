@@ -3,7 +3,7 @@
     <VAppBar elevation="0" class="shk-header" color="primary" :height="128">
       <div class="header-top">
         <VContainer fluid class="header-top-inner px-4 px-xl-12">
-          <VAppBarNavIcon v-if="!isDesktopNav" class="text-white" :aria-label="'القائمة'" @click="drawer = true" />
+          <VAppBarNavIcon v-if="!isDesktopNav" class="text-white d-none d-md-flex" :aria-label="'القائمة'" @click="drawer = true" />
 
           <NuxtLink to="/" :prefetch="false" class="app-brand" :aria-label="'شبكني — الرئيسية'">
             <span class="brand-lockup">
@@ -100,15 +100,8 @@
             </VBtn>
           </div>
 
-          <div class="mobile-cart d-md-none">
-            <VBtn icon variant="text" class="text-white" :aria-label="'السلة'" :title="'السلة'" @click="openCart">
-              <VBadge :content="cartStore.productsCount" :model-value="cartStore.productsCount > 0" color="secondary">
-                <VIcon icon="mdi-cart-outline" />
-              </VBadge>
-            </VBtn>
-          </div>
 
-          <div class="auth-area d-flex align-center ms-2">
+          <div class="auth-area d-none d-md-flex align-center ms-2">
             <ClientOnly>
               <template v-if="authStore.isAuthenticated">
                 <VMenu location="bottom end">
@@ -228,6 +221,7 @@
 
       <div class="header-bottom">
         <VContainer fluid class="header-bottom-inner px-4 px-xl-12">
+          <VAppBarNavIcon class="text-white d-md-none" aria-label="القائمة" @click="drawer = true" />
           <div class="header-search w-100 flex-grow-1 d-flex justify-center">
             <BaseTextField
               v-model="query"
@@ -242,6 +236,13 @@
               @keyup.enter="submitSearch"
               @update:model-value="onQueryChange"
             />
+          </div>
+          <div class="mobile-cart d-md-none">
+            <VBtn icon variant="text" class="text-white" aria-label="السلة" title="السلة" @click="openCart">
+              <VBadge :content="cartStore.productsCount" :model-value="cartStore.productsCount > 0" color="secondary">
+                <VIcon icon="mdi-cart-outline" />
+              </VBadge>
+            </VBtn>
           </div>
         </VContainer>
       </div>
@@ -750,7 +751,6 @@ function onQueryChange(value: string | number | null | undefined) {
 
 /* Navigation links */
 .nav-links {
-  display: flex;
   justify-content: center;
   gap: 0.5rem;
 }
@@ -851,5 +851,11 @@ function onQueryChange(value: string | number | null | undefined) {
   cursor: pointer;
   font-size: var(--shk-font-size-base);
   font-family: inherit;
+}
+.mobile-cart { flex-shrink: 0; }
+@media (max-width: 839.98px) {
+  .shk-header { top: -64px !important; }
+  .header-top-inner { justify-content: center; }
+  .header-search { min-width: 0; margin-inline: 0; }
 }
 </style>

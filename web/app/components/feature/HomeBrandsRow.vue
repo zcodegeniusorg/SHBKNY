@@ -11,8 +11,6 @@
         v-for="(brand, index) in brands"
         :key="brand.id"
         class="home-box-item"
-        data-aos="fade-up"
-        :data-aos-delay="index * 100"
       >
         <NuxtLink :to="`/products?brand=${brand.slug}`" class="brand-link">
           <BaseCard class="brand-chip">

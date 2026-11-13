@@ -28,8 +28,6 @@
         v-for="(campaign, index) in campaigns"
         :key="campaign.id"
         class="campaign-item"
-        data-aos="flip-right"
-        :data-aos-delay="index * 100"
       >
         <div class="campaign-card">
           <div class="campaign-header">

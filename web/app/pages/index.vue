@@ -138,8 +138,6 @@
             v-for="(product, index) in productListFromSection(section)"
             :key="product.public_id || product.id"
             class="home-box-item"
-            data-aos="zoom-in"
-            :data-aos-delay="index * 100"
           >
             <ProductCard :product="product" />
           </div>
@@ -155,7 +153,7 @@ import { useDisplay } from 'vuetify'
 import { mapFetchError } from '~/utils/http'
 import { useHomeStore } from '~/stores/home'
 import { useAuthStore } from '~/stores/auth'
-import { absoluteUrl, ldOrganization, ldWebSite } from '~/utils/seo'
+import { absoluteAsset, absoluteUrl, ldOrganization, ldWebSite } from '~/utils/seo'
 import { isAdminRole } from '~/utils/admin-access'
 import { excludeSections, findSection, productListFromSection, REDESIGNED_SECTION_TYPES } from '~/utils/home-items'
 
@@ -163,7 +161,7 @@ const DEFAULT_SUBTITLES: Partial<Record<HomeSectionType, string>> = {
   categories: 'كل تصنيفات التسوّق في مكان واحد',
   featured_stores: 'متاجر موثوقة ومقيّمة من مجتمع شبكني',
   popular_products: 'الأكثر بحثًا هذا الأسبوع',
-  offers: 'خصومات محدودة بوقت — بادر بالشراء',
+  offers: 'أفضل الخصومات من متاجر الكويت',
   new_products: 'أحدث المنتجات على المنصة',
   best_sellers: 'اختارها عملاؤنا أكثر من غيرها',
   recommended: 'اختيارات بناءً على اهتماماتك',
@@ -178,12 +176,16 @@ const canBecomeMerchant = computed(
   () => !authStore.user || (!isAdminRole(authStore.user.role) && authStore.user.role !== 'store'),
 )
 
+const homeStore = useHomeStore()
+
 useSeoMeta({
   title: 'شبكني — SHBKNY',
   description: 'منصة شبكني — كل ما تحتاجه من متاجر موثوقة في مكان واحد: وصل، ادفع بأمان، قيّم تجربتك، واكسب النقاط مع كل عملية شراء.',
   ogTitle: 'شبكني — SHBKNY',
   ogDescription: 'تسوّق من المتاجر الموثوقة في الكويت والمنطقة بثقة وأمان.',
   ogType: 'website',
+  ogImage: () => homeStore.banners[0]?.image_desktop ? absoluteAsset(homeStore.banners[0].image_desktop, config.public.apiBase) : undefined,
+  ogImageAlt: () => homeStore.banners[0]?.name_ar || homeStore.banners[0]?.name_en || 'شبكني — تسوّق من متاجر الكويت في مكان واحد',
 })
 
 useHead({
@@ -193,7 +195,6 @@ useHead({
   ],
 })
 
-const homeStore = useHomeStore()
 const { pending, error, refresh } = await useAsyncData('home', () => homeStore.fetchHome(), { lazy: true })
 
 /**
@@ -251,7 +252,7 @@ const featuresTitle = computed(() => featuresSection.value?.title?.trim() || 'م
 const featuresSubtitle = computed(() => sectionSubtitleOf(featuresSection.value) || 'مزايا تجعل تجربة تسوّقك أذكى وأسهل')
 
 /** البانر الرابع: البانرات 1–3 للـHero، والرابع شريط عريض بين الأقسام. */
-const wideBanners = computed(() => homeStore.banners.slice(1))
+const wideBanners = computed(() => homeStore.banners.slice(3))
 
 /** الأقسام التي لم تستهلكها مكوّنات الـRedesign (أنواع جديدة يضبطها الأدمن). */
 const fallbackSections = computed(() =>
@@ -284,9 +285,9 @@ const heroBanner = computed(() => homeStore.banners[0] ?? null)
 const FALLBACK_TILES: HomeHeroTile[] = [
   {
     key: 'fallback-shipping',
-    title: 'توصيل مجاني للطلبات فوق 500 ج.م',
-    text: 'توصيل سريع إلى باب منزلك خلال أقرب وقت.',
-    icon: 'mdi-truck-fast-outline',
+    title: 'متاجر كويتية موثوقة',
+    text: 'تسوّق من متاجر محلية في مكان واحد.',
+    icon: 'mdi-storefront-outline',
   },
   {
     key: 'fallback-points',

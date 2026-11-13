@@ -1,7 +1,8 @@
 <template>
   <div class="home-hero">
+    <h1 v-if="banner" class="hero-sr-only">شبكني — تسوّق من متاجر الكويت في مكان واحد</h1>
     <!-- قائمة التصنيفات الجانبية (Desktop) -->
-    <aside v-if="categories.length" class="home-hero-nav d-none d-lg-block" data-aos="fade-right" data-aos-duration="1000">
+    <aside v-if="categories.length" class="home-hero-nav d-none d-lg-block">
       <NuxtLink to="/categories" class="home-hero-nav-head">
         <VIcon icon="mdi-view-grid-outline" size="18" class="me-2" />
         كل التصنيفات
@@ -17,7 +18,7 @@
     </aside>
 
     <!-- البانر الرئيسي -->
-    <div class="home-hero-main" data-aos="zoom-out" data-aos-duration="1000">
+    <div class="home-hero-main">
       <BannerSlider v-if="banner" :banners="[banner]" contained />
       <div v-else class="home-hero-fallback">
         <div class="home-hero-fallback-badge">
@@ -58,8 +59,6 @@
         v-bind="tile.link ? { href: tile.link, 'aria-label': tile.title } : {}"
         class="hero-tile"
         :class="{ 'hero-tile--link': tile.link, 'hero-tile--image': tile.image }"
-        data-aos="fade-left"
-        :data-aos-delay="index * 150"
       >
         <VImg v-if="tile.image" :src="tile.image" :alt="tile.title" cover class="hero-tile-media" />
         <div v-if="tile.image" class="hero-tile-scrim" />
@@ -334,5 +333,16 @@ function categoryLink(item: { slug: string }): string {
   opacity: 0.85;
   max-width: 52ch;
   margin: 0;
+}
+.hero-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 </style>

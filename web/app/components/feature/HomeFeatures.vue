@@ -5,8 +5,6 @@
         v-for="(feature, index) in features"
         :key="feature.key || index"
         class="features-item"
-        data-aos="zoom-in"
-        :data-aos-delay="index * 100"
       >
         <BaseCard class="feature-card h-100">
           <span class="feature-icon">

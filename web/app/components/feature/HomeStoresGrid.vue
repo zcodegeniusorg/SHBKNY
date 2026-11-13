@@ -5,8 +5,6 @@
         v-for="(store, index) in stores" 
         :key="store.slug || store.id" 
         class="stores-grid-item"
-        data-aos="zoom-in-up"
-        :data-aos-delay="index * 100"
       >
         <StoreCard :store="store" view-mode="grid" />
       </div>

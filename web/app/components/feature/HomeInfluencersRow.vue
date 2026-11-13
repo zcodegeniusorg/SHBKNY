@@ -21,8 +21,6 @@
         v-for="(influencer, index) in influencers"
         :key="influencer.public_id"
         class="influencer-item"
-        data-aos="flip-left"
-        :data-aos-delay="index * 100"
       >
         <InfluencerCard :influencer="influencer" />
       </div>

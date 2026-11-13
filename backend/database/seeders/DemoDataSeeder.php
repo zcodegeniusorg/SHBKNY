@@ -134,7 +134,10 @@ final class DemoDataSeeder extends Seeder
 
                 foreach ($entry['products'] as $productIndex => $row) {
                     [$name, $group, $price, $imageIndexes] = $row;
-                    $variants = $this->variants($group, $price, $catalog['variants']);
+                    $pricePrev = $productIndex % 3 === 0 ? Money::toMajor(Money::toMinor($price) + Money::toMinor($catalog['compare_at_extra'])) : null;
+                    $variants = array_map(fn (array $variant) => [
+                        ...$variant, 'price_prev' => Money::toMinor($variant['price']) === Money::toMinor($price) ? $pricePrev : null,
+                    ], $this->variants($group, $price, $catalog['variants']));
                     $files = [];
                     foreach ($imageIndexes as $imageIndex) {
                         if ($file = $this->download($this->images[$group][$imageIndex]['url'])) {
@@ -146,7 +149,7 @@ final class DemoDataSeeder extends Seeder
                         'short_description' => $catalog['groups'][$group][1],
                         'full_description' => $catalog['groups'][$group][1],
                         'price' => $price,
-                        'price_prev' => $productIndex % 3 === 0 ? Money::toMajor(Money::toMinor($price) + Money::toMinor($catalog['compare_at_extra'])) : null,
+                        'price_prev' => $pricePrev,
                         'stock' => $variants === [] ? ($productIndex === 9 ? 3 : 35) : array_sum(array_column($variants, 'stock')),
                         'stock_alert' => 5, 'category_id' => $categories[$group]->id,
                         'brand_id' => $brands[$row[4] ?? $entry['brand']] ?? null,

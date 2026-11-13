@@ -42,6 +42,7 @@ export function productFromHomeItem(item: HomeItem): Product | null {
     name: product.name,
     price: product.price,
     price_minor: product.price_minor,
+    price_prev: product.price_prev,
     price_prev_minor: product.price_prev_minor,
     discount_percent: product.discount_percent,
     currency: product.currency,

@@ -99,6 +99,10 @@ defineOptions({ name: 'HomeSectionBox' })
     padding: var(--shk-space-md) var(--shk-space-sm);
   }
 }
+@media (max-width: 839.98px) {
+  .home-box-head { flex-direction: column; align-items: stretch; }
+  .home-box-heading, .home-box-aside { width: 100%; }
+}
 </style>
 
 <style>

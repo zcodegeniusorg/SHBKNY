@@ -44,7 +44,7 @@ describe('HomeDealsSection', () => {
     const wrapper = mountDeals({})
 
     expect(wrapper.find('.section-heading-title').text()).toBe('عروض اليوم')
-    expect(wrapper.find('.section-heading-subtitle').text()).toBe('خصومات محدودة بوقت — بادر بالشراء')
+    expect(wrapper.find('.section-heading-subtitle').text()).toBe('أفضل الخصومات من متاجر الكويت')
   })
 
   it('uses the admin title, subtitle and more-link when provided', () => {
@@ -55,12 +55,8 @@ describe('HomeDealsSection', () => {
     expect(wrapper.find('a[href="/products?sort=offers"]').exists()).toBe(true)
   })
 
-  it('renders a countdown that ends at the end of the day by default', () => {
-    const wrapper = mountDeals({})
-
-    const countdown = wrapper.findComponent(HomeCountdown)
-    expect(countdown.exists()).toBe(true)
-    expect(countdown.props('endsAt')).toBeNull()
+  it('does not render a countdown without an API end date', () => {
+    expect(mountDeals({}).findComponent(HomeCountdown).exists()).toBe(false)
   })
 
   it('renders one product card per product with the deal badge', () => {

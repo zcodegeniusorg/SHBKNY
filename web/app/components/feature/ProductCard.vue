@@ -22,7 +22,7 @@
 
           <!-- شارة القسم (عروض اليوم / جديد) -->
           <div
-            v-if="badge"
+            v-if="showSectionBadge"
             class="product-badge product-badge--section"
             :class="`product-badge--${badgeTone}`"
           >
@@ -34,7 +34,7 @@
           <div
             v-if="(product.discount_percent ?? 0) > 0"
             class="product-badge product-badge--discount"
-            :class="{ 'product-badge--stacked': badge }"
+            :class="{ 'product-badge--stacked': showSectionBadge }"
           >
             <VIcon size="11" class="me-0.5">mdi-tag</VIcon>
             خصم {{ product.discount_percent }}%
@@ -78,8 +78,8 @@
             </span>
           </div>
 
-          <!-- المشاهير المروجين (مساحة محجوزة لتوحيد طول الكروت) -->
-          <div class="product-promoters d-flex align-center mt-3 pt-3 border-t" style="min-height: 45px;">
+          <!-- المشاهير المروجين -->
+          <div v-if="product.promoters?.length" class="product-promoters d-flex align-center mt-3 pt-3 border-t">
             <template v-if="product.promoters && product.promoters.length > 0">
               <span class="text-caption text-slate-500 me-2" style="font-size: 10px !important;">ينصح به:</span>
               <div class="d-flex align-center flex-wrap ga-1">
@@ -107,16 +107,6 @@
               </div>
             </template>
           </div>
-
-          <!-- زر التفاصيل — يفتح صفحة المنتج -->
-          <button
-            class="product-details-btn"
-            aria-label="عرض التفاصيل"
-            @click.prevent.stop="goToProduct"
-          >
-            <VIcon size="16" class="me-1">mdi-eye-outline</VIcon>
-            <span>التفاصيل</span>
-          </button>
         </div>
       </div>
     </NuxtLink>
@@ -142,7 +132,7 @@ const props = withDefaults(
   },
 )
 
-const router = useRouter()
+const showSectionBadge = computed(() => props.badge && (props.badgeTone !== 'discount' || (props.product.discount_percent ?? 0) <= 0))
 
 const assetUrl = useAssetUrl()
 const imageSrc = computed(() => assetUrl(props.product.main_image))
@@ -158,11 +148,6 @@ const badgeIcon = computed(() => {
 const productHref = computed(() =>
   props.product.public_id ? `/products/${props.product.public_id}` : '',
 )
-
-function goToProduct(): void {
-  if (!props.product.public_id) return
-  void router.push(`/products/${props.product.public_id}`)
-}
 
 /*
  * `promoter.avatar` coming from the API is a relative path like
@@ -411,37 +396,6 @@ function onAvatarError(e: Event) {
   color: var(--shk-color-slate-600);
   text-decoration: line-through;
   font-weight: 500;
-}
-
-/* ─── Details btn ─── */
-.product-details-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  padding: 10px 0;
-  margin-top: 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 160, 187, 0.15);
-  background: rgba(0, 160, 187, 0.04);
-  color: var(--shk-color-accent);
-  font-size: 0.85rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: inherit;
-}
-
-.product-details-btn:hover {
-  background: var(--shk-gradient-accent);
-  color: #fff;
-  border-color: transparent;
-  box-shadow: 0 6px 16px rgba(0, 160, 187, 0.3);
-  transform: translateY(-2px);
-}
-
-.product-details-btn:active {
-  transform: translateY(0);
 }
 
 /* ─── Focus ─── */

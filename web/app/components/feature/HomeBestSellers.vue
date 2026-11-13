@@ -5,8 +5,6 @@
         v-for="(product, index) in products"
         :key="product.public_id || product.id"
         class="best-item"
-        data-aos="flip-up"
-        :data-aos-delay="index * 100"
       >
         <span class="best-rank" :class="`best-rank--${rankTone(index + 1)}`">
           {{ index + 1 }}

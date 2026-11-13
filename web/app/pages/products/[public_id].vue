@@ -1,5 +1,5 @@
 <template>
-  <VContainer :max-width="'var(--shk-container-max-width)'" class="py-6">
+  <VContainer :max-width="'var(--shk-container-max-width)'" class="product-page py-6">
     <!-- Loading -->
     <VRow v-if="status === 'pending'">
       <VCol cols="12" md="6"><BaseSkeleton type="media" class="mb-4" /></VCol>
@@ -168,21 +168,16 @@
               <BaseButton
                 color="primary"
                 class="product-cta"
-                :disabled="currentStock <= 0"
+                :disabled="cannotAddToCart"
                 :loading="adding"
                 @click="addToCart"
               >
                 <VIcon icon="mdi-cart-outline" size="20" class="me-2" />
                 أضف إلى السلة
               </BaseButton>
-              <BaseButton
-                label="اشترِ الآن"
-                color="accent"
-                class="product-cta"
-                :disabled="currentStock <= 0"
-                @click="notifyComingSoon"
-              />
             </div>
+
+            <p v-if="needsVariant" class="text-warning mb-4">اختر أحد الخيارات أولاً</p>
 
             <p v-if="product.short_description" class="text-body-1 text-slate-700">
               {{ product.short_description }}
@@ -287,14 +282,19 @@
         </VCard>
       </VDialog>
 
-      <VSnackbar v-model="snackbar" :timeout="3000" location="bottom">
-        {{ snackbarText }}
-      </VSnackbar>
+      <div class="mobile-purchase-bar">
+        <span class="font-weight-bold text-primary">{{ displayPrice(currentPrice, product.currency) }}</span>
+        <BaseButton color="primary" :disabled="cannotAddToCart" :loading="adding" @click="addToCart">
+          أضف إلى السلة
+        </BaseButton>
+        <span v-if="needsVariant" class="text-caption">اختر أحد الخيارات أولاً</span>
+      </div>
     </template>
   </VContainer>
 </template>
 
 <script setup lang="ts">
+import { variantAttributeLabel } from '~/utils/variants'
 import { api } from '~/utils/http'
 import type { Product, ProductVariant } from '~/types/products'
 import { displayPrice } from '~/utils/money'
@@ -325,8 +325,6 @@ const activeIndex = ref(0)
 const selectedVariantId = ref<number | null>(null)
 const quantity = ref(1)
 const zoomOpen = ref(false)
-const snackbar = ref(false)
-const snackbarText = ref('')
 const adding = ref(false)
 
 const gallery = computed<string[]>(() => {
@@ -378,20 +376,13 @@ const isLowStock = computed<boolean>(() => {
   return currentStock.value > 0 && currentStock.value <= alert
 })
 
-const currentPrice = computed<string>(() => selectedVariant.value?.price ?? product.value?.price ?? '')
-const currentPricePrev = computed<string>(() =>
-  selectedVariant.value?.price_prev ?? product.value?.price_prev ?? '',
-)
-const currentPricePrevMinor = computed<number | null>(() =>
-  selectedVariant.value?.price_prev_minor ?? product.value?.price_prev_minor ?? null,
-)
-const currentDiscount = computed<number>(() =>
-  selectedVariant.value?.discount_percent ?? product.value?.discount_percent ?? 0,
-)
-
-const hasDiscount = computed<boolean>(
-  () => currentDiscount.value > 0 && currentPricePrevMinor.value !== null,
-)
+const priceSource = computed(() => selectedVariant.value ?? product.value)
+const currentPrice = computed(() => priceSource.value?.price ?? '')
+const currentPricePrev = computed(() => priceSource.value?.price_prev ?? '')
+const currentDiscount = computed(() => priceSource.value?.discount_percent ?? 0)
+const hasDiscount = computed(() => currentDiscount.value > 0 && !!currentPricePrev.value)
+const needsVariant = computed(() => activeVariants.value.length > 0 && !selectedVariant.value)
+const cannotAddToCart = computed(() => needsVariant.value || currentStock.value <= 0)
 
 const dimensionsLabel = computed<string>(() => {
   const d = product.value?.dimensions
@@ -402,22 +393,22 @@ const dimensionsLabel = computed<string>(() => {
 
 function selectImage(index: number): void {
   activeIndex.value = index
-  selectedVariantId.value = null
 }
 
 function selectVariant(variant: ProductVariant): void {
-  selectedVariantId.value = selectedVariantId.value === variant.id ? null : variant.id
+  selectedVariantId.value = variant.id
   quantity.value = 1
 }
 
 function variantLabel(variant: ProductVariant): string {
   if (variant.attributes && Object.keys(variant.attributes).length > 0) {
-    return Object.entries(variant.attributes).map(([key, value]) => `${key}: ${value}`).join(' — ')
+    return Object.entries(variant.attributes).map(([key, value]) => `${variantAttributeLabel(key)}: ${value}`).join(' — ')
   }
   return `الخيار ${variant.id}`
 }
 
 async function addToCart(): Promise<void> {
+  if (cannotAddToCart.value || adding.value) return
   if (!authStore.isAuthenticated) {
     await router.push({ path: '/login', query: { redirect: route.fullPath } })
     return
@@ -433,11 +424,6 @@ async function addToCart(): Promise<void> {
   } finally {
     adding.value = false
   }
-}
-
-function notifyComingSoon(): void {
-  snackbarText.value = 'سيتم تفعيل الشراء المباشر في النطاق 3.2 (Checkout).'
-  snackbar.value = true
 }
 
 const perks = [
@@ -663,5 +649,23 @@ useHead({
 .specs-card:hover,
 .description-card:hover {
   box-shadow: var(--shk-shadow-sm);
+}
+.mobile-purchase-bar { display: none; }
+@media (max-width: 839.98px) {
+  .product-page { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
+  .mobile-purchase-bar {
+    display: flex;
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--shk-z-sticky);
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--shk-color-surface, #fff);
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.1);
+  }
 }
 </style>

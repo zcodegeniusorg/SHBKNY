@@ -144,7 +144,6 @@ describe('home page (SSR smoke)', () => {
     const order = [
       'home-hero',
       'home-cat-card',
-      'home-countdown',
       'best-list',
       'stores-grid',
       'home-wide-banner',
@@ -167,8 +166,14 @@ describe('home page (SSR smoke)', () => {
   it('uses the fourth banner as the wide banner and hides it when missing', async () => {
     const withBanner = await renderPage({ sections: fullSections, banners: [banner(1, 'أ'), banner(2, 'ب'), banner(3, 'ج'), banner(4, 'ع')] })
     expect(withBanner).toContain('بانر عريض')
+    const container = document.createElement('div')
+    container.innerHTML = withBanner
+    const wide = container.querySelector('.home-wide-banner')!.innerHTML
+    expect(wide).not.toContain('/banners/2.png')
+    expect(wide).not.toContain('/banners/3.png')
+    expect((withBanner.match(/<h1[ >]/g) ?? [])).toHaveLength(1)
 
-    const withoutBanner = await renderPage({ sections: fullSections, banners: [banner(1, 'أ')] })
+    const withoutBanner = await renderPage({ sections: fullSections, banners: [banner(1, 'أ'), banner(2, 'ب'), banner(3, 'ج')] })
     expect(withoutBanner).not.toContain('home-wide-banner')
   })
 
@@ -179,7 +184,7 @@ describe('home page (SSR smoke)', () => {
 
     expect(once('class="stores-grid"')).toBe(1)
     expect(once('best-item')).toBe(1)
-    expect(once('class="home-countdown"')).toBe(1)
+    expect(once('class="home-countdown"')).toBe(0)
     expect(once('home-cat-card')).toBe(1)
     expect(once('features-grid')).toBe(1)
   })

@@ -28,6 +28,7 @@ export interface HomeProductRef {
   name: string
   price: number
   price_minor: number
+  price_prev: string | null
   price_prev_minor: number | null
   discount_percent: number
   currency: string
@@ -47,6 +48,7 @@ export interface HomeStoreRef {
   country: string | null
   region: string | null
   products_count: number | null
+  followers_count: number | null
   logo_path: string | null
   cover_path: string | null
   logo_url: string | null

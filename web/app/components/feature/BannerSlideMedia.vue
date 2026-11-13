@@ -35,8 +35,8 @@ const props = defineProps<{
   banner: HomeBanner
 }>()
 
-const desktopImage = computed(() => props.banner.image_desktop)
-const mobileImage = computed(() => props.banner.image_mobile)
+const desktopImage = computed(() => props.banner.image_desktop || props.banner.image_mobile)
+const mobileImage = computed(() => props.banner.image_mobile || props.banner.image_desktop)
 
 const name = computed(() => props.banner.name_ar || props.banner.name_en || '')
 

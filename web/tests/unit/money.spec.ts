@@ -15,16 +15,16 @@ describe('money utils', () => {
   })
 
   it('formats prices using the backing currency decimals (KWD 3)', () => {
-    expect(formatPrice(12.5, 'KWD')).toBe('١٢٫٥٠٠')
+    expect(formatPrice(12.5, 'KWD')).toBe('12.500')
   })
 
   it('formats prices using the backing currency decimals (SAR/USD 2)', () => {
-    expect(formatPrice(12.5, 'SAR')).toBe('١٢٫٥٠')
-    expect(formatPrice(12.5, 'USD')).toBe('١٢٫٥٠')
+    expect(formatPrice(12.5, 'SAR')).toBe('12.50')
+    expect(formatPrice(12.5, 'USD')).toBe('12.50')
   })
 
   it('renders display price with symbol after the number', () => {
-    expect(displayPrice(12.5, 'KWD')).toBe('١٢٫٥٠٠ د.ك')
-    expect(displayPrice('99.00', 'SAR')).toBe('٩٩٫٠٠ ر.س')
+    expect(displayPrice(12.5, 'KWD')).toBe('12.500 د.ك')
+    expect(displayPrice('99.00', 'SAR')).toBe('99.00 ر.س')
   })
 })

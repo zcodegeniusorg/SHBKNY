@@ -192,6 +192,7 @@
 </template>
 
 <script setup lang="ts">
+import { variantAttributeLabel } from '~/utils/variants'
 import { storeToRefs } from 'pinia'
 import { useAccountStore } from '~/stores/account'
 import { useCartStore } from '~/stores/cart'
@@ -220,7 +221,7 @@ const canSubmit = computed(() => !!addressId.value && !checkout.placing)
 
 function variantLabel(attributes: Record<string, string> | null): string {
   if (attributes && Object.keys(attributes).length > 0) {
-    return Object.entries(attributes).map(([key, value]) => `${key}: ${value}`).join(' — ')
+    return Object.entries(attributes).map(([key, value]) => `${variantAttributeLabel(key)}: ${value}`).join(' — ')
   }
   return ''
 }
