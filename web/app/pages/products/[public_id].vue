@@ -294,7 +294,7 @@
 </template>
 
 <script setup lang="ts">
-import { variantAttributeLabel } from '~/utils/variants'
+import { effectivePricing, variantAttributeLabel } from '~/utils/variants'
 import { api } from '~/utils/http'
 import type { Product, ProductVariant } from '~/types/products'
 import { displayPrice } from '~/utils/money'
@@ -376,7 +376,7 @@ const isLowStock = computed<boolean>(() => {
   return currentStock.value > 0 && currentStock.value <= alert
 })
 
-const priceSource = computed(() => selectedVariant.value ?? product.value)
+const priceSource = computed(() => (product.value ? effectivePricing(product.value, selectedVariant.value ?? null) : null))
 const currentPrice = computed(() => priceSource.value?.price ?? '')
 const currentPricePrev = computed(() => priceSource.value?.price_prev ?? '')
 const currentDiscount = computed(() => priceSource.value?.discount_percent ?? 0)
