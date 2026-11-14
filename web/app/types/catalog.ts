@@ -48,7 +48,12 @@ export interface CatalogProduct {
   name: string
   slug: string
   price: number
+  price_minor: number
+  price_prev_minor: number | null
+  currency: string
+  discount_percent: number | null
   stock: number
+  main_image: string | null
   store?: { id: number; name: string; slug: string } | null
   brand?: { id: number; name: string } | null
   created_at: string | null

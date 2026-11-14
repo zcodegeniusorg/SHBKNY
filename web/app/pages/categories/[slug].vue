@@ -89,7 +89,12 @@
                 slug: product.slug,
                 name: product.name,
                 price: product.price,
+                price_minor: product.price_minor,
+                price_prev_minor: product.price_prev_minor,
+                discount_percent: product.discount_percent ?? undefined,
+                currency: product.currency,
                 stock: product.stock,
+                main_image: product.main_image,
                 store: product.store,
                 created_at: product.created_at,
               })"
