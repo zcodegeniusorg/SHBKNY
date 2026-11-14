@@ -36,6 +36,7 @@ export interface CatalogCategory {
   id: number
   name: string
   slug: string
+  image_url?: string | null
   description: string | null
   meta_title: string | null
   meta_description: string | null

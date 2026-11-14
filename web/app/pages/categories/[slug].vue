@@ -24,7 +24,8 @@
 
               <div class="d-flex align-center flex-wrap ga-4">
                 <div class="category-page-icon">
-                  <VIcon icon="mdi-shape-outline" size="30" />
+                  <img v-if="category.image_url" :src="category.image_url" alt="" class="category-thumb" >
+                  <VIcon v-else icon="mdi-shape-outline" size="30" />
                 </div>
                 <div>
                   <h1 class="category-page-title mb-1">{{ category.name }}</h1>
@@ -257,6 +258,14 @@ useHead({
   background: var(--shk-gradient-accent);
   color: #fff;
   box-shadow: var(--shk-shadow-accent);
+  overflow: hidden;
+}
+
+.category-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .category-page-title {
