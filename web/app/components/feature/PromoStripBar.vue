@@ -2,7 +2,7 @@
   <div v-if="visible.length" class="shk-promo-strip">
     <VContainer :max-width="'var(--shk-container-max-width)'">
       <div
-        class="promo-strip d-flex align-center ga-3 px-4 py-2"
+        class="promo-strip d-flex align-center ga-3 px-4"
         role="region"
         :aria-label="labels.region"
         @mouseenter="pause"
@@ -13,14 +13,17 @@
         <VIcon v-if="current?.icon" :icon="current.icon" size="18" class="promo-strip-icon" />
 
         <div class="promo-strip-body flex-grow-1" aria-live="polite">
-          <component
-            :is="current?.link ? resolveLink(current.link) : 'span'"
-            v-bind="current?.link ? { to: current.link } : {}"
-            class="promo-strip-text text-body-2 font-weight-semibold text-decoration-none"
-            @click="onClick"
-          >
-            {{ text }}
-          </component>
+          <Transition name="promo-fade" mode="out-in">
+            <component
+              :is="current?.link ? resolveLink(current.link) : 'span'"
+              :key="current?.id"
+              v-bind="current?.link ? linkAttrs(current.link) : {}"
+              class="promo-strip-text text-decoration-none"
+              @click="onClick"
+            >
+              {{ text }}
+            </component>
+          </Transition>
         </div>
 
         <div v-if="visible.length > 1" class="promo-strip-dots d-flex align-center ga-1">
@@ -41,7 +44,8 @@
           variant="text"
           size="x-small"
           density="comfortable"
-          :aria-label="labels.dismiss"
+          class="promo-strip-close"
+          aria-label="إغلاق"
           @click="dismiss"
         />
       </div>
@@ -104,8 +108,12 @@ const current = computed<HomePromoStrip | null>(() => visible.value[activeIndex.
 const text = computed(() => (current.value ? promoStripText(current.value, language.value) : ''))
 const dismissedCount = computed(() => dismissed.value.length)
 
-function resolveLink(link: string): string {
-  return link.startsWith('/') ? 'NuxtLink' : 'a'
+function resolveLink(link: string) {
+  return link.startsWith('/') && !link.startsWith('//') ? resolveComponent('NuxtLink') : 'a'
+}
+
+function linkAttrs(link: string) {
+  return link.startsWith('/') && !link.startsWith('//') ? { to: link } : { href: link }
 }
 
 function stop(): void {
@@ -193,27 +201,21 @@ onBeforeUnmount(stop)
 </script>
 
 <style scoped>
-.shk-promo-strip {
-  padding-top: var(--shk-space-xs);
-}
-
 .promo-strip {
-  min-height: 44px;
-  background: var(--shk-color-surface);
-  border: 1px solid rgba(0, 160, 187, 0.18);
-  border-radius: var(--shk-radius-lg);
-  box-shadow: var(--shk-shadow-sm);
+  min-height: 36px;
+  background: var(--shk-joy-yellow-tint, #FFF6DC);
+  border-bottom: 1px solid #FFE7A3;
+  border-radius: 0;
 }
 
 .promo-strip--muted {
   min-height: 32px;
   background: transparent;
   border-color: transparent;
-  box-shadow: none;
 }
 
 .promo-strip-icon {
-  color: var(--shk-color-accent);
+  color: var(--shk-joy-yellow-ink, #B98500);
 }
 
 .promo-strip-body {
@@ -222,7 +224,20 @@ onBeforeUnmount(stop)
 }
 
 .promo-strip-text {
-  color: var(--shk-color-ink);
+  display: block;
+  overflow: hidden;
+  color: #00243C;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.promo-strip-close {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px;
+  color: var(--shk-joy-yellow-ink, #B98500);
 }
 
 .promo-strip-dot {
@@ -233,11 +248,25 @@ onBeforeUnmount(stop)
   border-radius: var(--shk-radius-full);
   background: rgba(0, 36, 60, 0.18);
   cursor: pointer;
-  transition: background var(--shk-duration-fast) ease, width var(--shk-duration-fast) ease;
 }
 
 .promo-strip-dot--active {
-  width: 16px;
-  background: var(--shk-color-accent);
+  background: var(--shk-joy-yellow-ink, #B98500);
+}
+
+.promo-fade-enter-active, .promo-fade-leave-active {
+  transition: opacity 200ms ease;
+}
+
+.promo-fade-enter-from, .promo-fade-leave-to {
+  opacity: 0;
+}
+
+@media (max-width: 839px) {
+  .promo-strip-dots { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-fade-enter-active, .promo-fade-leave-active { transition: none; }
 }
 </style>
