@@ -48,6 +48,12 @@ class ProductResource extends JsonResource
             'shipping_info' => $this->shipping_info,
             'seo' => $this->seo,
             'status' => $this->status->value,
+            // متوسط التقييم وعدد التقييمات (يُحسبان عبر withAvg/withCount في
+            // الاستعلامات العامة؛ يعودان null/غير محسوبين في مسارات لا تحتاجهما).
+            'rating' => isset($this->resource->rating)
+                ? round((float) $this->resource->rating, 1)
+                : null,
+            'reviews_count' => isset($this->resource->reviews_count) ? (int) $this->resource->reviews_count : null,
             'store' => $this->whenLoaded('store', fn () => [
                 'public_id' => $this->store->public_id,
                 'id' => $this->store->id,

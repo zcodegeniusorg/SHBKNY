@@ -8,6 +8,8 @@ use App\Domain\Products\Http\Resources\ProductResource;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\Analytics\Analytics;
+use App\Support\Analytics\AnalyticsEventType;
 use App\Support\Api\ApiResponse;
 use App\Support\Api\Pagination;
 use App\Support\Commerce\Money;
@@ -55,6 +57,8 @@ class ProductController extends Controller
         $query = Product::query()
             ->active()
             ->with(['store', 'brand', 'categories', 'images', 'promoters.influencer.user'])
+            ->withCount('activeReviews as reviews_count')
+            ->withAvg('activeReviews as rating', 'rating')
             ->whereHas('store', fn (Builder $store) => $store->where('status', 'active'));
 
         if (is_numeric($request->query('store_id'))) {
@@ -131,9 +135,26 @@ class ProductController extends Controller
     {
         abort_unless($product->isActive() && $product->store->isActive(), 404);
 
-        return ApiResponse::success(new ProductResource($product->loadMissing(
-            ['store', 'brand', 'categories', 'variants', 'images', 'videos', 'promoters.influencer.user'],
-        )));
+        $product
+            ->loadMissing(['store', 'brand', 'categories', 'variants', 'images', 'videos', 'promoters.influencer.user'])
+            ->loadCount('activeReviews as reviews_count')
+            ->loadAvg('activeReviews as rating', 'rating');
+
+        // تتبع مشاهدة المنتج (قسم 97) — يُعدّ على «المشاهدات» وتُقيّد بطرف المتجر.
+        Analytics::track(
+            AnalyticsEventType::ProductView->value,
+            [
+                'product_id' => $product->id,
+                'public_id' => $product->public_id,
+                'store_id' => $product->store_id,
+            ],
+            $request->header('X-Session-Id'),
+            'web',
+            $request->ip(),
+            $request->user(),
+        );
+
+        return ApiResponse::success(new ProductResource($product));
     }
 
     /**
@@ -176,6 +197,8 @@ class ProductController extends Controller
         $query = Product::query()
             ->active()
             ->with(['store', 'brand', 'categories', 'images', 'promoters.influencer.user'])
+            ->withCount('activeReviews as reviews_count')
+            ->withAvg('activeReviews as rating', 'rating')
             ->whereHas('store', fn (Builder $store) => $store->where('status', 'active'))
             ->where('products.id', '!=', $product->id)
             ->where(function (Builder $q) use ($product, $categoryIds): void {

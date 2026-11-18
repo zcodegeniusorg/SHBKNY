@@ -9,6 +9,8 @@ use App\Domain\Cart\Services\CartService;
 use App\Http\Controllers\Controller;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Support\Analytics\Analytics;
+use App\Support\Analytics\AnalyticsEventType;
 use App\Support\Api\ApiResponse;
 use App\Support\Audit\AuditService;
 use Illuminate\Http\JsonResponse;
@@ -89,6 +91,20 @@ class CartController extends Controller
             'variant_id' => $item->variant_id,
             'quantity' => $item->quantity,
         ], 'cart');
+
+        // تتبع إضافة إلى السلة (قسم 97) — خطوة «السلة» في قمع سلوك العملاء.
+        Analytics::track(
+            AnalyticsEventType::AddToCart->value,
+            [
+                'product_id' => $item->product_id,
+                'store_id' => $product->store_id,
+                'quantity' => $item->quantity,
+            ],
+            $request->header('X-Session-Id'),
+            'web',
+            $request->ip(),
+            $request->user(),
+        );
 
         return $this->cartResponse($cart, $event === 'added' ? 201 : 200);
     }

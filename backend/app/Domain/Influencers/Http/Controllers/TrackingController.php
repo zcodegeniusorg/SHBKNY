@@ -5,6 +5,8 @@ namespace App\Domain\Influencers\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\TrackingClick;
 use App\Models\TrackingLink;
+use App\Support\Analytics\Analytics;
+use App\Support\Analytics\AnalyticsEventType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -22,6 +24,25 @@ class TrackingController extends Controller
             'user_agent' => $request->userAgent(),
             'referer' => $request->headers->get('referer'),
         ]);
+
+        // تتبع نقرة رابط التسويق (قسم 97) — يَعدّ على «روابط المسوقين» في مصادر الزيارات.
+        $storeId = $link->store_id ?? $link->product?->store_id;
+
+        if ($storeId !== null) {
+            Analytics::track(
+                AnalyticsEventType::AffiliateClick->value,
+                [
+                    'store_id' => $storeId,
+                    'influencer_id' => $link->influencer_id,
+                    'code' => $code,
+                    'product_id' => $link->product_id,
+                ],
+                null,
+                'web',
+                $request->ip(),
+                $request->user(),
+            );
+        }
 
         // Construct destination URL (e.g. to a product or store)
         // Since we are decoupling backend and frontend, we'll redirect to the frontend domain

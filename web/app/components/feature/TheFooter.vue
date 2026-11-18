@@ -1,251 +1,370 @@
-<template>
-  <footer class="shk-footer text-on-primary">
-    <!-- Newsletter / Top Footer Section -->
-    <div class="footer-top">
-      <VContainer :max-width="'var(--shk-container-max-width)'" class="py-10">
-        <VRow align="center" justify="space-between">
-          <VCol cols="12" md="6" class="text-center text-md-start">
-            <h3 class="text-h4 font-weight-bold mb-2">ابقى على اطلاع دائماً</h3>
-            <p class="text-body-1 opacity-80">انضم إلى نشرتنا البريدية لتصلك أحدث العروض والمنتجات</p>
-          </VCol>
-          <VCol cols="12" md="6">
-            <div class="newsletter-form d-flex ga-2">
-              <BaseTextField
-                placeholder="أدخل بريدك الإلكتروني"
-                variant="solo"
-                density="comfortable"
-                hide-details
-                rounded="pill"
-                class="newsletter-input flex-grow-1"
-              />
-              <VBtn color="accent" height="48" rounded="pill" class="px-6 font-weight-bold" elevation="2">
-                اشترك الآن
-              </VBtn>
+﻿<template>
+  <footer class="shk-footer">
+
+    <!-- ══ الفوتر الرئيسي ══ -->
+    <div class="footer-main">
+      <VContainer :max-width="'var(--shk-container-max-width)'" fluid class="px-4">
+        <div class="footer-grid">
+
+          <!-- عمود: الشعار + التواصل -->
+          <div class="footer-col footer-col--brand">
+            <NuxtLink to="/" class="footer-brand">
+              <img :src="'/images/logo-sk.png'" alt="SHBKNY" class="footer-logo-mark" width="58" height="42" />
+              <span class="footer-brand-text">
+                <span class="footer-logo-name">SHBKNY</span>
+                <span class="footer-logo-sub">منصة المتاجر والمسوقين والخدمات</span>
+              </span>
+            </NuxtLink>
+
+            <!-- وسائل التواصل -->
+            <div class="footer-socials-label">تابعنا على منصات التواصل</div>
+            <div class="footer-socials">
+              <a href="#" class="footer-social-btn footer-social-yt" aria-label="YouTube">
+                <VIcon icon="mdi-youtube" size="18" />
+              </a>
+              <a href="#" class="footer-social-btn footer-social-tt" aria-label="TikTok">
+                <VIcon icon="mdi-music-note" size="18" />
+              </a>
+              <a href="#" class="footer-social-btn footer-social-snap" aria-label="Snapchat">
+                <VIcon icon="mdi-ghost" size="18" />
+              </a>
+              <a href="#" class="footer-social-btn footer-social-ig" aria-label="Instagram">
+                <VIcon icon="mdi-instagram" size="18" />
+              </a>
+              <a href="#" class="footer-social-btn footer-social-x" aria-label="X">
+                <VIcon icon="mdi-twitter" size="18" />
+              </a>
+              <a href="#" class="footer-social-btn footer-social-tg" aria-label="Telegram">
+                <VIcon icon="mdi-send" size="18" />
+              </a>
             </div>
-          </VCol>
-        </VRow>
+          </div>
+
+          <!-- عمود: من نحن -->
+          <div class="footer-col">
+            <h4 class="footer-col-title">من نحن</h4>
+            <ul class="footer-links-list">
+              <li><NuxtLink to="/about" class="footer-link">عن SHBKNY</NuxtLink></li>
+              <li><NuxtLink to="/about#vision" class="footer-link">رؤيتنا ورسالتنا</NuxtLink></li>
+              <li><NuxtLink to="/about#features" class="footer-link">مزايا المنصة</NuxtLink></li>
+              <li><NuxtLink to="/partner" class="footer-link">فرص الشراكة</NuxtLink></li>
+            </ul>
+          </div>
+
+          <!-- عمود: الدعم والمساعدة -->
+          <div class="footer-col">
+            <h4 class="footer-col-title">الدعم والمساعدة</h4>
+            <ul class="footer-links-list">
+              <li><NuxtLink to="/help" class="footer-link">مركز المساعدة</NuxtLink></li>
+              <li><NuxtLink to="/faq" class="footer-link">الأسئلة الشائعة</NuxtLink></li>
+              <li><NuxtLink to="/contact" class="footer-link">تواصل معنا</NuxtLink></li>
+              <li><NuxtLink to="/report" class="footer-link">الإبلاغ عن مشكلة</NuxtLink></li>
+            </ul>
+          </div>
+
+          <!-- عمود: سياسة الموقع -->
+          <div class="footer-col">
+            <h4 class="footer-col-title">سياسة الموقع</h4>
+            <ul class="footer-links-list">
+              <li><NuxtLink to="/legal/terms" class="footer-link">الشروط والأحكام</NuxtLink></li>
+              <li><NuxtLink to="/legal/privacy-policy" class="footer-link">سياسة الخصوصية</NuxtLink></li>
+              <li><NuxtLink to="/legal/returns" class="footer-link">سياسة الاسترجاع والاستبدال</NuxtLink></li>
+              <li><NuxtLink to="/legal/shipping" class="footer-link">حقوق الملكية</NuxtLink></li>
+            </ul>
+          </div>
+
+        </div>
       </VContainer>
     </div>
 
-    <!-- Main Footer Links -->
-    <VContainer :max-width="'var(--shk-container-max-width)'" class="py-12">
-      <VRow class="align-start">
-        <!-- Brand -->
-        <VCol cols="12" md="4" lg="5">
-          <div class="footer-brand mb-4">
-            <span class="brand-ar">شبكني</span>
-            <span class="brand-latin">SHBKNY</span>
+    <!-- ══ الشريط السفلي ══ -->
+    <div class="footer-bottom">
+      <VContainer :max-width="'var(--shk-container-max-width)'" fluid class="px-4">
+        <div class="footer-bottom-inner">
+
+          <!-- يسار: تطبيقات الجوال -->
+          <div class="footer-apps">
+            <span class="footer-app-label">حمّل التطبيق الآن</span>
+            <a href="#" class="app-badge">
+              <VIcon icon="mdi-google-play" size="20" class="me-1" />
+              <span class="app-badge-text"><small>GET IT ON</small>Google Play</span>
+            </a>
+            <a href="#" class="app-badge">
+              <VIcon icon="mdi-apple" size="20" class="me-1" />
+              <span class="app-badge-text"><small>Download on the</small>App Store</span>
+            </a>
           </div>
-          <p class="text-body-1 text-grey-lighten-2 mb-6 lh-relaxed pe-md-10">
-            وجهتك الأولى للتسوّق عبر الإنترنت — نصل شبكات التجارة المحلية بيننا ومعاً نحو تجربة تسوّق أذكى وأسرع.
-          </p>
-          <div class="d-flex align-center ga-3">
-            <VBtn
-              v-for="social in socials"
-              :key="social.icon"
-              :href="social.href"
-              target="_blank"
-              variant="elevated"
-              color="surface"
-              class="social-btn text-primary"
-              :icon="social.icon"
-              :aria-label="social.name"
-              size="small"
-              elevation="2"
-            />
+
+          <!-- وسط: وسائل الدفع -->
+          <div class="footer-payment-icons">
+            <span class="payment-icon payment-knet">K-Net</span>
+            <span class="payment-icon payment-visa">VISA</span>
+            <span class="payment-icon payment-mc">
+              <span class="mc-circle mc-circle-1" /><span class="mc-circle mc-circle-2" />
+            </span>
+            <span class="payment-icon payment-apple"><VIcon icon="mdi-apple" size="14" />Pay</span>
+            <span class="payment-icon payment-gpay"><b>G</b> Pay</span>
           </div>
-        </VCol>
 
-        <!-- Columns -->
-        <VCol v-for="group in columns" :key="group.title" cols="6" md="2" lg="2">
-          <h4 class="footer-col-title mb-4">{{ group.title }}</h4>
-          <ul class="shk-footer-links">
-            <li v-for="link in group.links" :key="link.label">
-              <NuxtLink :to="link.to" class="shk-footer-link">
-                <VIcon icon="mdi-chevron-left" size="14" class="me-1 opacity-50 link-icon" />
-                {{ link.label }}
-              </NuxtLink>
-            </li>
-          </ul>
-        </VCol>
-      </VRow>
+          <!-- يمين: حقوق النشر -->
+          <div class="footer-shield">
+            <VIcon icon="mdi-shield-check-outline" size="16" class="me-1" />
+            <span>جميع الحقوق محفوظة © {{ year }} SHBKNY</span>
+          </div>
 
-      <VDivider color="on-primary" opacity="0.2" class="my-8" />
-
-      <!-- Bottom Footer -->
-      <div class="footer-bottom d-flex flex-wrap align-center justify-space-between ga-4">
-        <div class="d-flex align-center ga-4">
-          <BaseBadge label="تسوّق آمن 100%" color="accent" text-color="white" prepend-icon="mdi-shield-check" variant="flat" />
-          <BaseBadge label="KWD 🇰🇼" color="surface" text-color="primary" variant="flat" />
-          <BaseBadge label="عربي" color="surface" text-color="primary" variant="flat" />
         </div>
-        <span class="copyright opacity-80">© {{ year }} شبكني SHBKNY — جميع الحقوق محفوظة.</span>
-      </div>
-    </VContainer>
+      </VContainer>
+    </div>
   </footer>
 </template>
 
 <script setup lang="ts">
 const year = new Date().getFullYear()
-
-const socials = [
-  { name: 'Facebook', icon: 'mdi-facebook', href: '#' },
-  { name: 'Instagram', icon: 'mdi-instagram', href: '#' },
-  { name: 'TikTok', icon: 'mdi-music-note', href: '#' },
-  { name: 'X', icon: 'mdi-twitter', href: '#' },
-  { name: 'WhatsApp', icon: 'mdi-whatsapp', href: '#' },
-] as const
-
-const columns = [
-  {
-    title: 'تسوّق',
-    links: [
-      { label: 'الرئيسية', to: '/' },
-      { label: 'التصنيفات', to: '/categories' },
-      { label: 'المتاجر', to: '/stores' },
-      { label: 'الأكثر توفيرًا', to: '/deals' },
-    ],
-  },
-  {
-    title: 'الشركة',
-    links: [
-      { label: 'من نحن', to: '/' },
-      { label: 'انضم كمتجر', to: '/stores/join' },
-      { label: 'التسويق بالعمولة', to: '/affiliate' },
-      { label: 'اتصل بنا', to: '/contact' },
-    ],
-  },
-  {
-    title: 'الدعم',
-    links: [
-      { label: 'مركز المساعدة', to: '/help' },
-      { label: 'الشحن والتوصيل', to: '/shipping' },
-      { label: 'الإرجاع والاستبدال', to: '/returns' },
-      { label: 'الأسئلة الشائعة', to: '/faq' },
-    ],
-  },
-  {
-    title: 'قانوني',
-    links: [
-      { label: 'سياسة الخصوصية', to: '/legal/privacy-policy' },
-      { label: 'شروط الاستخدام', to: '/legal/terms' },
-      { label: 'سياسة الإرجاع', to: '/legal/returns' },
-      { label: 'سياسة الملفات الرقمية', to: '/legal/cookies' },
-    ],
-  },
-] as const
 </script>
 
 <style scoped>
+/* ═══ الفوتر الرئيسي ═══ */
 .shk-footer {
-  background: linear-gradient(180deg, var(--shk-color-primary) 0%, #001828 100%);
-  color: var(--shk-color-on-primary);
-  position: relative;
-  overflow: hidden;
-}
-
-.footer-top {
-  background: rgba(255, 255, 255, 0.03);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.newsletter-input :deep(.v-field) {
-  background: rgba(255, 255, 255, 0.95) !important;
-}
-
-.footer-brand {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  line-height: 1;
-}
-
-.footer-brand .brand-ar {
-  font-size: 2rem;
-  font-weight: 800;
+  background: linear-gradient(180deg, #091830 0%, #050F21 100%);
   color: #fff;
 }
 
-.footer-brand .brand-latin {
-  font-family: var(--shk-font-family-latin);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.25em;
-  color: var(--shk-color-accent);
+.footer-main {
+  padding: 2.5rem 0 1.75rem;
 }
 
-.social-btn {
-  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  gap: 2rem;
 }
 
-.social-btn:hover {
-  transform: translateY(-4px) scale(1.1);
-  background: var(--shk-color-accent) !important;
-  color: #fff !important;
+@media (max-width: 1024px) {
+  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .footer-grid { grid-template-columns: 1fr; }
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
 }
 
 .footer-col-title {
-  font-size: 1.1rem;
+  font-family: var(--shk-font-family-display);
+  font-size: 1rem;
   font-weight: 700;
   color: #fff;
-  position: relative;
-  padding-bottom: 0.5rem;
+  margin: 0;
 }
 
-.footer-col-title::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 30px;
-  height: 3px;
-  background: var(--shk-color-accent);
-  border-radius: 2px;
+/* الشعار */
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
 }
 
-.shk-footer-links {
+.footer-logo-mark {
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+}
+
+.footer-brand-text {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.footer-logo-name {
+  font-family: var(--shk-font-family-brand);
+  font-size: 1.3rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #fff;
+  line-height: 1.1;
+}
+
+.footer-logo-sub {
+  font-size: 0.65rem;
+  color: var(--shk-color-gold-200);
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+/* السوشيال */
+.footer-socials-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.7);
+  margin-top: 0.3rem;
+}
+
+.footer-socials {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.footer-social-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--shk-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.footer-social-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+}
+
+.footer-social-yt   { background: #E50914; }
+.footer-social-tt   { background: #010101; border: 1px solid rgba(255,255,255,0.18); }
+.footer-social-snap { background: #FFFC00; color: #000 !important; }
+.footer-social-snap :deep(.v-icon) { color: #000 !important; }
+.footer-social-ig   { background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+.footer-social-x    { background: #0A0A0A; border: 1px solid rgba(255,255,255,0.22); }
+.footer-social-tg   { background: #0A7CFF; }
+
+/* روابط */
+.footer-links-list {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-.shk-footer-links li + li {
-  margin-top: 0.75rem;
-}
-
-.shk-footer-link {
-  color: rgba(255, 255, 255, 0.75);
+.footer-link {
+  color: rgba(255, 255, 255, 0.58);
   text-decoration: none;
-  font-size: 0.95rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.footer-link:hover { color: var(--shk-color-gold-200); }
+
+/* ═══ الشريط السفلي ═══ */
+.footer-bottom {
+  background: #050F21;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 0.9rem 0;
+}
+
+.footer-bottom-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.footer-shield {
+  display: flex;
+  align-items: center;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* وسائل الدفع */
+.footer-payment-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.payment-icon {
   display: inline-flex;
   align-items: center;
-  transition: all 0.2s ease;
+  justify-content: center;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 5px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #1A1A2E;
+  min-width: 44px;
+  height: 26px;
 }
 
-.shk-footer-link .link-icon {
-  transition: transform 0.2s ease;
+.payment-knet { background: #14307A; color: #fff; font-style: italic; }
+.payment-visa { color: #1A1F71; letter-spacing: 0.06em; }
+
+.payment-mc { position: relative; min-width: 44px; }
+.mc-circle { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.mc-circle-1 { background: #EB001B; margin-inline-end: -5px; }
+.mc-circle-2 { background: rgba(247, 158, 27, 0.9); }
+
+.payment-apple { color: #1A1A2E; }
+.payment-gpay { color: #3C4043; }
+.payment-gpay b { color: #4285F4; }
+
+/* تطبيقات */
+.footer-apps {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
-.shk-footer-link:hover {
-  color: var(--shk-color-accent);
-  transform: translateX(-4px);
+.footer-app-label {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--shk-color-gold-300);
+  border-radius: var(--shk-radius-full);
+  color: var(--shk-color-gold-200);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.shk-footer-link:hover .link-icon {
-  transform: translateX(-2px);
-  color: var(--shk-color-accent);
-  opacity: 1 !important;
+.app-badge {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--shk-radius-md);
+  color: #fff;
+  padding: 0.22rem 0.55rem;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.lh-relaxed {
-  line-height: 1.8;
+.app-badge:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--shk-color-gold-300);
 }
 
-.opacity-80 {
-  opacity: 0.8;
+.app-badge-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  font-size: 0.7rem;
+  font-weight: 700;
 }
 
-.copyright {
-  font-size: 0.9rem;
+.app-badge-text small {
+  font-size: 0.5rem;
+  font-weight: 500;
+  opacity: 0.75;
+  letter-spacing: 0.04em;
 }
 </style>

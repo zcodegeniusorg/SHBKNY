@@ -7,6 +7,7 @@ use App\Domain\Content\Http\Resources\BannerResource;
 use App\Domain\Content\Http\Resources\PromoStripResource;
 use App\Domain\Stores\Services\StoreSectionService;
 use App\Domain\Stores\Services\StoreStorage;
+use App\Models\Setting;
 use App\Models\Store;
 use App\Support\Influencers\PromoterCard;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -45,6 +46,15 @@ class StoreResource extends JsonResource
             'status' => $this->status->value,
             'products_count' => $this->whenCounted('products'),
             'followers_count' => $this->whenCounted('followers'),
+            // إحصائيات المتجر العامة — تُرفق عبر StoreStatsService قبل التحويل
+            // (متوسط تقييم منتجاته، عددها، وعدد طلباته المكتملة).
+            'rating' => $this->resource->rating ?? null,
+            'reviews_count' => $this->resource->reviews_count ?? null,
+            'orders_count' => $this->resource->orders_count ?? null,
+            // أعلى نسبة خصم بين منتجات المتجر (شارة «خصم حتى N%»).
+            'max_discount_percent' => $this->resource->max_discount_percent ?? 0,
+            // نسبة عمولة التسويق بالعمولة المعتمدة على المنصة (إعداد عام).
+            'affiliate_commission_percent' => (int) Setting::get('affiliate_commission_percent', 15),
             'is_followed' => $this->when(isset($this->is_followed), $this->is_followed, false),
             'categories' => $this->whenLoaded('categories', fn () => $this->categories->map(fn ($cat) => ['id' => $cat->id, 'name' => $cat->name, 'slug' => $cat->slug])
             ),

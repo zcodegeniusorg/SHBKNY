@@ -20,8 +20,17 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return navigateTo('/')
   }
 
-  // Merchant by role, or owner of an existing store (حتى لو لم يرتبط الدور بعد)
+  // Merchant by role: حمّل معلومات المتجر إن لم تكن محمّلة (صفحات مثل
+  // dashboard تستخدم layout:false فلا يعتمد على fetchStore من layout).
   if (user.role === 'store') {
+    const merchant = useMerchantStoreState()
+    if (!merchant.loaded) {
+      try {
+        await merchant.fetchStore()
+      } catch {
+        /* ignore — 404 يعني لا متجر */
+      }
+    }
     return
   }
 

@@ -12,11 +12,15 @@ import BannerSlideMedia from '../../app/components/feature/BannerSlideMedia.vue'
 import BannerSlider from '../../app/components/feature/BannerSlider.vue'
 import HomeBestSellers from '../../app/components/feature/HomeBestSellers.vue'
 import HomeBrandsRow from '../../app/components/feature/HomeBrandsRow.vue'
+import HomeCampaignsRow from '../../app/components/feature/HomeCampaignsRow.vue'
 import HomeCategoryStrip from '../../app/components/feature/HomeCategoryStrip.vue'
 import HomeCountdown from '../../app/components/feature/HomeCountdown.vue'
+import HomeCtaCards from '../../app/components/feature/HomeCtaCards.vue'
+import HomeDealsBanner from '../../app/components/feature/HomeDealsBanner.vue'
 import HomeDealsSection from '../../app/components/feature/HomeDealsSection.vue'
 import HomeFeatures from '../../app/components/feature/HomeFeatures.vue'
 import HomeHero from '../../app/components/feature/HomeHero.vue'
+import HomeInfluencersRow from '../../app/components/feature/HomeInfluencersRow.vue'
 import HomeProductShelf from '../../app/components/feature/HomeProductShelf.vue'
 import HomeStoresGrid from '../../app/components/feature/HomeStoresGrid.vue'
 import HomeWideBanner from '../../app/components/feature/HomeWideBanner.vue'
@@ -43,11 +47,15 @@ const components = {
   BannerSlider,
   HomeBestSellers,
   HomeBrandsRow,
+  HomeCampaignsRow,
   HomeCategoryStrip,
   HomeCountdown,
+  HomeCtaCards,
+  HomeDealsBanner,
   HomeDealsSection,
   HomeFeatures,
   HomeHero,
+  HomeInfluencersRow,
   HomeProductShelf,
   HomeStoresGrid,
   HomeWideBanner,
@@ -139,16 +147,19 @@ describe('home page (SSR smoke)', () => {
       banners: [banner(1, 'البانر الرئيسي'), banner(2, 'جانبي ١'), banner(3, 'جانبي ٢'), banner(4, 'بانر عريض')],
     })
 
-    /* `home-deals`/`home-cat-strip` استُبدلت بالصندوق الموحّد `home-box`،
-       فصار لكل قسم صنفه الخاص ليبقى الترتيب قابلًا للتحقق. */
+    /* الترتيب المعتمد في الموك-أب:
+       البانر ← التصنيفات ← بطاقتا الدعوة ← المسوّقون ← المتاجر ← الأقسام ← المزايا ← عروض اليوم. */
     const order = [
       'home-hero',
-      'home-cat-card',
+      'home-cat-strip',
+      'cta-grid',
+      'influencers-row',
+      'stores-row',
       'home-countdown',
       'best-list',
-      'stores-grid',
       'home-wide-banner',
-      'features-grid',
+      'features-row',
+      'deals-banner',
     ]
 
     let cursor = -1
@@ -177,11 +188,12 @@ describe('home page (SSR smoke)', () => {
 
     const once = (needle: string) => (html.match(new RegExp(needle, 'g')) ?? []).length
 
-    expect(once('class="stores-grid"')).toBe(1)
+    expect(once('class="stores-row"')).toBe(1)
     expect(once('best-item')).toBe(1)
     expect(once('class="home-countdown"')).toBe(1)
-    expect(once('home-cat-card')).toBe(1)
-    expect(once('features-grid')).toBe(1)
+    expect(once('home-cat-card')).toBe(2) // بلاطة «كل الأقسام» + التصنيف
+    expect(once('class="features-row"')).toBe(1)
+    expect(once('class="cta-grid"')).toBe(1)
   })
 
   it('falls back to popular products for the best sellers list', async () => {
@@ -204,7 +216,7 @@ describe('home page (SSR smoke)', () => {
     const boxes = (html.match(/class="home-box"/g) ?? []).length
     const offers = new RegExp(`${'عروض اليوم'}[\\s\\S]*?home-box-item`).test(html)
 
-    expect(boxes).toBeGreaterThanOrEqual(6)
+    expect(boxes).toBeGreaterThanOrEqual(4)
     expect(offers).toBe(true)
     expect(html).not.toContain('product-item')
     expect(html).not.toContain('shk-scroller-item')
@@ -216,11 +228,11 @@ describe('home page (SSR smoke)', () => {
     expect(html).toContain('لا توجد أقسام بعد')
   })
 
-  it('keeps the hero (with its fallback panel) and hides the empty category strip', async () => {
+  it('keeps the hero and hides the empty category strip', async () => {
     const html = await renderPage({ sections: [], banners: [] })
 
     expect(html).toContain('home-hero')
-    expect(html).toContain('home-hero-fallback')
+    expect(html).toContain('hero-title')
     expect(html).not.toContain('home-cat-strip')
   })
 

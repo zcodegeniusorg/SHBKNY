@@ -27,6 +27,15 @@ export interface MerchantStore {
   warranty_policy: string | null
   status: StoreStatus
   products_count?: number
+  orders_count?: number
+  reviews_count?: number
+  max_discount_percent?: number
+  affiliate_commission_percent?: number
+  rating?: number | null
+  is_verified?: boolean
+  is_followed?: boolean
+  followers_count?: number
+  badges?: Array<{ badge: string; type: 'performance' | 'advertising'; label: string | null }>
   owner?: {
     id: number
     name: string

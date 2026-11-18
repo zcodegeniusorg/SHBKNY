@@ -5,9 +5,11 @@ interface FollowResult {
   followers_count: number
 }
 
-export function useFollowStore(slug: string, initialFollowed: boolean, initialCount: number) {
+export function useFollowStore(slug: string | (() => string) | { value: string }, initialFollowed: boolean = false, initialCount: number = 0) {
   const authStore = useAuthStore()
   const router = useRouter()
+
+  const resolveSlug = () => (typeof slug === 'function' ? slug() : (slug && typeof slug === 'object' && 'value' in slug ? (slug as { value: string }).value : String(slug)))
 
   const isFollowed = ref(initialFollowed)
   const followersCount = ref(initialCount)
@@ -16,7 +18,7 @@ export function useFollowStore(slug: string, initialFollowed: boolean, initialCo
 
   async function toggle() {
     if (!authStore.isAuthenticated) {
-      router.push(`/login?redirect=/stores/${slug}`)
+      router.push(`/login?redirect=/stores/${resolveSlug()}`)
       return
     }
 
@@ -25,7 +27,7 @@ export function useFollowStore(slug: string, initialFollowed: boolean, initialCo
 
     try {
       const method = isFollowed.value ? 'DELETE' : 'POST'
-      const res = await api<{ data: FollowResult }>(`/api/v1/stores/${slug}/follow`, {
+      const res = await api<{ data: FollowResult }>(`/api/v1/stores/${resolveSlug()}/follow`, {
         method,
         headers: { Authorization: `Bearer ${authStore.token}` },
       })
@@ -48,10 +50,10 @@ export function useFollowStore(slug: string, initialFollowed: boolean, initialCo
   }
 
   return {
-    isFollowed: readonly(isFollowed),
-    followersCount: readonly(followersCount),
-    loading: readonly(loading),
-    error: readonly(error),
+    isFollowed,
+    followersCount,
+    loading,
+    error,
     toggle,
     follow,
     unfollow,

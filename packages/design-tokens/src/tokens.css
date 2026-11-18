@@ -1,63 +1,96 @@
 :root {
-  /* Brand */
-  --shk-color-primary: #00243C;
-  --shk-color-primary-emphasis: #0C3048;
-  --shk-color-primary-hover: #003054;
-  --shk-color-primary-soft: #D8E4F0;
+  /* ═══ Brand — Navy ═══ */
+  --shk-color-navy-950: #050F21;
+  --shk-color-navy-900: #091830;
+  --shk-color-navy-800: #0A152A;
+  --shk-color-navy-700: #0A182E;
+  --shk-color-navy-600: #18284E;
+  --shk-color-navy-500: #021E42;
+
+  /* ═══ Brand — Gold ═══ */
+  --shk-color-gold-500: #C9963F;
+  --shk-color-gold-400: #DFAA59;
+  --shk-color-gold-300: #E3A41C;
+  --shk-color-gold-200: #F3DB9F;
+  --shk-color-gold-100: #F7E29D;
+
+  /* ═══ Primary ═══ */
+  --shk-color-primary: #0A152A;
+  --shk-color-primary-emphasis: #051434;
+  --shk-color-primary-hover: #12203F;
+  --shk-color-primary-soft: #18284E;
   --shk-color-on-primary: #FFFFFF;
-  --shk-color-accent: #00A0BB;
-  --shk-color-accent-vivid: #00B4B7;
-  --shk-color-accent-hover: #0097B7;
-  --shk-color-accent-soft: #E4F0FC;
-  --shk-color-on-accent: #00243C;
 
-  /* Surfaces */
-  --shk-color-background: #F4F7FA;
+  /* ═══ Accent ═══ */
+  --shk-color-accent: #DFAA59;
+  --shk-color-accent-vivid: #F3DB9F;
+  --shk-color-accent-hover: #C9963F;
+  --shk-color-accent-soft: #F5EBD8;
+  --shk-color-on-accent: #0A152A;
+
+  /* ═══ Surfaces (light body) ═══ */
+  --shk-color-background: #F6F5F5;
   --shk-color-surface: #FFFFFF;
-  --shk-color-surface-mint: #E4F0F0;
-  --shk-color-surface-lavender: #F0F0FC;
-  --shk-color-surface-soft: #F4F7FA;
-  --shk-color-on-surface: #0E1820;
+  --shk-color-surface-soft: #F2F3F3;
+  --shk-color-surface-muted: #F0EFEE;
+  --shk-color-surface-cream: #F7F0E3;
+  --shk-color-surface-rose: #E9DFD7;
+  --shk-color-on-surface: #101828;
 
-  /* Grays */
-  --shk-color-gray-100: #F7F9FB;
-  --shk-color-gray-200: #D8E4F0;
-  --shk-color-gray-300: #CCD8E4;
-  --shk-color-gray-400: #C0CCD8;
-  --shk-color-gray-500: #B4C0CC;
-  --shk-color-slate-600: #7A8A99;
+  /* ═══ Grays ═══ */
+  --shk-color-gray-100: #F7F8FA;
+  --shk-color-gray-200: #F0EFEE;
+  --shk-color-gray-300: #E4E3E1;
+  --shk-color-gray-400: #D3D2CF;
+  --shk-color-gray-500: #BFBEBB;
+  --shk-color-slate-600: #7A8794;
   --shk-color-slate-700: #4C5A66;
-  --shk-color-ink: #0E1820;
-  --shk-color-ink-soft: #4C5A66;
+  --shk-color-ink: #101828;
+  --shk-color-ink-soft: #5C5761;
 
-  /* Status */
+  /* ═══ Borders ═══ */
+  --shk-color-border: #E6E4E1;
+  --shk-color-border-strong: #D6D3CE;
+  --shk-color-border-dark: rgba(255, 255, 255, 0.12);
+  --shk-color-border-gold: rgba(223, 170, 89, 0.35);
+
+  /* ═══ Status ═══ */
   --shk-color-success: #1E9E6E;
   --shk-color-warning: #C77A1E;
   --shk-color-error: #C7362E;
-  --shk-color-info: #00A0BB;
+  --shk-color-info: #0F6FD8;
+  --shk-color-verified: #1E7FD8;
+  --shk-color-discount: #D91E20;
+  --shk-color-brown-900: #1B1512;
+  --shk-color-brown-800: #28190E;
 
-  /* Gradients */
-  --shk-gradient-primary: linear-gradient(135deg, #00243C 0%, #003A5C 50%, #00243C 100%);
-  --shk-gradient-accent: linear-gradient(135deg, #0097B7 0%, #00B4B7 100%);
-  --shk-gradient-hero: linear-gradient(160deg, #00243C 0%, #003A5C 40%, #00556E 70%, #006B7A 100%);
-  --shk-gradient-surface: linear-gradient(135deg, #F4F7FA 0%, #EEF3F8 100%);
-  --shk-gradient-card: linear-gradient(145deg, rgba(255,255,255,0.97) 0%, rgba(244,249,255,0.92) 100%);
-  --shk-gradient-admin: linear-gradient(180deg, #00243C 0%, #003054 60%, #004060 100%);
+  /* ═══ Gradients ═══ */
+  --shk-gradient-gold: linear-gradient(135deg, #C9963F 0%, #DFAA59 45%, #F3DB9F 100%);
+  --shk-gradient-gold-soft: linear-gradient(135deg, #F3DB9F 0%, #F7E29D 100%);
+  --shk-gradient-navy: linear-gradient(135deg, #0A152A 0%, #18284E 100%);
+  --shk-gradient-navy-deep: linear-gradient(135deg, #051434 0%, #0A152A 60%, #18284E 100%);
+  --shk-gradient-footer: linear-gradient(180deg, #091830 0%, #050F21 100%);
+  --shk-gradient-hero: linear-gradient(120deg, #0A152A 0%, #18284E 45%, #0A152A 100%);
+  --shk-gradient-purple: linear-gradient(135deg, #2A2159 0%, #3B2F7A 55%, #1B1740 100%);
+  --shk-gradient-brown: linear-gradient(135deg, #1B1512 0%, #3A2A1B 55%, #28190E 100%);
+  --shk-gradient-card: linear-gradient(180deg, #FFFFFF 0%, #FBFAF9 100%);
+  --shk-gradient-accent: linear-gradient(135deg, #C9963F 0%, #DFAA59 100%);
 
-  /* Glassmorphism */
+  /* ═══ Glassmorphism (over images / navy) ═══ */
   --shk-glass-bg: rgba(255, 255, 255, 0.08);
   --shk-glass-bg-strong: rgba(255, 255, 255, 0.14);
-  --shk-glass-bg-card: rgba(255, 255, 255, 0.72);
-  --shk-glass-border: rgba(255, 255, 255, 0.18);
-  --shk-glass-border-strong: rgba(255, 255, 255, 0.28);
+  --shk-glass-bg-card: rgba(10, 21, 42, 0.72);
+  --shk-glass-border: rgba(255, 255, 255, 0.14);
+  --shk-glass-border-strong: rgba(223, 170, 89, 0.38);
   --shk-glass-blur: blur(16px);
   --shk-glass-blur-heavy: blur(32px);
   --shk-glass-backdrop: saturate(1.8) blur(16px);
 
-  /* Typography */
-  --shk-font-family-arabic: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  /* ═══ Typography ═══ */
+  --shk-font-family-display: 'Tajawal', 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+  --shk-font-family-arabic: 'IBM Plex Sans Arabic', 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
   --shk-font-family-latin: 'Inter', 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
-  --shk-font-family-brand: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+  --shk-font-family-brand: 'Tajawal', 'Inter', sans-serif;
   --shk-font-size-xs: 0.75rem;
   --shk-font-size-sm: 0.875rem;
   --shk-font-size-base: 1rem;
@@ -66,15 +99,18 @@
   --shk-font-size-2xl: 1.5rem;
   --shk-font-size-3xl: 1.875rem;
   --shk-font-size-4xl: 2.25rem;
+  --shk-font-size-5xl: 3rem;
   --shk-font-weight-regular: 400;
   --shk-font-weight-medium: 500;
   --shk-font-weight-semibold: 600;
   --shk-font-weight-bold: 700;
-  --shk-line-height-tight: 1.25;
+  --shk-font-weight-extrabold: 800;
+  --shk-font-weight-black: 900;
+  --shk-line-height-tight: 1.2;
   --shk-line-height-normal: 1.5;
-  --shk-line-height-relaxed: 1.75;
+  --shk-line-height-relaxed: 1.7;
 
-  /* Spacing */
+  /* ═══ Spacing ═══ */
   --shk-space-xs: 0.25rem;
   --shk-space-sm: 0.5rem;
   --shk-space-md: 0.75rem;
@@ -86,25 +122,27 @@
   --shk-space-5xl: 3rem;
   --shk-space-6xl: 4rem;
 
-  /* Radius */
+  /* ═══ Radius ═══ */
   --shk-radius-none: 0;
-  --shk-radius-sm: 0.25rem;
-  --shk-radius-md: 0.5rem;
-  --shk-radius-lg: 0.75rem;
-  --shk-radius-xl: 1rem;
-  --shk-radius-2xl: 1.25rem;
+  --shk-radius-sm: 0.375rem;
+  --shk-radius-md: 0.625rem;
+  --shk-radius-lg: 0.875rem;
+  --shk-radius-xl: 1.125rem;
+  --shk-radius-2xl: 1.5rem;
   --shk-radius-full: 9999px;
 
-  /* Shadow – layered for natural depth */
-  --shk-shadow-xs: 0 1px 2px rgba(0, 36, 60, 0.04);
-  --shk-shadow-sm: 0 1px 4px rgba(0, 36, 60, 0.06), 0 2px 8px rgba(0, 36, 60, 0.04);
-  --shk-shadow-md: 0 4px 12px rgba(0, 36, 60, 0.08), 0 8px 24px rgba(0, 36, 60, 0.05);
-  --shk-shadow-lg: 0 8px 24px rgba(0, 36, 60, 0.10), 0 16px 48px rgba(0, 36, 60, 0.07);
-  --shk-shadow-xl: 0 16px 48px rgba(0, 36, 60, 0.14), 0 32px 72px rgba(0, 36, 60, 0.08);
-  --shk-shadow-accent: 0 4px 20px rgba(0, 160, 187, 0.30);
-  --shk-shadow-inset: inset 0 1px 2px rgba(0, 36, 60, 0.06);
+  /* ═══ Shadow ═══ */
+  --shk-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shk-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shk-shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --shk-shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.12);
+  --shk-shadow-xl: 0 24px 48px rgba(16, 24, 40, 0.16);
+  --shk-shadow-accent: 0 4px 20px rgba(223, 170, 89, 0.35);
+  --shk-shadow-accent-strong: 0 8px 28px rgba(223, 170, 89, 0.5);
+  --shk-shadow-navy: 0 12px 40px rgba(10, 21, 42, 0.35);
+  --shk-shadow-inset: inset 0 1px 2px rgba(16, 24, 40, 0.06);
 
-  /* Z-index */
+  /* ═══ Z-index ═══ */
   --shk-z-base: 1;
   --shk-z-dropdown: 1000;
   --shk-z-sticky: 10000;
@@ -112,7 +150,7 @@
   --shk-z-modal: 100000;
   --shk-z-toast: 150000;
 
-  /* Motion – smooth and deliberate */
+  /* ═══ Motion ═══ */
   --shk-duration-instant: 80ms;
   --shk-duration-fast: 150ms;
   --shk-duration-base: 220ms;
@@ -123,11 +161,12 @@
   --shk-ease-out: cubic-bezier(0.0, 0.0, 0.2, 1);
   --shk-ease-in: cubic-bezier(0.4, 0, 1, 1);
 
-  /* Layout */
+  /* ═══ Layout ═══ */
   --shk-container-max-width: 1200px;
+  --shk-header-height: 72px;
+  --shk-topbar-height: 36px;
+  --shk-navbar-height: 52px;
 }
-
-/* على الشاشات الكبيرة يُترك عرض الحاوية على القيمة الافتراضية 1200px (مناسب للديسكتوب) */
 
 /* ─── Global base styles ─── */
 html {
@@ -135,6 +174,7 @@ html {
   font-size: var(--shk-font-size-base);
   line-height: var(--shk-line-height-normal);
   color: var(--shk-color-on-surface);
+  background-color: var(--shk-color-background);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -147,6 +187,18 @@ body {
   color: var(--shk-color-on-surface);
 }
 
+/* الروابط: بلا خط سفلي افتراضيًا في كامل المنصة (التسطير المقصود يُوضع في المكوّن نفسه) */
+a {
+  text-decoration: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--shk-font-family-display);
+  color: var(--shk-color-ink);
+  line-height: var(--shk-line-height-tight);
+  letter-spacing: 0;
+}
+
 /* Focus ring – accessible and elegant */
 :focus-visible {
   outline: 2px solid var(--shk-color-accent);
@@ -156,7 +208,7 @@ body {
 
 /* Selection color */
 ::selection {
-  background-color: rgba(0, 160, 187, 0.18);
+  background-color: var(--shk-color-accent-soft);
   color: var(--shk-color-ink);
 }
 
@@ -171,27 +223,17 @@ code, kbd, samp, pre {
 /* ─── Utility animations ─── */
 @keyframes shk-fade-in {
   from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
-/* ─── Text/alias utilities (mapped to existing tokens) ─── */
-.text-ink { color: var(--shk-color-ink); }
-.text-ink-soft { color: var(--shk-color-ink-soft); }
-.text-slate-700 { color: var(--shk-color-slate-700); }
-.text-slate-600 { color: var(--shk-color-slate-600); }
-.text-slate-500 { color: var(--shk-color-slate-600); } /* alias: توحيد رمادي النصوص */
-.bg-surface-soft { background-color: var(--shk-color-surface-soft); }
-.bg-surface-mint { background-color: var(--shk-color-surface-mint); }
-.bg-surface-lavender { background-color: var(--shk-color-surface-lavender); }
 
 @keyframes shk-scale-in {
   from { opacity: 0; transform: scale(0.95); }
-  to   { opacity: 1; transform: scale(1); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes shk-slide-in-up {
   from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes shk-shimmer {
@@ -199,6 +241,48 @@ code, kbd, samp, pre {
   100% { background-position: 200% center; }
 }
 
+@keyframes shk-marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(50%); }
+}
+
 .shk-animate-fade-in  { animation: shk-fade-in   var(--shk-duration-base) var(--shk-ease-out) both; }
-.shk-animate-scale-in { animation: shk-scale-in  var(--shk-duration-fast) var(--shk-ease-spring) both; }
+.shk-animate-scale-in { animation: shk-scale-in var(--shk-duration-fast) var(--shk-ease-spring) both; }
 .shk-animate-slide-up { animation: shk-slide-in-up var(--shk-duration-slow) var(--shk-ease-out) both; }
+
+/* ─── Text / alias utilities (mapped to existing tokens) ─── */
+.text-ink { color: var(--shk-color-ink); }
+.text-ink-soft { color: var(--shk-color-ink-soft); }
+.text-gold { color: var(--shk-color-accent); }
+.text-navy { color: var(--shk-color-primary); }
+.text-slate-700 { color: var(--shk-color-slate-700); }
+.text-slate-600 { color: var(--shk-color-slate-600); }
+.text-slate-500 { color: var(--shk-color-slate-600); } /* alias: توحيد رمادي النصوص */
+.bg-surface { background-color: var(--shk-color-surface); }
+.bg-surface-soft { background-color: var(--shk-color-surface-soft); }
+.bg-surface-muted { background-color: var(--shk-color-surface-muted); }
+.bg-surface-cream { background-color: var(--shk-color-surface-cream); }
+.bg-navy { background-color: var(--shk-color-primary); }
+.bg-gold { background-color: var(--shk-color-accent); }
+
+/* ─── Shared surfaces ─── */
+.shk-surface-card {
+  background: var(--shk-color-surface);
+  border: 1px solid var(--shk-color-border);
+  border-radius: var(--shk-radius-xl);
+  box-shadow: var(--shk-shadow-sm);
+}
+
+.shk-section-title {
+  font-family: var(--shk-font-family-display);
+  font-weight: var(--shk-font-weight-extrabold);
+  color: var(--shk-color-ink);
+}
+
+.shk-gold-text {
+  background: var(--shk-gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}

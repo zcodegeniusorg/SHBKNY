@@ -5,10 +5,13 @@ namespace App\Domain\Stores\Http\Controllers;
 use App\Domain\Admin\Support\AdminFilters;
 use App\Domain\Stores\Actions\StoreSlugRedirectAction;
 use App\Domain\Stores\Http\Resources\StoreResource;
+use App\Domain\Stores\Services\StoreStatsService;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Setting;
 use App\Models\Store;
+use App\Support\Analytics\Analytics;
+use App\Support\Analytics\AnalyticsEventType;
 use App\Support\Api\ApiResponse;
 use App\Support\Api\Pagination;
 use App\Support\Cache\CacheTags;
@@ -75,6 +78,9 @@ class StoreController extends Controller
 
         $stores = $query->paginate(Pagination::perPage($request));
 
+        // إحصائيات التقييم والطلبات المكتملة لكل المتاجر في الصفحة (استعلامان فقط).
+        app(StoreStatsService::class)->attachMany($stores->items());
+
         return [
             'data' => StoreResource::collection($stores)->resolve($request),
             'meta' => [
@@ -127,6 +133,9 @@ class StoreController extends Controller
         ])
             ->loadCount(['products', 'followers']);
 
+        // إحصائيات التقييم والطلبات المكتملة (StoreStatsService).
+        app(StoreStatsService::class)->attach($store);
+
         // derive categories from active products if the pivot is empty
         $productCategories = Category::query()
             ->whereHas('products', fn ($q) => $q->where('store_id', $store->id)->where('status', ProductStatus::Active))
@@ -140,6 +149,16 @@ class StoreController extends Controller
             : false;
 
         $store->setAttribute('is_followed', $isFollowed);
+
+        // تتبع زيارة المتجر (قسم 97) — يَعدّ على «المشاهدات/الزوار» و«داخل المنصة».
+        Analytics::track(
+            AnalyticsEventType::StoreView->value,
+            ['store_id' => $store->id, 'slug' => $store->slug],
+            $request->header('X-Session-Id'),
+            'web',
+            $request->ip(),
+            $request->user(),
+        );
 
         return ApiResponse::success(new StoreResource($store));
     }

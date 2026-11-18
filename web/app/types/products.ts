@@ -76,6 +76,8 @@ export interface Product {
   price_prev_minor: number | null
   discount_percent: number
   currency: string
+  rating?: number | null
+  reviews_count?: number | null
   stock: number
   available_stock: number
   stock_alert: number

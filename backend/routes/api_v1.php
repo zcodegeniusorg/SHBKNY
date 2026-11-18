@@ -24,11 +24,13 @@ use App\Domain\Influencers\Http\Controllers\PublicInfluencerController;
 use App\Domain\Influencers\Http\Controllers\TrackingController;
 use App\Domain\Moderation\Http\Controllers\ReportController;
 use App\Domain\Products\Http\Controllers\ProductController;
+use App\Domain\Products\Http\Controllers\ProductReviewController;
 use App\Domain\Products\Http\Controllers\StoreProductController;
 use App\Domain\Search\Http\Controllers\SearchController;
 use App\Domain\Stores\Http\Controllers\MyStoreController;
 use App\Domain\Stores\Http\Controllers\StoreController;
 use App\Domain\Stores\Http\Controllers\StoreFollowerController;
+use App\Domain\Stores\Http\Controllers\StoreReviewController;
 use App\Domain\Users\Http\Controllers\AddressController;
 use App\Domain\Users\Http\Controllers\ConsentController;
 use App\Domain\Users\Http\Controllers\PermissionController;
@@ -54,11 +56,13 @@ Route::middleware('throttle:analytics')->post('analytics/collect', [AnalyticsCon
 Route::get('stores', [StoreController::class, 'index'])->name('stores.index');
 Route::get('stores/{slug}/redirect', [StoreController::class, 'redirect'])->name('stores.redirect');
 Route::get('stores/{slug}', [StoreController::class, 'show'])->name('stores.show');
+Route::get('stores/{slug}/reviews', [StoreReviewController::class, 'index'])->name('stores.reviews.index');
 
 Route::middleware('throttle:public')->group(function () {
     Route::get('products', [ProductController::class, 'index'])->name('products.index');
     Route::get('products/{product:public_id}', [ProductController::class, 'show'])->name('products.show');
     Route::get('products/{product:public_id}/related', [ProductController::class, 'related'])->name('products.related');
+    Route::get('products/{product:public_id}/reviews', [ProductReviewController::class, 'index'])->name('products.reviews.index');
 });
 
 /* -------------------------------------------------------------------------
@@ -144,6 +148,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('reports', [ReportController::class, 'store'])->name('reports.store');
 
     Route::get('account/store', [MyStoreController::class, 'show'])->name('account.store.show');
+    Route::get('account/store/{store}/stats', [MyStoreController::class, 'stats'])->name('account.store.stats.show');
     Route::post('account/store', [MyStoreController::class, 'store'])->name('account.store.create');
     Route::put('account/store/{store}', [MyStoreController::class, 'update'])->name('account.store.update');
     Route::get('account/store/{store}/sections', [MyStoreController::class, 'sections'])->name('account.store.sections.show');
@@ -152,6 +157,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Store follow/unfollow
     Route::post('stores/{slug}/follow', [StoreFollowerController::class, 'follow'])->name('stores.follow');
     Route::delete('stores/{slug}/follow', [StoreFollowerController::class, 'unfollow'])->name('stores.unfollow');
+
+    // Product reviews (create/edit own review, delete own review)
+    Route::post('products/{product:public_id}/reviews', [ProductReviewController::class, 'store'])->name('products.reviews.store');
+    Route::delete('products/{product:public_id}/reviews', [ProductReviewController::class, 'destroy'])->name('products.reviews.destroy');
 
     // Store product management (scope 2.2)
     Route::middleware('throttle:store:medium')->group(function () {

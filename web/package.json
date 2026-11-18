@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
+    "@fontsource/tajawal": "^5.3.0",
     "@mdi/font": "^7.4.47",
     "@pinia/nuxt": "^1.0.2",
     "@types/aos": "^3.0.8",

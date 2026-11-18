@@ -1,4 +1,6 @@
 import { mount, type MountingOptions } from '@vue/test-utils'
+import { createTestingPinia } from '@pinia/testing'
+import { vi } from 'vitest'
 import BaseAlert from '../../app/components/base/BaseAlert.vue'
 import BaseBadge from '../../app/components/base/BaseBadge.vue'
 import BaseButton from '../../app/components/base/BaseButton.vue'
@@ -40,7 +42,12 @@ export function mountWithVuetify(component: unknown, options: Options = {}, loca
   const combined = {
     ...options,
     global: {
-      plugins: [createTestVuetify(locale), ...(override.plugins ?? [])],
+      // `createTestingPinia` ضروري للمكوّنات التي تقرأ متاجر Pinia (مثل `ProductCard`).
+      plugins: [
+        createTestVuetify(locale),
+        createTestingPinia({ createSpy: vi.fn, stubActions: false }),
+        ...(override.plugins ?? []),
+      ],
       components: { ...baseComponents, ...(override.components ?? {}) },
       stubs: { NuxtLink: true, ...(override.stubs ?? {}) },
     },

@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import { mountWithVuetify } from '../helpers/mount'
 import HomeHero from '../../app/components/feature/HomeHero.vue'
-import BannerSlider from '../../app/components/feature/BannerSlider.vue'
-import BannerSlide from '../../app/components/feature/BannerSlide.vue'
-import BannerSlideMedia from '../../app/components/feature/BannerSlideMedia.vue'
 import type { HomeBanner, HomeHeroTile } from '../../app/types/home'
 
 function banner(overrides: Partial<HomeBanner> = {}): HomeBanner {
@@ -39,6 +36,7 @@ const categories = [
 
 function mountHero(props: {
   banner?: HomeBanner | null
+  banners?: HomeBanner[]
   tiles?: HomeHeroTile[]
   categories?: typeof categories
   canBecomeMerchant?: boolean
@@ -46,75 +44,91 @@ function mountHero(props: {
   return mountWithVuetify(HomeHero, {
     props: {
       banner: props.banner ?? null,
+      banners: props.banners ?? [],
       tiles: props.tiles ?? [],
       categories: props.categories ?? categories,
       canBecomeMerchant: props.canBecomeMerchant ?? true,
     },
     global: {
-      components: { BannerSlider, BannerSlide, BannerSlideMedia },
       stubs: { NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } },
     },
   })
 }
 
 describe('HomeHero', () => {
-  it('adds a scrim only to tiles with images', () => {
-    const wrapper = mountHero({ tiles: [tile({ image: '/cover.png', link: '/products' }), tile({ key: 'plain' })] })
-    const tiles = wrapper.findAll('.hero-tile')
-    expect(tiles[0].classes()).toContain('hero-tile--image')
-    expect(tiles[0].find('.hero-tile-scrim').exists()).toBe(true)
-    expect(tiles[1].find('.hero-tile-scrim').exists()).toBe(false)
+  it('renders the default brand composition from the design mockup', () => {
+    const wrapper = mountHero({})
+
+    expect(wrapper.find('.home-hero').exists()).toBe(true)
+    expect(wrapper.find('.hero-title').text()).toBe('SHBKNY')
+    expect(wrapper.text()).toContain('المنصة التجارية')
+    expect(wrapper.text()).toContain('الشاملة')
     wrapper.unmount()
   })
 
-  it('shows the category side navigation with a link per category', () => {
+  it('renders the three feature chips with their icons', () => {
     const wrapper = mountHero({})
 
-    expect(wrapper.find('.home-hero-nav').exists()).toBe(true)
-    const links = wrapper.findAll('.home-hero-nav-item')
-    expect(links).toHaveLength(2)
-    expect(links[0].attributes('href')).toBe('/categories/electronics')
-    expect(links[1].text()).toContain('أزياء')
+    const features = wrapper.findAll('.hero-feature')
+    expect(features).toHaveLength(3)
+    expect(features[0].text()).toContain('تسوّق')
+    expect(features[1].text()).toContain('أفتح متجرك')
+    expect(features[2].text()).toContain('سوّق واربح')
+    wrapper.unmount()
   })
 
-  it('falls back to a value panel with CTAs when there is no banner', () => {
-    const wrapper = mountHero({ banner: null })
+  it('renders the primary call to action linking to the products page', () => {
+    const wrapper = mountHero({})
 
-    expect(wrapper.find('.home-hero-fallback').exists()).toBe(true)
-    expect(wrapper.find('.shk-banner-slider').exists()).toBe(false)
-    expect(wrapper.findComponent({ name: 'VBtn' }).exists()).toBe(true)
-    expect(wrapper.findAllComponents({ name: 'VBtn' })).toHaveLength(2)
-    expect(wrapper.text()).toContain('تسوّق')
+    const cta = wrapper.find('.hero-cta')
+    expect(cta.exists()).toBe(true)
+    expect(cta.text()).toContain('ابدأ الآن')
+    expect(cta.attributes('href')).toBe('/products')
+    wrapper.unmount()
   })
 
-  it('hides the merchant CTA for a store owner', () => {
-    const wrapper = mountHero({ banner: null, canBecomeMerchant: false })
+  it('shows the phone mockup only when there is no admin banner', () => {
+    const withoutBanner = mountHero({})
+    expect(withoutBanner.find('.hero-phone').exists()).toBe(true)
+    withoutBanner.unmount()
 
-    const ctas = wrapper.findAllComponents({ name: 'VBtn' })
-    expect(ctas).toHaveLength(1)
+    const withBanner = mountHero({ banners: [banner()] })
+    expect(withBanner.find('.hero-phone').exists()).toBe(false)
+    withBanner.unmount()
   })
 
-  it('renders the main banner inside the slider', () => {
-    const wrapper = mountHero({ banner: banner() })
+  it('uses the admin banner image as the hero background', () => {
+    const wrapper = mountHero({ banners: [banner()] })
 
-    expect(wrapper.find('.home-hero-fallback').exists()).toBe(false)
-    expect(wrapper.find('.shk-banner-slider').exists()).toBe(true)
-    expect(wrapper.find('.banner-slide').exists()).toBe(true)
-    expect(wrapper.text()).toContain('بانر المنصة')
+    const bg = wrapper.find('.hero-bg').attributes('style') ?? ''
+    expect(bg).toContain('/banners/desktop.png')
+    expect(wrapper.find('.hero-title').text()).toBe('بانر المنصة')
+    wrapper.unmount()
   })
 
-  it('renders the side tiles with their text', () => {
-    const wrapper = mountHero({ tiles: [tile(), tile({ key: 't2', title: 'نقاط SHBKNY' })] })
+  it('renders the slider arrows and the indicator dots', () => {
+    const wrapper = mountHero({ banners: [banner(), banner({ id: 2, name_ar: 'بانر ثانٍ' })] })
 
-    const tiles = wrapper.findAll('.hero-tile')
-    expect(tiles).toHaveLength(2)
-    expect(tiles[0].text()).toContain('توصيل مجاني')
-    expect(tiles[1].text()).toContain('نقاط SHBKNY')
+    expect(wrapper.find('.hero-arrow--start').exists()).toBe(true)
+    expect(wrapper.find('.hero-arrow--end').exists()).toBe(true)
+    expect(wrapper.findAll('.hero-dot')).toHaveLength(2)
+    wrapper.unmount()
   })
 
-  it('does not render the tiles container when there are no tiles', () => {
-    const wrapper = mountHero({ tiles: [] })
+  it('moves to the next slide when the next arrow is clicked', async () => {
+    const wrapper = mountHero({ banners: [banner(), banner({ id: 2, name_ar: 'بانر ثانٍ' })] })
 
-    expect(wrapper.find('.home-hero-tiles').exists()).toBe(false)
+    await wrapper.find('.hero-arrow--end').trigger('click')
+
+    expect(wrapper.find('.hero-title').text()).toBe('بانر ثانٍ')
+    wrapper.unmount()
+  })
+
+  it('keeps the title of the first slide by default', () => {
+    const wrapper = mountHero({ banners: [banner(), banner({ id: 2, name_ar: 'بانر ثانٍ' })] })
+
+    expect(wrapper.find('.hero-title').text()).toBe('بانر المنصة')
+    expect(wrapper.findAll('.hero-dot')[0].classes()).toContain('hero-dot--active')
+    wrapper.unmount()
   })
 })

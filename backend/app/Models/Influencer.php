@@ -101,6 +101,11 @@ class Influencer extends Model
         return $this->hasMany(Commission::class);
     }
 
+    public function subOrders(): HasMany
+    {
+        return $this->hasMany(SubOrder::class);
+    }
+
     public function collections(): HasMany
     {
         return $this->hasMany(InfluencerCollection::class);

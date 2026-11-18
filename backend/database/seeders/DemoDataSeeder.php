@@ -170,6 +170,10 @@ final class DemoDataSeeder extends Seeder
             $this->seedOrders($customers, $products, $catalog, $today);
             Carbon::setTestNow();
             $this->seedHome($catalog);
+            // تقييمات تجريبية للمنتجات حتى تظهر إحصائيات التقييم في الواجهة.
+            $this->call(ProductReviewSeeder::class);
+            // وسائل تواصل وسياسات وشارة توثيق لعرض أقسام صفحة المتجر.
+            $this->call(StoreProfileSeeder::class);
             $statuses = Order::query()->selectRaw('status, count(*) as aggregate')->groupBy('status')->get()
                 ->map(fn (Order $order) => $order->status->value.': '.$order->aggregate)->implode(', ');
             $this->command?->info('Demo data: 27 users, 6 stores, '.count($products).' products; images stored: '.$this->imagesStored.', failed downloads: '.$this->imagesFailed.'; orders: '.$statuses);

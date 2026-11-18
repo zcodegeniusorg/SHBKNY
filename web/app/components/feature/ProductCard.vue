@@ -1,5 +1,4 @@
 <template>
-  <div class="product-card-wrapper pa-2">
     <NuxtLink :to="productHref" class="product-card-link" :aria-label="product.name">
       <div class="product-card" :class="{ 'product-card--out-of-stock': isOutOfStock }">
 
@@ -10,175 +9,152 @@
             :src="imageSrc"
             :alt="product.name"
             cover
-            height="200"
+            height="170"
             class="product-image"
           />
           <div v-else class="product-image product-image--placeholder d-flex align-center justify-center">
-            <VIcon size="52" class="product-placeholder-icon">mdi-image-outline</VIcon>
+            <VIcon size="48" class="product-placeholder-icon">mdi-image-outline</VIcon>
           </div>
 
-          <!-- تدرج الصورة السفلي -->
-          <div class="product-image-overlay" />
-
-          <!-- شارة القسم (عروض اليوم / جديد) -->
-          <div
-            v-if="badge"
-            class="product-badge product-badge--section"
-            :class="`product-badge--${badgeTone}`"
-          >
-            <VIcon size="11" class="me-0.5">{{ badgeIcon }}</VIcon>
-            {{ badge }}
-          </div>
-
-          <!-- شارة الخصم -->
+          <!-- شارة الخصم (يمين) -->
           <div
             v-if="(product.discount_percent ?? 0) > 0"
             class="product-badge product-badge--discount"
-            :class="{ 'product-badge--stacked': badge }"
+            :style="{ insetInlineStart: '10px', top: '10px' }"
           >
-            <VIcon size="11" class="me-0.5">mdi-tag</VIcon>
-            خصم {{ product.discount_percent }}%
+            -{{ product.discount_percent }}%
           </div>
 
-          <!-- شارة نفاد المخزون -->
-          <div v-if="isOutOfStock" class="product-badge product-badge--out-of-stock">
-            نفذ المخزون
-          </div>
-
-          <!-- زر الإضافة للمفضلة -->
-          <button class="product-wishlist-btn" aria-label="إضافة للمفضلة" @click.prevent>
+          <!-- heart top-left -->
+          <button
+            class="product-wishlist-btn"
+            aria-label="إضافة للمفضلة" @click.prevent
+            :style="{ position: 'absolute', top: '10px', insetInlineEnd: '10px' }"
+          >
             <VIcon size="18">mdi-heart-outline</VIcon>
           </button>
         </div>
 
         <!-- محتوى الكارد -->
         <div class="product-body">
-          <!-- اسم المتجر -->
-          <div v-if="product.store" class="product-store">
-            <VIcon size="11" class="me-1 product-store-icon">mdi-storefront-outline</VIcon>
-            {{ product.store.name }}
-          </div>
-
           <!-- اسم المنتج -->
           <div class="product-name">{{ product.name }}</div>
 
-          <!-- العلامة التجارية -->
-          <div v-if="product.brand" class="product-brand">{{ product.brand.name }}</div>
+          <!-- وصف قصير (2 line clamp) -->
+          <div
+            v-if="product.short_description"
+            class="product-short-description"
+            :style="{ display: '-webkit-box', '-webkit-line-clamp': 2, '-webkit-box-orient': 'vertical', overflow: 'hidden', color: '#6B7280', fontFamily: 'Tajawal, sans-serif', fontSize: '12.5px', fontWeight: '500', marginBottom: '8px', lineHeight: '1.4' }"
+          >
+            {{ product.short_description }}
+          </div>
 
-          <!-- الأسعار -->
-          <div class="product-pricing">
-            <span class="product-price">
-              {{ displayPrice(product.price, product.currency) }}
-            </span>
-            <span
+          <!-- Row: rating (gold star + value + (count)) + struck old price + bold new price -->
+          <div
+            v-if="product.rating !== undefined || (product.reviews_count ?? 0) > 0 || product.price_prev"
+            class="product-pricing"
+            :style="{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }"
+          >
+            <!-- rating row: gold star + value + (count) -->
+            <div
+              class="product-rating-row"
+              :style="{ display: 'flex', alignItems: 'center', fontFamily: 'Tajawal, sans-serif' }"
+            >
+              <VIcon
+                class="product-rating-star"
+                size="14"
+                :style="{ color: '#F7CF74' }"
+              >mdi-star-outline</VIcon>
+              <span
+                v-if="product.rating !== undefined"
+                class="product-rating-value"
+                :style="{ color: '#F7CF74' }"
+              >
+                {{ product.rating }}
+              </span>
+              <span
+                v-if="(product.reviews_count ?? 0) > 0"
+                class="product-rating-count"
+                :style="{ color: '#6B7280', fontFamily: 'Tajawal, sans-serif', fontSize: '11px' }"
+              >
+                ({{ product.reviews_count }})
+              </span>
+            </div>
+
+            <!-- struck old price + bold new price -->
+            <div
               v-if="product.price_prev && Number(product.price_prev) > 0 && (product.discount_percent ?? 0) > 0"
               class="product-price-prev"
+              :style="{ color: '#6B7280', fontFamily: 'Tajawal, sans-serif', fontSize: '12px', fontWeight: '400', textDecoration: 'line-through', marginRight: '4px', flexShrink: '0' }"
             >
               {{ displayPrice(product.price_prev, product.currency) }}
+            </div>
+
+            <span
+              v-if="product.price"
+              class="product-price-current"
+              :style="{ color: '#101418', fontFamily: 'Tajawal, sans-serif', fontSize: '14px', fontWeight: '700' }"
+            >
+              {{ displayPrice(product.price, product.currency) }}
             </span>
           </div>
 
-          <!-- المشاهير المروجين (مساحة محجوزة لتوحيد طول الكروت) -->
-          <div class="product-promoters d-flex align-center mt-3 pt-3 border-t" style="min-height: 45px;">
-            <template v-if="product.promoters && product.promoters.length > 0">
-              <span class="text-caption text-slate-500 me-2" style="font-size: 10px !important;">ينصح به:</span>
-              <div class="d-flex align-center flex-wrap ga-1">
-                <div
-                  v-for="(promoter, idx) in product.promoters.slice(0, 3)"
-                  :key="idx"
-                  class="promoter-avatar-wrap"
-                  :title="promoter.display_name"
-                  @click.prevent.stop="$router.push(`/${promoter.username}`)"
-                >
-                  <img
-                    v-if="promoterAvatar(promoter)"
-                    :src="promoterAvatar(promoter)"
-                    class="promoter-avatar-img"
-                    :alt="promoter.display_name"
-                    @error="onAvatarError"
-                  />
-                  <span v-else class="promoter-avatar-fallback">
-                    <VIcon size="12">mdi-account</VIcon>
-                  </span>
-                </div>
-                <div v-if="product.promoters.length > 3" class="text-caption text-primary ms-1" style="font-size: 10px !important;">
-                  +{{ product.promoters.length - 3 }}
-                </div>
-              </div>
-            </template>
-          </div>
-
-          <!-- زر التفاصيل — يفتح صفحة المنتج -->
+          <!-- زر الإضافة للسلة -->
           <button
-            class="product-details-btn"
-            aria-label="عرض التفاصيل"
-            @click.prevent.stop="goToProduct"
+            class="product-cart-btn"
+            :disabled="isOutOfStock || adding"
+            :aria-label="`أضف ${product.name} إلى السلة`"
+            @click.prevent.stop="addToCart"
+            :style="{ width: '100%', marginTop: '8px' }"
           >
-            <VIcon size="16" class="me-1">mdi-eye-outline</VIcon>
-            <span>التفاصيل</span>
+            <VIcon size="16" class="me-1">mdi-cart-outline</VIcon>
+            {{ adding ? 'جارٍ الإضافة…' : 'أضف إلى السلة' }}
           </button>
         </div>
       </div>
     </NuxtLink>
-  </div>
-</template>
+  </template>
 
 <script setup lang="ts">
-import type { InfluencerCardRef } from '~/types/influencer'
 import type { Product } from '~/types/products'
+import { ref } from 'vue'
 import { displayPrice } from '~/utils/money'
+import { useCartStore } from '~/stores/cart'
 
 const props = withDefaults(
   defineProps<{
     product: Product
-    /** شارة اختيارية فوق صورة المنتج (مثال: "عرض اليوم" أو "جديد"). */
+    /** شارة اختيابية فوق صورة المنتج (مثال: "عرض اليوم" أو "جديد"). */
     badge?: string | null
-    /** نبرة الشارة: `discount` أحمر، `accent` بلون العلامة، `info` محايد. */
+    /** نبرة الشارة: `discount` أحمر، `accent` ذهبي، `info` محايد. */
     badgeTone?: 'discount' | 'accent' | 'info'
   }>(),
   {
     badge: null,
-    badgeTone: 'discount',
+    badgeTone: 'accent',
   },
 )
 
-const router = useRouter()
-
+const cartStore = useCartStore()
 const assetUrl = useAssetUrl()
 const imageSrc = computed(() => assetUrl(props.product.main_image))
 const isOutOfStock = computed(() => (props.product.stock ?? 1) === 0)
-
-const badgeIcon = computed(() => {
-  if (props.badgeTone === 'info') return 'mdi-new-box'
-  if (props.badgeTone === 'accent') return 'mdi-new-box'
-
-  return 'mdi-lightning-bolt'
-})
+const adding = ref(false)
 
 const productHref = computed(() =>
   props.product.public_id ? `/products/${props.product.public_id}` : '',
 )
 
-function goToProduct(): void {
-  if (!props.product.public_id) return
-  void router.push(`/products/${props.product.public_id}`)
-}
-
-/*
- * `promoter.avatar` coming from the API is a relative path like
- * `/storage/avatars/x.jpg`; `main_image` above goes through `assetUrl()` but
- * this one was passed raw, so the browser resolved it against the Nuxt origin
- * (port 3000) and the "ينصح به" chip showed a broken/incorrect image.
- */
-function promoterAvatar(promoter: InfluencerCardRef): string | undefined {
-  return assetUrl(promoter.avatar) || undefined
-}
-
-function onAvatarError(e: Event) {
-  const img = e.target as HTMLImageElement
-  img.style.display = 'none'
-  const fallback = img.nextElementSibling as HTMLElement | null
-  if (fallback) fallback.style.display = 'inline-flex'
+async function addToCart(): Promise<void> {
+  if (isOutOfStock.value || adding.value) return
+  adding.value = true
+  try {
+    await cartStore.add({ productId: props.product.id })
+  } catch {
+    /* رسالة الخطأ تظهر عبر شريط التنبيه */
+  } finally {
+    adding.value = false
+  }
 }
 </script>
 
@@ -194,28 +170,26 @@ function onAvatarError(e: Event) {
   height: 100%;
 }
 
-/* ─── Card ─── */
 .product-card {
   position: relative;
-  background: #ffffff;
-  border-radius: 20px;
-  border: 1px solid rgba(0, 36, 60, 0.04);
+  background: var(--shk-color-surface);
+  border-radius: var(--shk-radius-xl);
+  border: 1px solid var(--shk-color-border);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 100%;
   transition:
-    transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-    box-shadow 0.4s ease,
-    border-color 0.4s ease;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-  padding: 8px;
+    transform 0.3s var(--shk-ease-out),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+  box-shadow: var(--shk-shadow-xs);
 }
 
 .product-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px rgba(0, 160, 187, 0.08), 0 8px 16px rgba(0, 36, 60, 0.04);
-  border-color: rgba(0, 160, 187, 0.3);
+  transform: translateY(-5px);
+  box-shadow: var(--shk-shadow-lg);
+  border-color: var(--shk-color-border-gold);
 }
 
 .product-card:hover .product-wishlist-btn {
@@ -229,7 +203,7 @@ function onAvatarError(e: Event) {
 
 /* نفاد المخزون */
 .product-card--out-of-stock {
-  opacity: 0.75;
+  opacity: 0.72;
 }
 
 /* ─── Image ─── */
@@ -237,236 +211,165 @@ function onAvatarError(e: Event) {
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
-  border-radius: 14px;
-  background: #f8f9fa;
-  margin-bottom: 8px;
+  border-radius: calc(var(--shk-radius-xl) - 1px);
+  background: var(--shk-color-surface-soft);
+  margin: 6px 6px 0;
 }
 
 .product-image {
-  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform 0.5s var(--shk-ease-out);
   display: block;
 }
 
 .product-image--placeholder {
-  height: 200px;
-  background: linear-gradient(135deg, #f0f2f5 0%, #e9ecef 100%);
+  height: 170px;
+  background: linear-gradient(135deg, #f4f2f0 0%, #eae7e3 100%);
 }
 
 .product-placeholder-icon {
   color: var(--shk-color-gray-400);
 }
 
-/* تدرج أسفل الصورة */
-.product-image-overlay {
+/* ─── Wishlist heart top-left ─── */
+.product-wishlist-btn {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    transparent 50%,
-    rgba(0, 20, 36, 0.10) 100%
-  );
-  pointer-events: none;
+  top: 10px;
+  inset-inline-end: 10px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.product-wishlist-btn VIcon {
+  color: rgba(255, 255, 255, 0.7);
+  transition: color 0.2s ease;
+}
+
+.product-card:hover .product-wishlist-btn VIcon {
+  color: #ff5c5c;
 }
 
 /* ─── Badges ─── */
 .product-badge {
   position: absolute;
   top: 10px;
-  inset-inline-start: 10px;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   font-size: 0.7rem;
-  font-weight: 700;
-  padding: 3px 8px;
+  font-weight: 800;
+  padding: 3px 9px;
   border-radius: var(--shk-radius-full);
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
 .product-badge--discount {
-  background: linear-gradient(135deg, #e53935, #c62828);
+  inset-inline-start: 10px;
+  background: linear-gradient(135deg, #e11d1d, #a50f0f);
   color: #fff;
-  box-shadow: 0 2px 8px rgba(198, 40, 40, 0.35);
+  box-shadow: 0 2px 8px rgba(165, 15, 15, 0.35);
 }
 
-.product-badge--stacked {
-  top: 42px;
-}
-
-.product-badge--accent {
-  background: linear-gradient(135deg, #00a0bb, #007fa0);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(0, 127, 160, 0.32);
-}
-
-.product-badge--info {
-  background: rgba(14, 24, 32, 0.78);
-  color: #fff;
-  backdrop-filter: blur(4px);
-}
-
-.product-badge--out-of-stock {
-  background: rgba(14, 24, 32, 0.7);
-  color: #fff;
-  backdrop-filter: blur(4px);
-}
-
-/* ─── Wishlist btn ─── */
-.product-wishlist-btn {
-  position: absolute;
-  top: 10px;
-  inset-inline-end: 10px;
-  z-index: 3;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--shk-color-slate-600);
-  opacity: 0;
-  transform: scale(0.8);
-  transition:
-    opacity var(--shk-duration-fast) ease,
-    transform var(--shk-duration-fast) var(--shk-ease-spring),
-    color var(--shk-duration-fast) ease,
-    background var(--shk-duration-fast) ease;
-  backdrop-filter: blur(6px);
-  box-shadow: var(--shk-shadow-sm);
-}
-
-.product-wishlist-btn:hover {
-  color: #e53935;
-  background: #fff;
-}
-
-/* ─── Body ─── */
-.product-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 4px 8px 8px;
-  gap: 4px;
-  background: transparent;
-}
-
-/* اسم المتجر */
-.product-store {
-  display: flex;
-  align-items: center;
-  font-size: 0.75rem;
-  color: var(--shk-color-accent);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.product-store-icon {
-  opacity: 0.9;
-}
-
-/* اسم المنتج */
+/* ─── Product name ─── */
 .product-name {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: var(--shk-color-ink);
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  font-size: 14px;
+  font-weight: 700;
+  color: '#101418';
+  font-family: 'Tajawal', sans-serif;
+  text-align: center;
+  margin: 8px 0;
+  height: 36px;
   overflow: hidden;
-  margin-top: 4px;
 }
 
-/* العلامة التجارية */
-.product-brand {
-  font-size: 0.75rem;
-  color: var(--shk-color-slate-600);
-  font-weight: 500;
+/* ─── Short description ─── */
+.product-short-description {
+  -webkit-box-sizing: border-box;
+  margin: 0 8px 8px;
 }
 
 /* ─── Pricing ─── */
 .product-pricing {
+  padding: 0 8px 8px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: auto;
-  padding-top: 12px;
+  justify-content: space-between;
 }
 
-.product-price {
-  font-size: 1.15rem;
-  font-weight: 900;
-  color: var(--shk-color-primary);
-  letter-spacing: -0.01em;
-  line-height: 1;
+.product-rating-row {
+  display: flex;
+  align-items: center;
+  font-family: 'Tajawal', sans-serif;
 }
 
+.product-rating-star {
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+}
+
+.product-rating-value {
+  color: #F7CF74;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 4px;
+}
+
+.product-rating-count {
+  color: #6B7280;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 11px;
+}
+
+/* Old price struck through */
 .product-price-prev {
-  font-size: 0.78rem;
-  color: var(--shk-color-slate-600);
+  color: #6B7280;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
   text-decoration: line-through;
-  font-weight: 500;
+  margin-right: 4px;
 }
 
-/* ─── Details btn ─── */
-.product-details-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Current price bold */
+.product-price-current {
+  color: #101418;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ─── Cart button ─── */
+.product-cart-btn {
   width: 100%;
-  padding: 10px 0;
-  margin-top: 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 160, 187, 0.15);
-  background: rgba(0, 160, 187, 0.04);
-  color: var(--shk-color-accent);
-  font-size: 0.85rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: inherit;
-}
-
-.product-details-btn:hover {
-  background: var(--shk-gradient-accent);
-  color: #fff;
-  border-color: transparent;
-  box-shadow: 0 6px 16px rgba(0, 160, 187, 0.3);
-  transform: translateY(-2px);
-}
-
-.product-details-btn:active {
-  transform: translateY(0);
-}
-
-/* ─── Focus ─── */
-.product-card-link:focus-visible .product-card {
-  outline: 2px solid var(--shk-color-accent);
-  outline-offset: 3px;
-}
-
-/* ─── Promoter Avatar ─── */
-.promoter-avatar-wrap {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 1.5px solid rgba(0, 36, 60, 0.12);
-  background: var(--shk-color-gray-200);
+  margin-top: 8px;
+  background: linear-gradient(135deg, #F7CF74, #DDA94B);
+  color: #0B1620;
+  border: none;
+  border-radius: var(--shk-radius-full, 9px);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 0.15s ease;
 }
 
-.promoter-avatar-wrap:hover { transform: scale(1.15); z-index: 1; }
-.promoter-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.promoter-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; color: var(--shk-color-slate-500); }
+.product-cart-btn:hover {
+  transform: scale(1.02);
+}
+
+.product-cart-btn:active {
+  transform: scale(0.98);
+}
+
+.product-cart-btn VIcon {
+  margin-right: 6px;
+  font-size: 16px;
+}
 </style>

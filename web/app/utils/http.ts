@@ -1,7 +1,21 @@
 import { $fetch, type FetchOptions } from 'ofetch'
 import type { ApiErrorBody } from '~/types/auth'
+import { getAnalyticsSessionId } from '~/utils/analytics'
 import { clearStoredAuth, readStoredToken } from '~/utils/auth-storage'
 import { useLoadingStore } from '~/stores/loading'
+
+/**
+ * معرّف جلسة التحليلات (قسم 97) يُرسل مع كل الطلبات حتى تصله نقاط تتبع
+ * الخادم (store_view/product_view/...) بـ `X-Session-Id` نفسه الذي تستخدمه
+ * الواجهات — وهذا ما يربط «الزوار الفريدة» عبر مسارين مختلفي التسجيل.
+ */
+function sessionHeaders(): Record<string, string> {
+  if (!import.meta.client) {
+    return {}
+  }
+  const id = getAnalyticsSessionId()
+  return id ? { 'X-Session-Id': id } : {}
+}
 
 /**
  * Public runtime config, read on every call. `import.meta.env` never carries NUXT_PUBLIC_*
@@ -141,6 +155,7 @@ export async function api<T>(path: string, options: FetchOptions<'json'> = {}): 
       Accept: 'application/json',
       ...authHeaders(),
       ...cookieAuthHeaders(spaCookie),
+      ...sessionHeaders(),
       ...(optionHeaders ?? {}),
     },
     onRequest() {

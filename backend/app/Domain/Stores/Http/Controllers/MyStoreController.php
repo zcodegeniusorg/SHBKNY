@@ -5,6 +5,7 @@ namespace App\Domain\Stores\Http\Controllers;
 use App\Domain\Stores\Http\Requests\StoreApplicationRequest;
 use App\Domain\Stores\Http\Requests\UpdateStoreRequest;
 use App\Domain\Stores\Http\Resources\StoreResource;
+use App\Domain\Stores\Services\StoreDashboardStatsService;
 use App\Domain\Stores\Services\StoreSectionService;
 use App\Domain\Stores\Services\StoreStorage;
 use App\Http\Controllers\Controller;
@@ -116,6 +117,35 @@ class MyStoreController extends Controller
         AuditService::log('store.profile.update', $store, [], $data, 'store');
 
         return ApiResponse::success(new StoreResource($store->refresh()));
+    }
+
+    /**
+     * @group Stores
+     *
+     * إحصائيات لوحة تحكم المتجر (مبيعات، عمولات، طلبات، زيارات، مصادر، جداول،
+     * قمع، تقييم) محسوبة من قاعدة البيانات الفعلية عبر الفترة المطلوبة.
+     *
+     * @authenticated
+     *
+     * @urlParam store int required معرف المتجر.
+     * @queryParam period string الفترة: 7|30|month (الافتراضي 30).
+     *
+     * @response 200 scenario="تم" {"data":{"period":"30","net_profit":"0","sales":"0","orders_count":0},"meta":{},"errors":[]}
+     * @response 403 scenario="ليس مالك المتجر"
+     */
+    public function stats(Request $request, Store $store): JsonResponse
+    {
+        $this->authorize('update', $store);
+
+        $period = (string) $request->query('period', '30');
+
+        if (! in_array($period, ['7', '30', 'month'], true)) {
+            $period = '30';
+        }
+
+        return ApiResponse::success(
+            app(StoreDashboardStatsService::class)->stats($store, $period),
+        );
     }
 
     /**

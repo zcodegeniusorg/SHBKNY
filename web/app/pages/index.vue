@@ -3,45 +3,34 @@
     <!-- لودنج يغطي الصفحة بالكامل حتى يصل ردّ الـAPI وتظهر البانرات -->
     <LoadingOverlay :loading="showBannerLoader" label="جارٍ تحميل الصفحة الرئيسية…" />
 
-    <!-- شرائط الترويج الديناميكية من /api/v1/home — أول عنصر في الصفحة -->
+    <!-- ══ 1) شريط الإعلانات المتحرك ══ -->
     <PromoStripBar :strips="homeStore.promoStrips" />
 
-    <!-- Hero: قائمة التصنيفات + البانر الرئيسي + بانران جانبيان (بنمط أمازون) -->
-    <VContainer :max-width="'var(--shk-container-max-width)'">
-      <HomeHero
-        :banner="heroBanner"
-        :tiles="heroTiles"
-        :categories="heroCategories"
-        :can-become-merchant="canBecomeMerchant"
+    <!-- ══ 2) البانر الرئيسي ══ -->
+    <HomeHero
+      :banners="homeStore.banners"
+      :banner="heroBanner"
+      :tiles="heroTiles"
+      :categories="heroCategories"
+      :can-become-merchant="canBecomeMerchant"
+    />
+
+    <!-- ══ 3) شريط التصنيفات ══ -->
+    <VContainer :max-width="'var(--shk-container-max-width)'" class="px-4">
+      <HomeCategoryStrip
+        :categories="quickCategories"
+        :title="categoriesTitle"
+        :subtitle="categoriesSubtitle"
       />
     </VContainer>
 
-    <!-- شريط التصنيفات السريعة -->
-    <HomeCategoryStrip
-      :categories="quickCategories"
-      :title="categoriesTitle"
-      :subtitle="categoriesSubtitle"
-    />
+    <!-- ══ 4) بطاقتا الدعوة ══ -->
+    <HomeCtaCards />
 
-    <!-- عروض اليوم: عدّاد تنازلي + شارة خصم -->
-    <HomeDealsSection
-      v-if="dealsProducts.length"
-      :products="dealsProducts"
-      :title="dealsTitle"
-      :subtitle="dealsSubtitle"
-      :to="sectionMoreLink('offers')"
-    />
+    <!-- ══ 5) المسوّقون النشطون ══ -->
+    <HomeInfluencersRow />
 
-    <!-- الأكثر مبيعًا: يبقى ظاهرًا حتى بلا مبيعات ليعرض رسالة بدل اختفاء القسم -->
-    <HomeBestSellers
-      v-if="bestSellersSection"
-      :products="bestSellersProducts"
-      :title="bestSellersTitle"
-      :subtitle="sectionSubtitleOf(bestSellersSection)"
-      :to="sectionMoreLink(bestSellersSection?.type ?? 'best_sellers')"
-    />
-
-    <!-- المتاجر الموثوقة -->
+    <!-- ══ 6) المتاجر الموثوقة ══ -->
     <HomeStoresGrid
       v-if="featuredStores.length"
       :stores="featuredStores"
@@ -50,48 +39,8 @@
       :to="sectionMoreLink('featured_stores')"
     />
 
-    <!-- الحملات التسويقية (فرص المشاهير) -->
-    <HomeCampaignsRow />
-
-    <!-- قائمة المشاهير (تم إضافتها لتتصدر وتظهر للجميع) -->
-    <HomeInfluencersRow />
-
-    <!-- بانر عريض بين الأقسام -->
-    <HomeWideBanner :banners="wideBanners" :height="wideBannerHeight" />
-
-    <!-- وصل حديثًا -->
-    <HomeProductShelf
-      v-if="newArrivalsProducts.length"
-      :products="newArrivalsProducts"
-      title="وصل حديثًا"
-      :subtitle="newArrivalsSubtitle"
-      to="/products?sort=newest"
-      badge="جديد"
-      badge-tone="accent"
-    />
-
-    <!-- مختارات المنصة (اختيارات بناءً على اهتمامات الزائر) -->
-    <HomeProductShelf
-      v-if="selectionsProducts.length"
-      :products="selectionsProducts"
-      :title="selectionsTitle"
-      :subtitle="selectionsSubtitle"
-      :to="selectionsMoreLink"
-    />
-
-    <!-- العلامات التجارية -->
-    <HomeBrandsRow :brands="homeStore.brands" />
-
-    <!-- المزايا -->
-    <HomeFeatures
-      v-if="features.length"
-      :features="features"
-      :title="featuresTitle"
-      :subtitle="featuresSubtitle"
-    />
-
-    <!-- الأقسام الديناميكية (من /api/v1/home) -->
-    <section v-if="pending && !sections.length" class="shk-dynamic">
+    <!-- ══ 7) الأقسام الديناميكية (من /api/v1/home) ══ -->
+    <section v-if="pending && !sections.length" class="section-block">
       <VContainer :max-width="'var(--shk-container-max-width)'">
         <div v-for="n in 3" :key="n" class="section-block">
           <BaseSkeleton type="list" :lines="1" />
@@ -124,7 +73,54 @@
     </section>
 
     <template v-else>
-      <!-- أي أقسام لم تأخذ مكوّنًا مخصّصًا (أنواع جديدة يضيفها الأدمن) تُعرض برف أفقي عام -->
+      <!-- عروض اليوم: رف منتجات -->
+      <HomeDealsSection
+        v-if="dealsProducts.length"
+        :products="dealsProducts"
+        :title="dealsTitle"
+        :subtitle="dealsSubtitle"
+        :to="sectionMoreLink('offers')"
+      />
+
+      <!-- الأكثر مبيعًا -->
+      <HomeBestSellers
+        v-if="bestSellersSection"
+        :products="bestSellersProducts"
+        :title="bestSellersTitle"
+        :subtitle="sectionSubtitleOf(bestSellersSection)"
+        :to="sectionMoreLink(bestSellersSection?.type ?? 'best_sellers')"
+      />
+
+      <!-- الحملات التسويقية (فرص المشاهير) -->
+      <HomeCampaignsRow />
+
+      <!-- بانر عريض بين الأقسام -->
+      <HomeWideBanner :banners="wideBanners" :height="wideBannerHeight" />
+
+      <!-- وصل حديثًا -->
+      <HomeProductShelf
+        v-if="newArrivalsProducts.length"
+        :products="newArrivalsProducts"
+        title="وصل حديثًا"
+        :subtitle="newArrivalsSubtitle"
+        to="/products?sort=newest"
+        badge="جديد"
+        badge-tone="accent"
+      />
+
+      <!-- مختارات المنصة -->
+      <HomeProductShelf
+        v-if="selectionsProducts.length"
+        :products="selectionsProducts"
+        :title="selectionsTitle"
+        :subtitle="selectionsSubtitle"
+        :to="selectionsMoreLink"
+      />
+
+      <!-- العلامات التجارية -->
+      <HomeBrandsRow :brands="homeStore.brands" />
+
+      <!-- أي أقسام لم تأخذ مكوّنًا مخصّصًا -->
       <HomeSectionBox
         v-for="section in fallbackSections"
         :key="section.slug"
@@ -146,6 +142,17 @@
         </HorizontalScroller>
       </HomeSectionBox>
     </template>
+
+    <!-- ══ 8) شريط المزايا ══ -->
+    <HomeFeatures
+      v-if="features.length"
+      :features="features"
+      :title="featuresTitle"
+      :subtitle="featuresSubtitle"
+    />
+
+    <!-- ══ 9) بانر عروض اليوم ══ -->
+    <HomeDealsBanner :title="dealsTitle" :subtitle="dealsSubtitle" />
   </div>
 </template>
 
@@ -242,7 +249,7 @@ const featuredStores = computed(() =>
 const dealsTitle = computed(() => dealsSection.value?.title?.trim() || 'عروض اليوم')
 const dealsSubtitle = computed(() => sectionSubtitleOf(dealsSection.value))
 const bestSellersTitle = computed(() => bestSellersSection.value?.title?.trim() || 'الأكثر مبيعًا')
-const featuredStoresTitle = computed(() => featuredStoresSection.value?.title?.trim() || 'متاجر موثوقة')
+const featuredStoresTitle = computed(() => featuredStoresSection.value?.title?.trim() || 'المتاجر الموثوقة')
 const newArrivalsSubtitle = computed(() => sectionSubtitleOf(newArrivalsSection.value) || 'أحدث المنتجات على المنصة')
 const selectionsTitle = computed(() => selectionsSection.value?.title?.trim() || 'مختارات لك')
 const selectionsSubtitle = computed(() => sectionSubtitleOf(selectionsSection.value) || 'اختيارات بناءً على اهتماماتك')
@@ -250,16 +257,11 @@ const selectionsMoreLink = computed(() => sectionMoreLink('recommended') ?? '/pr
 const featuresTitle = computed(() => featuresSection.value?.title?.trim() || 'مميزات شبكني')
 const featuresSubtitle = computed(() => sectionSubtitleOf(featuresSection.value) || 'مزايا تجعل تجربة تسوّقك أذكى وأسهل')
 
-/** البانر الرابع: البانرات 1–3 للـHero، والرابع شريط عريض بين الأقسام. */
-const wideBanners = computed(() => homeStore.banners.slice(1))
-
-/** الأقسام التي لم تستهلكها مكوّنات الـRedesign (أنواع جديدة يضبطها الأدمن). */
-const fallbackSections = computed(() =>
-  excludeSections(sections.value, REDESIGNED_SECTION_TYPES).filter((section) => section.items.length > 0),
-)
+/** البانر الأول هو السلايدر الرئيسي، وما بعده يُعرض في البانرين الجانبيين. */
+const heroBanner = computed(() => homeStore.banners[0] ?? null)
 
 const HERO_CATEGORY_LIMIT = 8
-const QUICK_CATEGORY_LIMIT = 12
+const QUICK_CATEGORY_LIMIT = 9
 
 const categoriesSection = computed(() => sections.value.find((section) => section.type === 'categories'))
 
@@ -278,13 +280,18 @@ const categoriesSubtitle = computed(() => {
   return section ? sectionSubtitle(section) : ''
 })
 
-/** البانر الأول هو السلايدر الرئيسي، وما بعده يُعرض في البانرين الجانبيين. */
-const heroBanner = computed(() => homeStore.banners[0] ?? null)
+/** البانر الرابع: البانرات 1–3 للـHero، والرابع شريط عريض بين الأقسام. */
+const wideBanners = computed(() => homeStore.banners.slice(1))
+
+/** الأقسام التي لم تستهلكها مكوّنات الـRedesign (أنواع جديدة يضبطها الأدمن). */
+const fallbackSections = computed(() =>
+  excludeSections(sections.value, REDESIGNED_SECTION_TYPES).filter((section) => section.items.length > 0),
+)
 
 const FALLBACK_TILES: HomeHeroTile[] = [
   {
     key: 'fallback-shipping',
-    title: 'توصيل مجاني للطلبات فوق 500 ج.م',
+    title: 'توصيل مجاني للطلبات فوق 500 د.ك',
     text: 'توصيل سريع إلى باب منزلك خلال أقرب وقت.',
     icon: 'mdi-truck-fast-outline',
   },
@@ -317,7 +324,7 @@ const { width: viewportWidth } = useDisplay()
 const wideBannerHeight = computed(() => {
   const width = viewportWidth.value
 
-  return width >= 1280 ? 220 : width >= 768 ? 180 : 130
+  return width >= 1280 ? 200 : width >= 768 ? 160 : 120
 })
 
 function sectionSubtitle(section: HomeSection): string {
@@ -348,25 +355,14 @@ function sectionMoreLink(type: HomeSectionType): string | undefined {
 </script>
 
 <style scoped>
-/* ─── Animations ─── */
-@keyframes shp-category-rise {
-  from { transform: translateY(24px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
 /* ─── General sections ─── */
-.shk-dynamic {
-  padding-top: var(--shk-space-3xl);
+.shk-home {
+  background: var(--shk-color-background);
 }
 
 .section-block {
-  padding-top: var(--shk-space-5xl);
-  padding-bottom: var(--shk-space-5xl);
-}
-
-/* فاصل خفيف بين الأقسام */
-.section-block + .section-block {
-  border-top: 1px solid rgba(0, 36, 60, 0.05);
+  padding-top: var(--shk-space-4xl);
+  padding-bottom: var(--shk-space-4xl);
 }
 
 .section-block > *:first-child {
@@ -379,6 +375,11 @@ function sectionMoreLink(type: HomeSectionType): string | undefined {
 
 .section-block > *:nth-child(3) {
   animation: shp-category-rise 0.5s var(--shk-ease-out) 0.16s forwards;
+}
+
+@keyframes shp-category-rise {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 .skeleton-item { flex: 1 1 200px; }

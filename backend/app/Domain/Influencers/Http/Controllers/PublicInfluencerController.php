@@ -10,6 +10,8 @@ use App\Models\UsernameRedirect;
 use App\Support\Api\ApiResponse;
 use App\Support\Api\ErrorCode;
 use App\Support\Api\Pagination;
+use App\Support\Commerce\OrderStatus;
+use App\Support\Commerce\StoreScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,6 +34,16 @@ use Illuminate\Http\Request;
  */
 class PublicInfluencerController extends Controller
 {
+    /** حالات الطلبات المحسوبة «بيعًا» لعداد المبيعات في البطاقات العامة. */
+    private const array SALE_STATUSES = [
+        OrderStatus::Paid->value,
+        OrderStatus::Processing->value,
+        OrderStatus::Shipped->value,
+        OrderStatus::Delivered->value,
+        OrderStatus::Completed->value,
+        OrderStatus::PartiallyRefunded->value,
+    ];
+
     public function __construct(
         private readonly UsernameService $usernames,
     ) {}
@@ -40,7 +52,16 @@ class PublicInfluencerController extends Controller
     {
         $query = Influencer::query()
             ->visible()
-            ->with('categories');
+            ->with('categories')
+            ->withCount([
+                // `sub_orders` بلا عمود `influencer_id` — عدد المبيعات يُحسب عبر
+                // `commissions` (الذي يملك `influencer_id` + `sub_order_id`) مرتبطة
+                // بطلب فرعي بحالة «بيع».
+                'commissions as sales_count' => fn ($q) => $q->whereHas(
+                    'subOrder',
+                    fn ($s) => $s->whereIn('status', self::SALE_STATUSES),
+                ),
+            ]);
 
         $this->filter($query, $request);
         $this->sort($query, $request);

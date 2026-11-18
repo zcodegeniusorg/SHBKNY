@@ -340,7 +340,7 @@ async function logout() {
   height: 42px;
   border-radius: var(--shk-radius-xl);
   background: var(--shk-gradient-accent);
-  box-shadow: 0 4px 14px rgba(0, 160, 187, 0.4);
+  box-shadow: 0 4px 14px rgba(201, 162, 39, 0.4);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -394,7 +394,7 @@ async function logout() {
 
 .admin-nav-active {
   background: var(--shk-gradient-accent) !important;
-  box-shadow: 0 4px 14px rgba(0, 160, 187, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(201, 162, 39, 0.35) !important;
 }
 
 .admin-nav-active .nav-icon,

@@ -49,6 +49,9 @@ class InfluencerPublicResource extends JsonResource
 
             /* أرقام الجمهور معلنة للمشهور نفسه — لا تُستنتج. */
             'followers_count' => (int) $this->followers_count,
+
+            /* عدد الطلبات المؤثّرة المنتسبة إليه (محفوظة في الـcontroller). */
+            'sales_count' => (int) ($this->sales_count ?? 0),
             'engagement_rate' => (float) $this->engagement_rate,
             'primary_platform' => $this->primary_platform,
 

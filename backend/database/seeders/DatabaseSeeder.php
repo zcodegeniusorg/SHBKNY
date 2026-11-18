@@ -24,6 +24,12 @@ class DatabaseSeeder extends Seeder
 
         $this->seedDefaults();
 
+        // تقييمات تجريبية للمنتجات إن وُجدت منتجات ولم تُسجَّل تقييمات بعد.
+        $this->call(ProductReviewSeeder::class);
+
+        // ملفات المتاجر (تواصل/سياسات/شارة التوثيق) لعرض أقسام صفحة المتجر.
+        $this->call(StoreProfileSeeder::class);
+
         $admin = User::query()->where('email', 'admin@shbkny.com')->first();
 
         if (! $admin) {
@@ -60,6 +66,12 @@ class DatabaseSeeder extends Seeder
         Setting::firstOrCreate(
             ['key' => 'site.support_email'],
             ['value' => 'support@shbkny.com', 'group' => 'general', 'is_public' => true],
+        );
+
+        // نسبة عمولة التسويق بالعمولة المعروضة في بانر «انضم كمسوّق» بصفحة المتجر.
+        Setting::firstOrCreate(
+            ['key' => 'affiliate_commission_percent'],
+            ['value' => 15, 'group' => 'commission', 'is_public' => true],
         );
 
         FeatureFlag::firstOrCreate(

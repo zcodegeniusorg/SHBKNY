@@ -27,6 +27,11 @@ class CatalogProductResource extends JsonResource
                 ? (int) round(($this->price_prev_minor - $price) / $this->price_prev_minor * 100)
                 : null,
             'stock' => $this->stock,
+            // متوسط التقييم وعدد التقييمات (withAvg/withCount في الاستعلام).
+            'rating' => isset($this->resource->rating)
+                ? round((float) $this->resource->rating, 1)
+                : null,
+            'reviews_count' => isset($this->resource->reviews_count) ? (int) $this->resource->reviews_count : null,
             'main_image' => app(ProductImageStorage::class)->url($this->main_image),
             'store' => $this->whenLoaded('store', fn () => [
                 'id' => $this->store->id,

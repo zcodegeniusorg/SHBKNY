@@ -87,6 +87,21 @@ class Product extends Model
         return $this->hasMany(ProductVideo::class)->orderBy('order')->orderBy('id');
     }
 
+    /** تقييمات هذا المنتج (تُستخدم مع withAvg/withCount لحساب rating وreviews_count). */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    /**
+     * التقييمات المعروضة علنًا فقط — مصدر إحصائيات `rating` و`reviews_count`.
+     * (التقييمات قيد المراجعة/المرفوضة لا تُحتسب في المتوسط.)
+     */
+    public function activeReviews(): HasMany
+    {
+        return $this->reviews()->active();
+    }
+
     /**
      * المشاهير الذين أنشأوا روابط تتبع لهذا المنتج.
      * نستخدم whereHas بدل hasManyThrough لتجنب تعارض StoreScope.

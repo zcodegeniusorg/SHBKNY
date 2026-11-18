@@ -3,7 +3,7 @@
     <VLocaleProvider :locale="language">
       <NuxtLayout>
         <BaseGlobalLoader />
-        <NuxtPage />
+        <NuxtPage :key="$route.fullPath" />
       </NuxtLayout>
     </VLocaleProvider>
   </VApp>

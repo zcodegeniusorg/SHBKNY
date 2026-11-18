@@ -1,61 +1,67 @@
 <template>
   <div v-if="visible.length" class="shk-promo-strip">
-    <VContainer :max-width="'var(--shk-container-max-width)'">
-      <div
-        class="promo-strip d-flex align-center ga-3 px-4 py-2"
-        role="region"
-        :aria-label="labels.region"
-        @mouseenter="pause"
-        @mouseleave="resume"
-        @focusin="pause"
-        @focusout="resume"
-      >
-        <VIcon v-if="current?.icon" :icon="current.icon" size="18" class="promo-strip-icon" />
-
-        <div class="promo-strip-body flex-grow-1" aria-live="polite">
-          <component
-            :is="current?.link ? resolveLink(current.link) : 'span'"
-            v-bind="current?.link ? { to: current.link } : {}"
-            class="promo-strip-text text-body-2 font-weight-semibold text-decoration-none"
-            @click="onClick"
-          >
-            {{ text }}
-          </component>
-        </div>
-
-        <div v-if="visible.length > 1" class="promo-strip-dots d-flex align-center ga-1">
-          <button
-            v-for="(item, index) in visible"
-            :key="item.id"
-            type="button"
-            class="promo-strip-dot"
-            :class="{ 'promo-strip-dot--active': index === activeIndex }"
-            :aria-label="`${labels.message} ${index + 1}`"
-            :aria-current="index === activeIndex"
-            @click="goTo(index)"
-          />
-        </div>
-
-        <VBtn
-          icon="mdi-close"
-          variant="text"
-          size="x-small"
-          density="comfortable"
+    <div
+      class="promo-strip"
+      role="region"
+      :aria-label="labels.region"
+      @mouseenter="pause"
+      @mouseleave="resume"
+      @focusin="pause"
+      @focusout="resume"
+    >
+      <!-- شارة «إعلانات متحركة» -->
+      <span class="promo-strip-badge">
+        <VIcon icon="mdi-bullhorn" size="13" class="me-1" />
+        {{ labels.badge }}
+        <button
+          type="button"
+          class="promo-strip-close"
           :aria-label="labels.dismiss"
           @click="dismiss"
-        />
+        >
+          <VIcon icon="mdi-close" size="13" />
+        </button>
+      </span>
+
+      <!-- شريط الرسائل المتحرك -->
+      <div class="promo-strip-body">
+        <div class="promo-strip-track">
+          <template v-for="(group, gi) in trackGroups" :key="gi">
+            <span
+              v-for="(item, index) in group"
+              :key="`${gi}-${item.id}`"
+              class="promo-strip-item"
+              :class="{ 'promo-strip-item--active': item.id === current?.id }"
+            >
+              <VIcon v-if="item.icon" :icon="item.icon" size="15" class="promo-strip-icon" />
+              <component
+                :is="item.link ? resolveLink(item.link) : 'span'"
+                v-bind="item.link ? { to: item.link } : {}"
+                class="promo-strip-text"
+                @click="onClick(item)"
+              >
+                <b class="promo-strip-lead">{{ splitText(textOf(item)).lead }}</b>
+                <span>{{ splitText(textOf(item)).rest }}</span>
+              </component>
+              <span class="promo-strip-sep" aria-hidden="true">|</span>
+            </span>
+          </template>
+        </div>
       </div>
-    </VContainer>
+
+      <!-- سهم التقدّم -->
+      <button type="button" class="promo-strip-nav" :aria-label="labels.next" @click="next">
+        <VIcon icon="mdi-chevron-double-left" size="20" />
+      </button>
+    </div>
   </div>
 
   <div v-else-if="dismissedCount" class="shk-promo-strip">
-    <VContainer :max-width="'var(--shk-container-max-width)'">
-      <div class="promo-strip promo-strip--muted d-flex align-center justify-end ga-2 px-4 py-1">
-        <VBtn variant="text" size="x-small" :prepend-icon="'mdi-refresh'" @click="restore">
-          {{ labels.restore }}
-        </VBtn>
-      </div>
-    </VContainer>
+    <div class="promo-strip promo-strip--muted d-flex align-center justify-end ga-2 px-3 py-1">
+      <VBtn variant="text" size="x-small" :prepend-icon="'mdi-refresh'" @click="restore">
+        {{ labels.restore }}
+      </VBtn>
+    </div>
   </div>
 </template>
 
@@ -85,8 +91,20 @@ const analytics = useAnalytics()
 
 const labels = computed(() =>
   language.value === 'en'
-    ? { region: 'Store announcements', message: 'Announcement', dismiss: 'Dismiss announcement', restore: 'Show announcements' }
-    : { region: 'إعلانات المتجر', message: 'إعلان', dismiss: 'إخفاء الشريط', restore: 'إظهار الإعلانات' },
+    ? {
+        region: 'Store announcements',
+        badge: 'Moving ads',
+        dismiss: 'Dismiss announcement',
+        restore: 'Show announcements',
+        next: 'Next announcement',
+      }
+    : {
+        region: 'إعلانات المتجر',
+        badge: 'إعلانات متحركة',
+        dismiss: 'إخفاء الشريط',
+        restore: 'إظهار الإعلانات',
+        next: 'الإعلان التالي',
+      },
 )
 
 const dismissed = ref<number[]>([])
@@ -101,8 +119,23 @@ const visible = computed<HomePromoStrip[]>(() =>
 )
 
 const current = computed<HomePromoStrip | null>(() => visible.value[activeIndex.value] ?? null)
-const text = computed(() => (current.value ? promoStripText(current.value, language.value) : ''))
 const dismissedCount = computed(() => dismissed.value.length)
+
+/** القائمة مُكرَّرة مرتين ليتمرّ الشريط بلا انقطاع. */
+const trackGroups = computed<HomePromoStrip[][]>(() =>
+  visible.value.length ? [visible.value, visible.value] : [],
+)
+
+function textOf(strip: HomePromoStrip): string {
+  return promoStripText(strip, language.value)
+}
+
+/** يفصل اسم العلامة/المتجر (ذهبي) عن باقي النص (أبيض). */
+function splitText(value: string): { lead: string; rest: string } {
+  const match = value.match(/^(.+?)\s*(?:[-—–:]|،)\s*(.*)$/)
+  if (!match) return { lead: value, rest: '' }
+  return { lead: match[1] ?? '', rest: match[2] ?? '' }
+}
 
 function resolveLink(link: string): string {
   return link.startsWith('/') ? 'NuxtLink' : 'a'
@@ -134,8 +167,9 @@ function resume(): void {
   play()
 }
 
-function goTo(index: number): void {
-  activeIndex.value = index
+function next(): void {
+  if (!visible.value.length) return
+  activeIndex.value = (activeIndex.value + 1) % visible.value.length
   play()
 }
 
@@ -158,10 +192,10 @@ function restore(): void {
   play()
 }
 
-function onClick(): void {
+function onClick(strip: HomePromoStrip): void {
   analytics.track('banner_click', {
     position: 'promo_strip',
-    strip_id: current.value?.id ?? 0,
+    strip_id: strip.id,
     scope: props.scope ?? 'platform',
   })
 }
@@ -193,51 +227,146 @@ onBeforeUnmount(stop)
 </script>
 
 <style scoped>
+/* ═══ الشريط ═══ */
 .shk-promo-strip {
-  padding-top: var(--shk-space-xs);
+  padding-block: 0.3rem;
+  background: #091830;
 }
 
 .promo-strip {
-  min-height: 44px;
-  background: var(--shk-color-surface);
-  border: 1px solid rgba(0, 160, 187, 0.18);
-  border-radius: var(--shk-radius-lg);
-  box-shadow: var(--shk-shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 36px;
+  background: transparent;
+  padding-inline: 0.5rem 0.75rem;
+  overflow: hidden;
+  max-width: var(--shk-container-max-width);
+  margin-inline: auto;
 }
 
 .promo-strip--muted {
   min-height: 32px;
   background: transparent;
-  border-color: transparent;
-  box-shadow: none;
+  border-radius: var(--shk-radius-md);
+}
+
+/* شارة حمراء «إعلانات متحركة» */
+.promo-strip-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  background: #9E0A0A;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.22rem 0.7rem;
+  border-radius: var(--shk-radius-full);
+  white-space: nowrap;
+}
+
+.promo-strip-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-inline-start: 0.3rem;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease;
+}
+
+.promo-strip-close:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* الرسائل */
+.promo-strip-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to left, transparent 0, #000 18px);
+}
+
+.promo-strip-track {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: max-content;
+  animation: shk-marquee 38s linear infinite;
+}
+
+.promo-strip:hover .promo-strip-track,
+.promo-strip:focus-within .promo-strip-track {
+  animation-play-state: paused;
+}
+
+.promo-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
 }
 
 .promo-strip-icon {
-  color: var(--shk-color-accent);
-}
-
-.promo-strip-body {
-  min-width: 0;
-  overflow: hidden;
+  color: var(--shk-color-gold-300);
 }
 
 .promo-strip-text {
-  color: var(--shk-color-ink);
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
 }
 
-.promo-strip-dot {
-  width: 6px;
-  height: 6px;
-  padding: 0;
+.promo-strip-lead {
+  color: var(--shk-color-gold-200);
+  font-weight: 800;
+}
+
+.promo-strip-item--active .promo-strip-text {
+  color: #fff;
+}
+
+.promo-strip-sep {
+  color: rgba(255, 255, 255, 0.28);
+  margin-inline: 0.7rem;
+  font-size: 0.9rem;
+}
+
+/* سهم التقدّم */
+.promo-strip-nav {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
   border: none;
-  border-radius: var(--shk-radius-full);
-  background: rgba(0, 36, 60, 0.18);
+  border-radius: 50%;
+  background: rgba(223, 170, 89, 0.16);
+  color: var(--shk-color-gold-200);
   cursor: pointer;
-  transition: background var(--shk-duration-fast) ease, width var(--shk-duration-fast) ease;
+  transition: background 0.15s ease;
 }
 
-.promo-strip-dot--active {
-  width: 16px;
-  background: var(--shk-color-accent);
+.promo-strip-nav:hover {
+  background: rgba(223, 170, 89, 0.35);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-strip-track {
+    animation: none;
+  }
 }
 </style>

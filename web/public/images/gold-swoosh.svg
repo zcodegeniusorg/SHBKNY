@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" preserveAspectRatio="none" role="img" aria-label="شريط ذهبي">
+  <defs>
+    <linearGradient id="shkGold" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C9963F" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#C9963F" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#E3A41C"/>
+      <stop offset="78%" stop-color="#F3DB9F"/>
+      <stop offset="100%" stop-color="#DFAA59" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="shkGoldSoft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F3DB9F" stop-opacity="0"/>
+      <stop offset="60%" stop-color="#F7E29D" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#E3A41C" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 260 C 150 250 300 210 420 140 C 490 98 545 46 600 0 L 600 44 C 552 92 498 142 434 182 C 318 250 160 258 0 260 Z" fill="url(#shkGold)"/>
+  <path d="M0 260 C 170 252 320 214 440 146 C 505 106 560 52 600 12" fill="none" stroke="url(#shkGoldSoft)" stroke-width="3"/>
+</svg>

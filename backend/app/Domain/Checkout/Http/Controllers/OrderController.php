@@ -9,6 +9,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\SubOrder;
 use App\Support\Api\ApiException;
+use App\Support\Analytics\Analytics;
+use App\Support\Analytics\AnalyticsEventType;
 use App\Support\Api\ApiResponse;
 use App\Support\Api\ErrorCode;
 use App\Support\Api\Pagination;
@@ -48,7 +50,37 @@ class OrderController extends Controller
             'total_minor' => (int) $order->total_minor,
         ], 'checkout');
 
-        return ApiResponse::success(new OrderResource($order->load('subOrders.items')), [], 201);
+        // تتبع بدء الشراء + الإتمام لكل متجر في الطلب (قسم 97) —
+        // خطوة «بدء الشراء» و«الشراء» في قمع سلوك العملاء لكل متجر.
+        $order->loadMissing('subOrders');
+        if ($order->subOrders->isNotEmpty()) {
+            foreach ($order->subOrders as $subOrder) {
+                Analytics::track(
+                    AnalyticsEventType::CheckoutStarted->value,
+                    ['order_id' => $order->id, 'store_id' => $subOrder->store_id],
+                    $request->header('X-Session-Id'),
+                    'web',
+                    $request->ip(),
+                    $request->user(),
+                );
+            }
+
+            Analytics::track(
+                AnalyticsEventType::Purchase->value,
+                [
+                    'order_id' => $order->id,
+                    'order_number' => $order->order_number,
+                    'store_ids' => $order->subOrders->pluck('store_id')->unique()->values()->all(),
+                    'total_minor' => (int) $order->total_minor,
+                ],
+                $request->header('X-Session-Id'),
+                'web',
+                $request->ip(),
+                $request->user(),
+            );
+        }
+
+        return ApiResponse::success(new OrderResource($order->refresh()->load('subOrders.items')), [], 201);
     }
 
     /**

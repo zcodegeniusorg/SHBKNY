@@ -11,7 +11,9 @@
           :subtitle="subtitle"
           :to="to"
           :label="label"
-        />
+        >
+          <template v-if="$slots.icon" #icon><slot name="icon" /></template>
+        </SectionHeading>
         <div v-if="$slots.aside" class="home-box-aside">
           <slot name="aside" />
         </div>
@@ -26,11 +28,7 @@
 /**
  * الصندوق الموحّد لكل أقسام الصفحة الرئيسية.
  *
- * كان كل قسم يكرّر بطاقة الـCSS بنفسه (`.home-deals` لغيره) فاختلفت
- * الحدود والزوايا والظلال، وكرّر `index.vue` عرض `VContainer` + `section-block`.
- * هذا المكوّن هو المصدر الوحيد للصندوق والتباعد.
- *
- * يبقى خارج الصندوق عمدًا: شريط الترويج، الـHero، والبانر العريض.
+ * يبقى خارج الصندوق عمدًا: شريط الترويج، الـHero، شريط التصنيفات، والبانرات.
  */
 withDefaults(
   defineProps<{
@@ -52,38 +50,33 @@ defineOptions({ name: 'HomeSectionBox' })
 
 <style scoped>
 .home-section {
-  padding-top: var(--shk-space-5xl);
-  padding-bottom: var(--shk-space-5xl);
-}
-
-/* فاصل خفيف بين الأقسام */
-.home-section + .home-section {
-  border-top: 1px solid rgba(0, 36, 60, 0.05);
+  padding-top: var(--shk-space-3xl);
+  padding-bottom: var(--shk-space-3xl);
 }
 
 .home-box {
-  background: #ffffff;
-  border: 1px solid rgba(0, 36, 60, 0.05);
-  border-radius: 24px;
-  padding: 2rem 2rem 1.5rem;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
-  overflow: visible;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
 }
 
+/* رأس القسم: العنوان + «عرض الكل» */
 .home-box-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--shk-space-md);
   flex-wrap: wrap;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1rem;
 }
 
 .home-box-aside {
   flex-shrink: 0;
 }
 
-/* يملأ العنوان عرض الصندوق كله حتى يستقر زر "عرض المزيد" في أقصى طرف صفه */
+/* يملأ العنوان عرض الصندوق كله حتى يستقر زر «عرض المزيد» في أقصى طرف صفه */
 .home-box-heading {
   flex: 1;
   min-width: 0;
@@ -91,12 +84,8 @@ defineOptions({ name: 'HomeSectionBox' })
 
 @media (max-width: 600px) {
   .home-section {
-    padding-top: var(--shk-space-3xl);
-    padding-bottom: var(--shk-space-3xl);
-  }
-
-  .home-box {
-    padding: var(--shk-space-md) var(--shk-space-sm);
+    padding-top: var(--shk-space-2xl);
+    padding-bottom: var(--shk-space-2xl);
   }
 }
 </style>
@@ -104,17 +93,16 @@ defineOptions({ name: 'HomeSectionBox' })
 <style>
 /* ─── موحّد عبر كل الأقسام (unscoped عمدًا) ───
    محتوى الـslot يُصرَّف في نطاق الأب، فـ`scoped` في `HomeSectionBox` لا يصل
-   إليه. لذا يُعرَّف عرض البطاقة في كتلة عامة من ملف واحد ليضمن 210px في كل
-   قسم بدل تكراره — كان 240px في `index.vue` و168px في `HomeDealsSection`. */
+   إليه. لذا يُعرَّف عرض البطاقة في كتلة عامة من ملف واحد. */
 .home-box-item {
   flex-shrink: 0;
-  width: var(--shk-home-card-width, 230px);
+  width: var(--shk-home-card-width, 210px);
   height: 100%;
 }
 
 @media (max-width: 600px) {
   .home-box-item {
-    width: var(--shk-home-card-width-mobile, 180px);
+    width: var(--shk-home-card-width-mobile, 165px);
   }
 }
 </style>

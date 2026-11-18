@@ -25,6 +25,8 @@ export interface InfluencerPublic {
   /** روابط مُنقّاة عبر `SocialLinksSanitizer` — مفتاح = منصة، قيمة = رابط. */
   social_links: Record<string, string> | null
   followers_count: number
+  /** عدد الطلبات المنتسبة إليه عبر روابط التتبع (المبيعات). */
+  sales_count?: number
   engagement_rate: number
   primary_platform: string | null
   joined_at: string | null
