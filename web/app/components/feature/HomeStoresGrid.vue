@@ -1,6 +1,6 @@
 <template>
   <section class="home-stores-section">
-    <VContainer :max-width="'var(--shk-container-max-width)'">
+    <div class="shk-page">
       <div class="section-head">
         <div class="section-head-title">
           <VIcon icon="mdi-check-circle" size="20" class="verified-icon me-1" />
@@ -36,7 +36,7 @@
           <div class="store-count">+{{ formatCount(store.products_count) }} منتج</div>
         </NuxtLink>
       </div>
-    </VContainer>
+    </div>
   </section>
 </template>
 
@@ -89,7 +89,7 @@ defineOptions({ name: 'HomeStoresGrid' })
 
 <style scoped>
 .home-stores-section {
-  padding: 1rem 0 0.75rem;
+  padding: 1rem 0 0.35rem;
 }
 
 .section-head {

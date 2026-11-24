@@ -14,12 +14,12 @@ uses(RefreshDatabase::class);
 function settingsAdmin(): User
 {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     return $admin;
 }
 
-test('super_admin can list and update settings', function () {
+test('admin can list and update settings', function () {
     $admin = settingsAdmin();
 
     Setting::set('site.name', 'SHBKNY', 'general', true);
@@ -70,7 +70,7 @@ test('settings keys must match the allowed pattern', function () {
         ->assertJsonPath('errors.0.code', 'validation_error');
 });
 
-test('super_admin can list and toggle feature flags', function () {
+test('admin can list and toggle feature flags', function () {
     $admin = settingsAdmin();
 
     FeatureFlag::set('user.registration', 'التسجيل مفتوح', true, 'يسمح بإنشاء حسابات.');

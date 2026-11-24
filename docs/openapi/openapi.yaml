@@ -17,6 +17,15 @@ tags:
     name: 'Admin Content'
     description: ''
   -
+    name: 'Admin Coupons'
+    description: ''
+  -
+    name: 'Admin Finance'
+    description: ''
+  -
+    name: 'Admin Packages'
+    description: ''
+  -
     name: Analytics
     description: ''
   -
@@ -35,6 +44,9 @@ tags:
     name: Endpoints
     description: ''
   -
+    name: Finance
+    description: ''
+  -
     name: 'Merchant Orders'
     description: ''
   -
@@ -42,6 +54,15 @@ tags:
     description: ''
   -
     name: Orders
+    description: ''
+  -
+    name: Packages
+    description: ''
+  -
+    name: Payments
+    description: ''
+  -
+    name: 'Product Reviews'
     description: ''
   -
     name: Products
@@ -62,7 +83,13 @@ tags:
     name: Stores
     description: ''
   -
+    name: Subscriptions
+    description: ''
+  -
     name: Users
+    description: ''
+  -
+    name: Wallet
     description: ''
 paths:
   /api/v1/roles:
@@ -1004,6 +1031,138 @@ paths:
                       - key
               required:
                 - settings
+      security: []
+  /api/v1/admin/site-branding:
+    get:
+      summary: 'عرض هوية المنصة الحالية (للوحات الإدارية فقط) — صور ونصوص.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{"data":{"logo_url":null,"hero_background_url":null,"deals_banner_url":null,"cta_store_image_url":null,"cta_marketer_image_url":null,"deals_title":null,"meta":{},"errors":[]}'
+      tags:
+        - Admin
+      security: []
+    put:
+      summary: "تحديث هوية المنصة (للوحات الإدارية فقط): شعار المنصة، خلفية الـHero،\nبانر العروض، وبطاقتا الدعوة (متجر/مسوّق) — صور + نصوص.\n\nبعد الحفظ تظهر القيم مباشرة في `GET /api/v1/settings`\n(cache tag `settings` يُفرَّغ تلقائيًا عند أي تعديل)."
+      operationId: Hero+GETapiv1settingscacheTagsettings
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{"data":{"logo_url":"...","meta":{},"errors":[]}'
+        422:
+          description: 'البيانات غير صحيحة'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Admin
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                logo:
+                  type: string
+                  format: binary
+                  description: 'شعار المنصة (PNG شفاف مفضَّل).'
+                  nullable: true
+                logo_remove:
+                  type: boolean
+                  description: 'حذف الشعار (تعود الواجهة للـfallback).'
+                  example: false
+                hero_background_image:
+                  type: string
+                  format: binary
+                  description: 'خلفية الـHero الرئيسية.'
+                  nullable: true
+                hero_background_image_remove:
+                  type: boolean
+                  description: 'حذف خلفية الـHero.'
+                  example: false
+                deals_banner_image:
+                  type: string
+                  format: binary
+                  description: 'صورة بانر عروض اليوم.'
+                  nullable: true
+                deals_banner_image_remove:
+                  type: boolean
+                  description: 'حذف صورة بانر العروض.'
+                  example: false
+                cta_store_image:
+                  type: string
+                  format: binary
+                  description: 'صورة بطاقة «أنشئ متجرك».'
+                  nullable: true
+                cta_store_image_remove:
+                  type: boolean
+                  description: 'حذف صورة بطاقة المتجر.'
+                  example: false
+                cta_marketer_image:
+                  type: string
+                  format: binary
+                  description: 'صورة بطاقة «انضم كمسوّق».'
+                  nullable: true
+                cta_marketer_image_remove:
+                  type: boolean
+                  description: 'حذف صورة بطاقة المسوّق.'
+                  example: false
+                deals_title:
+                  type: string|null
+                  description: 'عنوان بانر العروض.'
+                  example: architecto
+                  nullable: true
+                deals_subtitle:
+                  type: string|null
+                  description: 'وصف بانر العروض.'
+                  example: architecto
+                  nullable: true
+                cta_store_title:
+                  type: string|null
+                  description: 'عنوان بطاقة المتجر.'
+                  example: architecto
+                  nullable: true
+                cta_store_subtitle:
+                  type: string|null
+                  description: 'وصف بطاقة المتجر.'
+                  example: architecto
+                  nullable: true
+                cta_store_action:
+                  type: string|null
+                  description: 'نص زر بطاقة المتجر.'
+                  example: architecto
+                  nullable: true
+                cta_marketer_title:
+                  type: string|null
+                  description: 'عنوان بطاقة المسوّق.'
+                  example: architecto
+                  nullable: true
+                cta_marketer_subtitle:
+                  type: string|null
+                  description: 'وصف بطاقة المسوّق.'
+                  example: architecto
+                  nullable: true
+                cta_marketer_action:
+                  type: string|null
+                  description: 'نص زر بطاقة المسوّق.'
+                  example: architecto
+                  nullable: true
       security: []
   /api/v1/admin/feature-flags:
     get:
@@ -2007,6 +2166,92 @@ paths:
         required: true
         schema:
           type: integer
+  '/api/v1/admin/stores/{store_id}/banners':
+    patch:
+      summary: "تعديل بانرات صفحة المتجر (عروض + هدية) (للوحات الإدارية فقط).\n\nنفس حقول التحكم التي يتحكم بها التاجر، لكنها هنا متاحة للأدمن\nبغضّ النظر عن ملكية المتجر. الترويسة `permission:stores.manage`."
+      operationId: +permissionstoresmanage
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{"data":{"id":1,"offers_banner":{},"gift_banner":{},"meta":{},"errors":[]}'
+        422:
+          description: 'البيانات غير صحيحة'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Admin
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                offers_banner_title:
+                  type: string|null
+                  description: 'عنوان بانر العروض.'
+                  example: architecto
+                  nullable: true
+                offers_banner_subtitle:
+                  type: string|null
+                  description: 'وصف بانر العروض.'
+                  example: architecto
+                  nullable: true
+                offers_banner_image:
+                  type: string
+                  format: binary
+                  description: 'صورة بانر العروض.'
+                  nullable: true
+                offers_banner_image_remove:
+                  type: boolean
+                  description: 'حذف صورة العروض.'
+                  example: false
+                gift_banner_title:
+                  type: string|null
+                  description: 'عنوان بانر الهدية.'
+                  example: architecto
+                  nullable: true
+                gift_banner_subtitle:
+                  type: string|null
+                  description: 'وصف بانر الهدية.'
+                  example: architecto
+                  nullable: true
+                gift_banner_image:
+                  type: string
+                  format: binary
+                  description: 'صورة بانر الهدية.'
+                  nullable: true
+                gift_banner_image_remove:
+                  type: boolean
+                  description: 'حذف صورة الهدية.'
+                  example: false
+      security: []
+    parameters:
+      -
+        in: path
+        name: store_id
+        description: 'The ID of the store.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: store
+        description: 'معرف المتجر.'
+        example: 16
+        required: true
+        schema:
+          type: integer
   '/api/v1/admin/stores/{store_id}/duplicate':
     post:
       summary: 'نسخ متجر كقالب مسودة (pending) بنفس المالك دون منتجات أو صور (للوحات الإدارية فقط).'
@@ -2272,7 +2517,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the scope.'
-        example: 2
+        example: 16
         required: true
         schema:
           type: integer
@@ -2348,7 +2593,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the item.'
-        example: 9
+        example: 16
         required: true
         schema:
           type: integer
@@ -2454,6 +2699,82 @@ paths:
                 - title
                 - local_status
       security: []
+  '/api/v1/admin/dev-plans/issues/{id}':
+    patch:
+      summary: 'إنهاء issue أو إعادة فتحه (للمطور فقط) — يعدّل `local_status` فقط.'
+      operationId: IssuelocalStatus
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 14
+                    source: github
+                    source_number: 14
+                    local_status: done
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 14
+                      source:
+                        type: string
+                        example: github
+                      source_number:
+                        type: integer
+                        example: 14
+                      local_status:
+                        type: string
+                        example: done
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                local_status:
+                  type: string
+                  description: 'الحالة الجديدة: todo|in_progress|done|deferred.'
+                  example: architecto
+              required:
+                - local_status
+      security: []
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the issue.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: issue
+        description: 'معرف الـissue.'
+        example: 16
+        required: true
+        schema:
+          type: integer
   /api/v1/admin/categories:
     get:
       summary: 'قائمة جميع التصنيفات كشجرة إدارية (تشمل المعطّلة).'
@@ -3139,7 +3460,7 @@ paths:
                 type:
                   type: string
                   description: ''
-                  example: best_sellers
+                  example: categories
                   enum:
                     - categories
                     - featured_stores
@@ -3149,6 +3470,7 @@ paths:
                     - recommended
                     - offers
                     - features
+                    - services
                 order:
                   type: integer
                   description: 'Must be at least 0. Must not be greater than 4294967295.'
@@ -3156,7 +3478,7 @@ paths:
                 is_visible:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
                 content:
                   type: object
                   description: ''
@@ -3477,7 +3799,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the banner.'
-        example: 2
+        example: 1
         required: true
         schema:
           type: integer
@@ -3536,7 +3858,7 @@ paths:
         in: path
         name: banner_id
         description: 'The ID of the banner.'
-        example: 2
+        example: 1
         required: true
         schema:
           type: integer
@@ -3893,7 +4215,7 @@ paths:
         in: path
         name: promoStrip_id
         description: 'The ID of the promoStrip.'
-        example: 5
+        example: 1
         required: true
         schema:
           type: integer
@@ -3989,7 +4311,7 @@ paths:
         in: path
         name: promoStrip_id
         description: 'The ID of the promoStrip.'
-        example: 5
+        example: 1
         required: true
         schema:
           type: integer
@@ -3998,6 +4320,934 @@ paths:
         name: promoStrip
         description: 'معرّف الشريط.'
         example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/admin/coupons:
+    get:
+      summary: 'جميع الكوبونات (بحث بالكود، فلاتر: نوع/نشاط/متجر).'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: search
+          description: 'nullable كود الكوبون (جزئي).'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'nullable كود الكوبون (جزئي).'
+            example: architecto
+        -
+          in: query
+          name: type
+          description: 'nullable percentage|fixed|free_shipping.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'nullable percentage|fixed|free_shipping.'
+            example: architecto
+        -
+          in: query
+          name: active
+          description: 'nullable true|false.'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'nullable true|false.'
+            example: false
+        -
+          in: query
+          name: store_id
+          description: 'nullable فلترة بالمتجر.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'nullable فلترة بالمتجر.'
+            example: 16
+        -
+          in: query
+          name: page
+          description: 'رقم الصفحة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'رقم الصفحة.'
+            example: 16
+        -
+          in: query
+          name: per_page
+          description: 'عدد النتائج.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'عدد النتائج.'
+            example: 16
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: []
+                  meta:
+                    pagination: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example: []
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - 'Admin Coupons'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                search:
+                  type: string
+                  description: 'Must not be greater than 60 characters.'
+                  example: b
+                  nullable: true
+                type:
+                  type: string
+                  description: ''
+                  example: architecto
+                  nullable: true
+                active:
+                  type: boolean
+                  description: ''
+                  example: false
+                  nullable: true
+                store_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+    post:
+      summary: 'إنشاء كوبون جديد (عام أو شخصي لمستخدم).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: أُنشئ
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    code: WELCOME10
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      code:
+                        type: string
+                        example: WELCOME10
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        422:
+          description: 'بيانات غير صالحة'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - 'Admin Coupons'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 'كود الكوبون (فريد، أحرف/أرقام).'
+                  example: architecto
+                type:
+                  type: string
+                  description: percentage|fixed|free_shipping.
+                  example: architecto
+                value:
+                  type: integer
+                  description: 'القيمة: نسبة (bps: 1000 = 10%) أو مبلغ (minor units) حسب النوع.'
+                  example: 16
+                min_subtotal:
+                  type: string
+                  description: 'nullable المجموع الأدنى (قيمة رئيسية، مثل "50.000").'
+                  example: architecto
+                  nullable: true
+                max_uses:
+                  type: integer
+                  description: 'nullable إجمالي الاستخدامات.'
+                  example: 16
+                  nullable: true
+                uses_per_user:
+                  type: integer
+                  description: 'nullable استخدامات لكل مستخدم.'
+                  example: 16
+                  nullable: true
+                store_id:
+                  type: integer
+                  description: 'nullable نطاق متجر معيّن.'
+                  example: 16
+                  nullable: true
+                category_id:
+                  type: integer
+                  description: 'nullable نطاق فئة.'
+                  example: 16
+                  nullable: true
+                product_id:
+                  type: integer
+                  description: 'nullable نطاق منتج.'
+                  example: 16
+                  nullable: true
+                user_id:
+                  type: integer
+                  description: 'nullable مخصص لمستخدم (كوبون شخصي).'
+                  example: 16
+                  nullable: true
+                starts_at:
+                  type: string
+                  description: 'nullable تاريخ البداية (Y-m-d).'
+                  example: architecto
+                  nullable: true
+                ends_at:
+                  type: string
+                  description: 'nullable تاريخ النهاية (Y-m-d).'
+                  example: architecto
+                  nullable: true
+                description:
+                  type: string
+                  description: 'nullable وصف.'
+                  example: 'Eius et animi quos velit et.'
+                  nullable: true
+              required:
+                - code
+                - type
+                - value
+  '/api/v1/admin/coupons/{id}':
+    get:
+      summary: 'كوبون واحد بالتفصيل.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        404:
+          description: 'غير موجود'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - 'Admin Coupons'
+    put:
+      summary: 'تحديث كوبون (الكود والقيود الزمنية تُحدَّث، الكود نفسه لا يتغير).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: حُدِّث
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        422:
+          description: 'بيانات غير صالحة'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - 'Admin Coupons'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 'Must match the regex /^[A-Za-z0-9_-]+$/. Must be at least 3 characters. Must not be greater than 40 characters.'
+                  example: b
+                type:
+                  type: string
+                  description: ''
+                  example: fixed
+                  enum:
+                    - percentage
+                    - fixed
+                    - free_shipping
+                value:
+                  type: integer
+                  description: 'Must be at least 1. Must not be greater than 1000000000.'
+                  example: 22
+                min_subtotal:
+                  type: number
+                  description: 'Must be at least 0. Must not be greater than 1000000.'
+                  example: 7
+                  nullable: true
+                max_uses:
+                  type: integer
+                  description: 'Must be at least 1. Must not be greater than 1000000.'
+                  example: 16
+                  nullable: true
+                uses_per_user:
+                  type: integer
+                  description: 'Must be at least 1. Must not be greater than 1000.'
+                  example: 17
+                  nullable: true
+                store_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+                category_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+                product_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+                user_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+                starts_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-11-22T17:27:54'
+                  nullable: true
+                ends_at:
+                  type: string
+                  description: 'Must be a valid date. Must be a date after <code>starts_at</code>.'
+                  example: '2052-12-15'
+                  nullable: true
+                description:
+                  type: string
+                  description: 'Must not be greater than 500 characters.'
+                  example: 'Et animi quos velit et fugiat.'
+                  nullable: true
+              required:
+                - code
+                - type
+                - value
+    delete:
+      summary: 'حذف كوبون (استخداماته السابقة تبقى مرصودة في `orders.coupon_code`).'
+      operationId: orderscouponCode
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: حُذف
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - 'Admin Coupons'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the coupon.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: coupon
+        description: 'معرف الكوبون.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/admin/coupons/{coupon_id}/toggle':
+    post:
+      summary: 'تفعيل/إيقاف كوبون.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: حُدِّث
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - 'Admin Coupons'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_active:
+                  type: boolean
+                  description: 'الحالة المطلوبة.'
+                  example: false
+              required:
+                - is_active
+    parameters:
+      -
+        in: path
+        name: coupon_id
+        description: 'The ID of the coupon.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: coupon
+        description: 'معرف الكوبون.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/admin/withdrawals:
+    get:
+      summary: 'جميع طلبات السحب (فلاتر: حالة، حساب).'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: status
+          description: 'nullable pending|approved|paid|rejected.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'nullable pending|approved|paid|rejected.'
+            example: architecto
+        -
+          in: query
+          name: account
+          description: 'nullable store|influencer.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'nullable store|influencer.'
+            example: architecto
+        -
+          in: query
+          name: page
+          description: 'رقم الصفحة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'رقم الصفحة.'
+            example: 16
+        -
+          in: query
+          name: per_page
+          description: 'عدد النتائج.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'عدد النتائج.'
+            example: 16
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: []
+                  meta:
+                    pagination: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example: []
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - 'Admin Finance'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  description: ''
+                  example: architecto
+                  nullable: true
+                account:
+                  type: string
+                  description: ''
+                  example: architecto
+                  nullable: true
+  '/api/v1/admin/withdrawals/{withdrawal_id}/approve':
+    post:
+      summary: 'موافقة على طلب سحب + دفعه فورًا (حالة واحدة موثّقة: approved → paid).'
+      operationId: +ApprovedPaid
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: دُفع
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    status: paid
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      status:
+                        type: string
+                        example: paid
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        409:
+          description: 'معالج مسبقًا'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - 'Admin Finance'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+                  description: 'nullable ملاحظة.'
+                  example: architecto
+                  nullable: true
+    parameters:
+      -
+        in: path
+        name: withdrawal_id
+        description: 'The ID of the withdrawal.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: withdrawal
+        description: 'معرف طلب السحب.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/admin/withdrawals/{withdrawal_id}/reject':
+    post:
+      summary: 'رفض طلب سحب — يعيد المبلغ المحجوز إلى رصيد المحفظة (قيد عكسي).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: رُفض
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    status: rejected
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      status:
+                        type: string
+                        example: rejected
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        409:
+          description: 'معالج مسبقًا'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - 'Admin Finance'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  description: 'سبب الرفض.'
+                  example: architecto
+              required:
+                - reason
+    parameters:
+      -
+        in: path
+        name: withdrawal_id
+        description: 'The ID of the withdrawal.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: withdrawal
+        description: 'معرف طلب السحب.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/admin/packages:
+    get:
+      summary: 'قائمة الباقات.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - 'Admin Packages'
+    post:
+      summary: 'إنشاء باقة.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - 'Admin Packages'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 120 characters.'
+                  example: b
+                slug:
+                  type: string
+                  description: 'Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. Must not be greater than 120 characters.'
+                  example: 'n'
+                description:
+                  type: string
+                  description: 'Must not be greater than 2000 characters.'
+                  example: 'Animi quos velit et fugiat.'
+                  nullable: true
+                price_minor:
+                  type: integer
+                  description: 'Must be at least 0.'
+                  example: 42
+                duration_days:
+                  type: integer
+                  description: 'Must be at least 1. Must not be greater than 3650.'
+                  example: 5
+                is_active:
+                  type: boolean
+                  description: ''
+                  example: true
+                sort_order:
+                  type: integer
+                  description: 'Must be at least 0.'
+                  example: 9
+                features:
+                  type: array
+                  description: ''
+                  example: null
+                  items:
+                    type: object
+                    properties:
+                      key:
+                        type: string
+                        description: 'This field is required when <code>features</code> is present. Must not be greater than 64 characters.'
+                        example: 'n'
+                      label:
+                        type: string
+                        description: 'This field is required when <code>features</code> is present. Must not be greater than 120 characters.'
+                        example: i
+                      enabled:
+                        type: boolean
+                        description: ''
+                        example: true
+                      limit_value:
+                        type: integer
+                        description: 'Must be at least 0.'
+                        example: 75
+                        nullable: true
+              required:
+                - name
+                - slug
+                - price_minor
+                - duration_days
+  '/api/v1/admin/packages/{id}':
+    put:
+      summary: 'تعديل باقة.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - 'Admin Packages'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 120 characters.'
+                  example: b
+                slug:
+                  type: string
+                  description: 'Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. Must not be greater than 120 characters.'
+                  example: 'n'
+                description:
+                  type: string
+                  description: 'Must not be greater than 2000 characters.'
+                  example: 'Animi quos velit et fugiat.'
+                  nullable: true
+                price_minor:
+                  type: integer
+                  description: 'Must be at least 0.'
+                  example: 42
+                duration_days:
+                  type: integer
+                  description: 'Must be at least 1. Must not be greater than 3650.'
+                  example: 5
+                is_active:
+                  type: boolean
+                  description: ''
+                  example: false
+                sort_order:
+                  type: integer
+                  description: 'Must be at least 0.'
+                  example: 9
+                features:
+                  type: array
+                  description: ''
+                  example: null
+                  items:
+                    type: object
+                    properties:
+                      key:
+                        type: string
+                        description: 'This field is required when <code>features</code> is present. Must not be greater than 64 characters.'
+                        example: 'n'
+                      label:
+                        type: string
+                        description: 'This field is required when <code>features</code> is present. Must not be greater than 120 characters.'
+                        example: i
+                      enabled:
+                        type: boolean
+                        description: ''
+                        example: true
+                      limit_value:
+                        type: integer
+                        description: 'Must be at least 0.'
+                        example: 75
+                        nullable: true
+    delete:
+      summary: 'حذف باقة غير مستخدمة.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - 'Admin Packages'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the package.'
+        example: 1
         required: true
         schema:
           type: integer
@@ -4183,14 +5433,14 @@ paths:
                 locale:
                   type: string
                   description: ''
-                  example: en
+                  example: ar
                   enum:
                     - ar
                     - en
                 currency:
                   type: string
                   description: ''
-                  example: EGP
+                  example: USD
                   enum:
                     - EGP
                     - USD
@@ -5041,6 +6291,300 @@ paths:
                     example: []
       tags:
         - Cart
+  /api/v1/account/cart/coupon/preview:
+    get:
+      summary: 'معاينة كوبون على السلة الحالية (بلا تطبيق) — يعرض قيمة الخصم والشحن المجاني إن وُجد.'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: code
+          description: 'كود الكوبون.'
+          example: architecto
+          required: true
+          schema:
+            type: string
+            description: 'كود الكوبون.'
+            example: architecto
+      responses:
+        200:
+          description: صالح
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    coupon:
+                      code: WELCOME10
+                      type: percentage
+                      value: 1000
+                      value_label: 10.00%
+                    discount_minor: 32000
+                    discount: '32.000'
+                    free_shipping: false
+                    free_shipping_stores: []
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      coupon:
+                        type: object
+                        properties:
+                          code:
+                            type: string
+                            example: WELCOME10
+                          type:
+                            type: string
+                            example: percentage
+                          value:
+                            type: integer
+                            example: 1000
+                          value_label:
+                            type: string
+                            example: 10.00%
+                      discount_minor:
+                        type: integer
+                        example: 32000
+                      discount:
+                        type: string
+                        example: '32.000'
+                      free_shipping:
+                        type: boolean
+                        example: false
+                      free_shipping_stores:
+                        type: array
+                        example: []
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        404:
+          description: 'غير موجود'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: not_found
+                      message: 'الكوبون غير موجود.'
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: not_found
+                        message: 'الكوبون غير موجود.'
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: not_found
+                        message:
+                          type: string
+                          example: 'الكوبون غير موجود.'
+        422:
+          description: 'غير صالح/لا يسري على السلة'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Cart
+  /api/v1/account/cart/coupon:
+    post:
+      summary: 'تطبيق كوبون على السلة — يُطبَّق تلقائيًا عند إتمام الطلب.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: طُبِّق
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    items_count: 2
+                    total_minor: 288000
+                    total: '288.000'
+                    currency: KWD
+                    stores: []
+                    items: []
+                    coupon:
+                      code: WELCOME10
+                      type: percentage
+                      value: 1000
+                      value_label: 10.00%
+                      discount_minor: 32000
+                      discount: '32.000'
+                      invalid: false
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      items_count:
+                        type: integer
+                        example: 2
+                      total_minor:
+                        type: integer
+                        example: 288000
+                      total:
+                        type: string
+                        example: '288.000'
+                      currency:
+                        type: string
+                        example: KWD
+                      stores:
+                        type: array
+                        example: []
+                      items:
+                        type: array
+                        example: []
+                      coupon:
+                        type: object
+                        properties:
+                          code:
+                            type: string
+                            example: WELCOME10
+                          type:
+                            type: string
+                            example: percentage
+                          value:
+                            type: integer
+                            example: 1000
+                          value_label:
+                            type: string
+                            example: 10.00%
+                          discount_minor:
+                            type: integer
+                            example: 32000
+                          discount:
+                            type: string
+                            example: '32.000'
+                          invalid:
+                            type: boolean
+                            example: false
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        404:
+          description: 'كوبون غير موجود'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+        422:
+          description: 'غير صالح'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 'كود الكوبون.'
+                  example: architecto
+              required:
+                - code
+    delete:
+      summary: 'إزالة كوبون السلة المطبَّق.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: أُزيل
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    items_count: 2
+                    total_minor: 320000
+                    total: '320.000'
+                    currency: KWD
+                    stores: []
+                    items: []
+                    coupon: null
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      items_count:
+                        type: integer
+                        example: 2
+                      total_minor:
+                        type: integer
+                        example: 320000
+                      total:
+                        type: string
+                        example: '320.000'
+                      currency:
+                        type: string
+                        example: KWD
+                      stores:
+                        type: array
+                        example: []
+                      items:
+                        type: array
+                        example: []
+                      coupon:
+                        type: string
+                        example: null
+                        nullable: true
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Cart
   /api/v1/account/cart/count:
     get:
       summary: 'عدد عناصر سلة المستخدم الحالي (شارة الواجهة).'
@@ -5315,7 +6859,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the item.'
-        example: 16
+        example: 45
         required: true
         schema:
           type: integer
@@ -5701,6 +7245,179 @@ paths:
       tags:
         - Content
       security: []
+  /api/v1/services:
+    get:
+      summary: "صفحة الخدمات العامة: كل أقسام `services` النشطة وعناصرها المخصصة\n(تُنشأ وتُدار من لوحة الإدارة). تقرأ من نفس كاش `/api/v1/home`."
+      operationId: servicesapiv1home
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      slug: platform-services
+                      title: 'خدمات المنصة'
+                      type: services
+                      order: 9
+                      is_visible: true
+                      content: null
+                      items:
+                        -
+                          type: custom
+                          order: 0
+                          custom:
+                            icon: mdi-cog-outline
+                            title: خدمة
+                            text: وصف.
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        slug: platform-services
+                        title: 'خدمات المنصة'
+                        type: services
+                        order: 9
+                        is_visible: true
+                        content: null
+                        items:
+                          -
+                            type: custom
+                            order: 0
+                            custom:
+                              icon: mdi-cog-outline
+                              title: خدمة
+                              text: وصف.
+                    items:
+                      type: object
+                      properties:
+                        slug:
+                          type: string
+                          example: platform-services
+                        title:
+                          type: string
+                          example: 'خدمات المنصة'
+                        type:
+                          type: string
+                          example: services
+                        order:
+                          type: integer
+                          example: 9
+                        is_visible:
+                          type: boolean
+                          example: true
+                        content:
+                          type: string
+                          example: null
+                          nullable: true
+                        items:
+                          type: array
+                          example:
+                            -
+                              type: custom
+                              order: 0
+                              custom:
+                                icon: mdi-cog-outline
+                                title: خدمة
+                                text: وصف.
+                          items:
+                            type: object
+                            properties:
+                              type:
+                                type: string
+                                example: custom
+                              order:
+                                type: integer
+                                example: 0
+                              custom:
+                                type: object
+                                properties:
+                                  icon:
+                                    type: string
+                                    example: mdi-cog-outline
+                                  title:
+                                    type: string
+                                    example: خدمة
+                                  text:
+                                    type: string
+                                    example: وصف.
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Content
+      security: []
+  /api/v1/settings:
+    get:
+      summary: "الإعدادات العامة المسموح بعرضها للعملاء (عام — بدون مصادقة).\n\nتعيد كل إعداد يحمل `is_public = true`، مع تصفية اختيارية بالمجموعة.\nتُدار قيمها من لوحة الأدمن (Admin → Settings) وتُخزَّن بتاگ `settings`\nفتُفرَّغ تلقائيًا عند أي تعديل."
+      operationId: isPublicTrueAdminSettingssettings
+      description: ''
+      parameters:
+        -
+          in: query
+          name: group
+          description: 'المجموعة (general|billing|...).'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'المجموعة (general|billing|...).'
+            example: architecto
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      key: site.logo_url
+                      value: storage/site/logo.png
+                      group: general
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        key: site.logo_url
+                        value: storage/site/logo.png
+                        group: general
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                          example: site.logo_url
+                        value:
+                          type: string
+                          example: storage/site/logo.png
+                        group:
+                          type: string
+                          example: general
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Content
+      security: []
   /api/v1/health:
     get:
       summary: 'Health Check'
@@ -6020,7 +7737,7 @@ paths:
         in: path
         name: username
         description: ''
-        example: 34
+        example: 1
         required: true
         schema:
           type: integer
@@ -6040,208 +7757,188 @@ paths:
                 example:
                   data:
                     -
-                      id: lhUb5FQH52eP
+                      id: ZNLzFBBgg9lK
                       store:
-                        id: 01M3WFMHSW90T35GGG0HRZMBJR
-                        name: 'متجر الكوكي'
-                      name: 'حملة الكوكي'
+                        id: 01M5G8QYEG1KPZS8QAF00664W4
+                        name: 'خطوة السالمية'
+                      name: 'أحذية الدوام — موسم البرد'
                       commission_type: percentage
-                      commission_value_minor: 1000
-                      starts_at: '2026-09-30T19:39:07+00:00'
-                      ends_at: '2026-11-01T19:39:07+00:00'
+                      commission_value_minor: 1100
+                      starts_at: '2026-10-19T22:21:07+00:00'
+                      ends_at: '2026-12-15T22:21:07+00:00'
                     -
-                      id: CUt7LKETcTTK
+                      id: RKmUml0CwV5U
                       store:
-                        id: 01M3WFKJRNZ277YZ2XSRZA7FBW
-                        name: 'متجر الكوكي'
-                      name: 'حملة الكوكي'
+                        id: 01M5G8PVRVW018D8TTCWVPF3WN
+                        name: 'بيت الهنا'
+                      name: 'تجهيز المطبخ الجديد'
                       commission_type: percentage
-                      commission_value_minor: 1000
-                      starts_at: '2026-09-30T19:38:35+00:00'
-                      ends_at: '2026-11-01T19:38:35+00:00'
+                      commission_value_minor: 900
+                      starts_at: '2026-10-15T22:21:07+00:00'
+                      ends_at: '2026-11-24T22:21:07+00:00'
                     -
-                      id: 2k26YoJo8zLb
+                      id: zMu9PuLeyiPP
                       store:
-                        id: 01M3WFGM3QVYGM04ZEKZKY55TN
-                        name: 'متجر الكوكي'
-                      name: 'حملة الكوكي'
-                      commission_type: percentage
-                      commission_value_minor: 1000
-                      starts_at: '2026-09-30T19:36:58+00:00'
-                      ends_at: '2026-11-01T19:36:58+00:00'
+                        id: 01M5G8JRWRPB87JQJY3FSPJZMN
+                        name: 'ستر الدانة'
+                      name: 'تشكيلة الحجاب — تنسيق محدود'
+                      commission_type: fixed
+                      commission_value_minor: 2500
+                      starts_at: '2026-10-13T22:21:07+00:00'
+                      ends_at: '2026-11-12T22:21:07+00:00'
                     -
-                      id: YT5BFeZ6Xztv
+                      id: D7PtlDpkZXf1
                       store:
-                        id: 01M3WFF6DG1YHD12P1RTJQYJDW
-                        name: 'متجر التتبع'
-                      name: 'حملة التتبع'
+                        id: 01M5G8NC0JAHR6S7351P4M7EH7
+                        name: 'وصلة الكويت'
+                      name: 'مراجعة آيفون ١٥'
                       commission_type: percentage
-                      commission_value_minor: 1000
-                      starts_at: '2026-09-30T19:36:11+00:00'
-                      ends_at: '2026-11-01T19:36:11+00:00'
+                      commission_value_minor: 600
+                      starts_at: '2026-10-11T22:21:07+00:00'
+                      ends_at: '2026-12-10T22:21:07+00:00'
                     -
-                      id: i1rcrbtRYKPS
+                      id: lf7UOYZhMRcZ
                       store:
-                        id: 01M3WFD7R4S3BEXHJ7C21AX5BY
-                        name: 'متجر الإسناد'
-                      name: 'حملة الإسناد'
+                        id: 01M5G8HCV8AN5HB3QTFMTSV9NR
+                        name: 'ديوانية الأناقة'
+                      name: 'تشكيلة الصيف من الديوانية'
                       commission_type: percentage
-                      commission_value_minor: 1000
-                      starts_at: '2026-09-30T19:35:07+00:00'
-                      ends_at: '2026-11-01T19:35:07+00:00'
+                      commission_value_minor: 1200
+                      starts_at: '2026-10-09T22:21:07+00:00'
+                      ends_at: '2026-11-28T22:21:07+00:00'
                     -
-                      id: sNLtlPWFNkUC
+                      id: OgAkz4lstYZx
                       store:
-                        id: 01M3WFC0SV8DPTX1N1D082HJPC
-                        name: 'متجر الإسناد'
-                      name: 'حملة الإسناد'
+                        id: 01M5G8M0D5XVG63G2QZDMB1W8G
+                        name: 'نفحات المباركية'
+                      name: 'عطر الهديّة الأخير'
                       commission_type: percentage
                       commission_value_minor: 1000
-                      starts_at: '2026-09-30T19:34:27+00:00'
-                      ends_at: '2026-11-01T19:34:27+00:00'
+                      starts_at: '2026-10-06T22:21:07+00:00'
+                      ends_at: '2026-12-05T22:21:07+00:00'
                     -
-                      id: HaTpO7W1j5VL
+                      id: jH7Wcr8ISdG5
                       store:
-                        id: 01M3WFB4QVS4PBKX6SQHSQ3BV3
-                        name: 'متجر الإسناد'
-                      name: 'حملة الإسناد'
+                        id: 01M5G8JRWRPB87JQJY3FSPJZMN
+                        name: 'ستر الدانة'
+                      name: 'موضة العيد — عبايات وتغطية'
                       commission_type: percentage
-                      commission_value_minor: 1000
-                      starts_at: '2026-09-30T19:33:58+00:00'
-                      ends_at: '2026-11-01T19:33:58+00:00'
-                    -
-                      id: soLafoY1Z72W
-                      store:
-                        id: 01M2Y6XVNZR0PH0CTPWK7PH2PK
-                        name: 'Store One'
-                      name: 'حملة مدارس'
-                      commission_type: percentage
-                      commission_value_minor: 1000
-                      starts_at: '2026-10-01T00:00:00+00:00'
-                      ends_at: '2026-10-22T00:00:00+00:00'
+                      commission_value_minor: 1500
+                      starts_at: '2026-10-01T22:21:07+00:00'
+                      ends_at: '2026-11-15T22:21:07+00:00'
                   meta:
                     pagination:
                       current_page: 1
                       per_page: 12
-                      total: 8
+                      total: 7
                       last_page: 1
                       from: 1
-                      to: 8
+                      to: 7
                   errors: []
                 properties:
                   data:
                     type: array
                     example:
                       -
-                        id: lhUb5FQH52eP
+                        id: ZNLzFBBgg9lK
                         store:
-                          id: 01M3WFMHSW90T35GGG0HRZMBJR
-                          name: 'متجر الكوكي'
-                        name: 'حملة الكوكي'
+                          id: 01M5G8QYEG1KPZS8QAF00664W4
+                          name: 'خطوة السالمية'
+                        name: 'أحذية الدوام — موسم البرد'
                         commission_type: percentage
-                        commission_value_minor: 1000
-                        starts_at: '2026-09-30T19:39:07+00:00'
-                        ends_at: '2026-11-01T19:39:07+00:00'
+                        commission_value_minor: 1100
+                        starts_at: '2026-10-19T22:21:07+00:00'
+                        ends_at: '2026-12-15T22:21:07+00:00'
                       -
-                        id: CUt7LKETcTTK
+                        id: RKmUml0CwV5U
                         store:
-                          id: 01M3WFKJRNZ277YZ2XSRZA7FBW
-                          name: 'متجر الكوكي'
-                        name: 'حملة الكوكي'
+                          id: 01M5G8PVRVW018D8TTCWVPF3WN
+                          name: 'بيت الهنا'
+                        name: 'تجهيز المطبخ الجديد'
                         commission_type: percentage
-                        commission_value_minor: 1000
-                        starts_at: '2026-09-30T19:38:35+00:00'
-                        ends_at: '2026-11-01T19:38:35+00:00'
+                        commission_value_minor: 900
+                        starts_at: '2026-10-15T22:21:07+00:00'
+                        ends_at: '2026-11-24T22:21:07+00:00'
                       -
-                        id: 2k26YoJo8zLb
+                        id: zMu9PuLeyiPP
                         store:
-                          id: 01M3WFGM3QVYGM04ZEKZKY55TN
-                          name: 'متجر الكوكي'
-                        name: 'حملة الكوكي'
-                        commission_type: percentage
-                        commission_value_minor: 1000
-                        starts_at: '2026-09-30T19:36:58+00:00'
-                        ends_at: '2026-11-01T19:36:58+00:00'
+                          id: 01M5G8JRWRPB87JQJY3FSPJZMN
+                          name: 'ستر الدانة'
+                        name: 'تشكيلة الحجاب — تنسيق محدود'
+                        commission_type: fixed
+                        commission_value_minor: 2500
+                        starts_at: '2026-10-13T22:21:07+00:00'
+                        ends_at: '2026-11-12T22:21:07+00:00'
                       -
-                        id: YT5BFeZ6Xztv
+                        id: D7PtlDpkZXf1
                         store:
-                          id: 01M3WFF6DG1YHD12P1RTJQYJDW
-                          name: 'متجر التتبع'
-                        name: 'حملة التتبع'
+                          id: 01M5G8NC0JAHR6S7351P4M7EH7
+                          name: 'وصلة الكويت'
+                        name: 'مراجعة آيفون ١٥'
                         commission_type: percentage
-                        commission_value_minor: 1000
-                        starts_at: '2026-09-30T19:36:11+00:00'
-                        ends_at: '2026-11-01T19:36:11+00:00'
+                        commission_value_minor: 600
+                        starts_at: '2026-10-11T22:21:07+00:00'
+                        ends_at: '2026-12-10T22:21:07+00:00'
                       -
-                        id: i1rcrbtRYKPS
+                        id: lf7UOYZhMRcZ
                         store:
-                          id: 01M3WFD7R4S3BEXHJ7C21AX5BY
-                          name: 'متجر الإسناد'
-                        name: 'حملة الإسناد'
+                          id: 01M5G8HCV8AN5HB3QTFMTSV9NR
+                          name: 'ديوانية الأناقة'
+                        name: 'تشكيلة الصيف من الديوانية'
                         commission_type: percentage
-                        commission_value_minor: 1000
-                        starts_at: '2026-09-30T19:35:07+00:00'
-                        ends_at: '2026-11-01T19:35:07+00:00'
+                        commission_value_minor: 1200
+                        starts_at: '2026-10-09T22:21:07+00:00'
+                        ends_at: '2026-11-28T22:21:07+00:00'
                       -
-                        id: sNLtlPWFNkUC
+                        id: OgAkz4lstYZx
                         store:
-                          id: 01M3WFC0SV8DPTX1N1D082HJPC
-                          name: 'متجر الإسناد'
-                        name: 'حملة الإسناد'
+                          id: 01M5G8M0D5XVG63G2QZDMB1W8G
+                          name: 'نفحات المباركية'
+                        name: 'عطر الهديّة الأخير'
                         commission_type: percentage
                         commission_value_minor: 1000
-                        starts_at: '2026-09-30T19:34:27+00:00'
-                        ends_at: '2026-11-01T19:34:27+00:00'
+                        starts_at: '2026-10-06T22:21:07+00:00'
+                        ends_at: '2026-12-05T22:21:07+00:00'
                       -
-                        id: HaTpO7W1j5VL
+                        id: jH7Wcr8ISdG5
                         store:
-                          id: 01M3WFB4QVS4PBKX6SQHSQ3BV3
-                          name: 'متجر الإسناد'
-                        name: 'حملة الإسناد'
+                          id: 01M5G8JRWRPB87JQJY3FSPJZMN
+                          name: 'ستر الدانة'
+                        name: 'موضة العيد — عبايات وتغطية'
                         commission_type: percentage
-                        commission_value_minor: 1000
-                        starts_at: '2026-09-30T19:33:58+00:00'
-                        ends_at: '2026-11-01T19:33:58+00:00'
-                      -
-                        id: soLafoY1Z72W
-                        store:
-                          id: 01M2Y6XVNZR0PH0CTPWK7PH2PK
-                          name: 'Store One'
-                        name: 'حملة مدارس'
-                        commission_type: percentage
-                        commission_value_minor: 1000
-                        starts_at: '2026-10-01T00:00:00+00:00'
-                        ends_at: '2026-10-22T00:00:00+00:00'
+                        commission_value_minor: 1500
+                        starts_at: '2026-10-01T22:21:07+00:00'
+                        ends_at: '2026-11-15T22:21:07+00:00'
                     items:
                       type: object
                       properties:
                         id:
                           type: string
-                          example: lhUb5FQH52eP
+                          example: ZNLzFBBgg9lK
                         store:
                           type: object
                           properties:
                             id:
                               type: string
-                              example: 01M3WFMHSW90T35GGG0HRZMBJR
+                              example: 01M5G8QYEG1KPZS8QAF00664W4
                             name:
                               type: string
-                              example: 'متجر الكوكي'
+                              example: 'خطوة السالمية'
                         name:
                           type: string
-                          example: 'حملة الكوكي'
+                          example: 'أحذية الدوام — موسم البرد'
                         commission_type:
                           type: string
                           example: percentage
                         commission_value_minor:
                           type: integer
-                          example: 1000
+                          example: 1100
                         starts_at:
                           type: string
-                          example: '2026-09-30T19:39:07+00:00'
+                          example: '2026-10-19T22:21:07+00:00'
                         ends_at:
                           type: string
-                          example: '2026-11-01T19:39:07+00:00'
+                          example: '2026-12-15T22:21:07+00:00'
                   meta:
                     type: object
                     properties:
@@ -6256,7 +7953,7 @@ paths:
                             example: 12
                           total:
                             type: integer
-                            example: 8
+                            example: 7
                           last_page:
                             type: integer
                             example: 1
@@ -6265,7 +7962,7 @@ paths:
                             example: 1
                           to:
                             type: integer
-                            example: 8
+                            example: 7
                   errors:
                     type: array
                     example: []
@@ -6556,7 +8253,7 @@ paths:
         in: path
         name: public_id
         description: 'The ID of the public.'
-        example: 34
+        example: 1
         required: true
         schema:
           type: integer
@@ -6575,7 +8272,7 @@ paths:
         in: path
         name: influencer_public_id
         description: 'The ID of the influencer public.'
-        example: 34
+        example: 1
         required: true
         schema:
           type: integer
@@ -6700,7 +8397,7 @@ paths:
                 commission_type:
                   type: string
                   description: ''
-                  example: percentage
+                  example: fixed
                   enum:
                     - percentage
                     - fixed
@@ -6711,11 +8408,11 @@ paths:
                 starts_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-10-05T16:45:20'
+                  example: '2026-11-22T17:27:47'
                 ends_at:
                   type: string
                   description: 'Must be a valid date. Must be a date after <code>starts_at</code>.'
-                  example: '2052-10-28'
+                  example: '2052-12-15'
                   nullable: true
                 terms:
                   type: string
@@ -6739,7 +8436,7 @@ paths:
                 applies_to_all_products:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
                 product_ids:
                   type: array
                   description: 'Must match an existing stored value.'
@@ -6838,7 +8535,7 @@ paths:
                 commission_type:
                   type: string
                   description: ''
-                  example: percentage
+                  example: fixed
                   enum:
                     - percentage
                     - fixed
@@ -6849,11 +8546,11 @@ paths:
                 starts_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-10-05T16:45:20'
+                  example: '2026-11-22T17:27:47'
                 ends_at:
                   type: string
                   description: 'Must be a valid date. Must be a date after <code>starts_at</code>.'
-                  example: '2052-10-28'
+                  example: '2052-12-15'
                   nullable: true
                 terms:
                   type: string
@@ -6877,7 +8574,7 @@ paths:
                 applies_to_all_products:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
                 product_ids:
                   type: array
                   description: 'Must match an existing stored value.'
@@ -7169,6 +8866,1072 @@ paths:
       tags:
         - Endpoints
       security: []
+  '/api/v1/account/orders/{order_id}/reorder':
+    post:
+      summary: 'S6 — إعادة الطلب: إعادة أصناف الطلب (التي لا تزال متوفرة) إلى السلة.'
+      operationId: s6
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    added:
+                      -
+                        product_id: 1
+                        product_name: ...
+                        quantity: 1
+                    skipped: []
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      added:
+                        type: array
+                        example:
+                          -
+                            product_id: 1
+                            product_name: ...
+                            quantity: 1
+                        items:
+                          type: object
+                          properties:
+                            product_id:
+                              type: integer
+                              example: 1
+                            product_name:
+                              type: string
+                              example: ...
+                            quantity:
+                              type: integer
+                              example: 1
+                      skipped:
+                        type: array
+                        example: []
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Endpoints
+    parameters:
+      -
+        in: path
+        name: order_id
+        description: 'The ID of the order.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: order
+        description: 'معرف الطلب.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/account/orders/{order_id}/cancel':
+    post:
+      summary: ''
+      operationId: postApiV1AccountOrdersOrder_idCancel
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: order_id
+        description: 'The ID of the order.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/account/invoices:
+    get:
+      summary: ''
+      operationId: getApiV1AccountInvoices
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/account/invoices/{id}':
+    get:
+      summary: ''
+      operationId: getApiV1AccountInvoicesId
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the invoice.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/account/invoices/{invoice_id}/pdf':
+    get:
+      summary: ''
+      operationId: getApiV1AccountInvoicesInvoice_idPdf
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: invoice_id
+        description: 'The ID of the invoice.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/account/credit-notes:
+    get:
+      summary: ''
+      operationId: getApiV1AccountCreditNotes
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/account/credit-notes/{credit_note_id}/pdf':
+    get:
+      summary: ''
+      operationId: getApiV1AccountCreditNotesCredit_note_idPdf
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: credit_note_id
+        description: 'The ID of the credit note.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/account/loyalty:
+    get:
+      summary: ''
+      operationId: getApiV1AccountLoyalty
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  /api/v1/account/returns:
+    get:
+      summary: ''
+      operationId: getApiV1AccountReturns
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    post:
+      summary: ''
+      operationId: postApiV1AccountReturns
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                order_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                sub_order_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                type:
+                  type: string
+                  description: ''
+                  example: return
+                  enum:
+                    - return
+                    - exchange
+                reason:
+                  type: string
+                  description: 'Must not be greater than 2000 characters.'
+                  example: 'n'
+                  nullable: true
+                items:
+                  type: array
+                  description: 'Must have at least 1 items.'
+                  example:
+                    - []
+                  items:
+                    type: object
+                    properties:
+                      order_item_id:
+                        type: integer
+                        description: ''
+                        example: 16
+                      quantity:
+                        type: integer
+                        description: 'Must be at least 1.'
+                        example: 22
+                    required:
+                      - order_item_id
+                      - quantity
+                exchange_items:
+                  type: object
+                  description: ''
+                  example: null
+                  properties: {  }
+                  nullable: true
+              required:
+                - order_id
+                - sub_order_id
+                - items
+      security: []
+  '/api/v1/account/returns/{return_request_id}':
+    get:
+      summary: ''
+      operationId: getApiV1AccountReturnsReturn_request_id
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: return_request_id
+        description: 'The ID of the return request.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  /api/v1/account/notifications:
+    get:
+      summary: ''
+      operationId: getApiV1AccountNotifications
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  /api/v1/account/notifications/unread-count:
+    get:
+      summary: ''
+      operationId: getApiV1AccountNotificationsUnreadCount
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/account/notifications/{notification_id}/read':
+    post:
+      summary: ''
+      operationId: postApiV1AccountNotificationsNotification_idRead
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: notification_id
+        description: 'The ID of the notification.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/account/notifications/read-all:
+    post:
+      summary: ''
+      operationId: postApiV1AccountNotificationsReadAll
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+  /api/v1/account/notification-preferences:
+    get:
+      summary: ''
+      operationId: getApiV1AccountNotificationPreferences
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    put:
+      summary: ''
+      operationId: putApiV1AccountNotificationPreferences
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/account/returns/{return_request_id}/cancel':
+    post:
+      summary: ''
+      operationId: postApiV1AccountReturnsReturn_request_idCancel
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: return_request_id
+        description: 'The ID of the return request.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  /api/v1/account/store/invoices:
+    get:
+      summary: ''
+      operationId: getApiV1AccountStoreInvoices
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/account/store/invoices/{id}':
+    get:
+      summary: ''
+      operationId: getApiV1AccountStoreInvoicesId
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the invoice.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/account/store/invoices/{invoice_id}/pdf':
+    get:
+      summary: ''
+      operationId: getApiV1AccountStoreInvoicesInvoice_idPdf
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: invoice_id
+        description: 'The ID of the invoice.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/account/store/returns:
+    get:
+      summary: ''
+      operationId: getApiV1AccountStoreReturns
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/account/store/returns/{return_request_id}':
+    get:
+      summary: ''
+      operationId: getApiV1AccountStoreReturnsReturn_request_id
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: return_request_id
+        description: 'The ID of the return request.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  '/api/v1/account/store/returns/{return_request_id}/approve':
+    post:
+      summary: ''
+      operationId: postApiV1AccountStoreReturnsReturn_request_idApprove
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refund_amount_minor:
+                  type: integer
+                  description: 'Must be at least 1.'
+                  example: 16
+                note:
+                  type: string
+                  description: 'Must not be greater than 2000 characters.'
+                  example: 'n'
+                  nullable: true
+              required:
+                - refund_amount_minor
+      security: []
+    parameters:
+      -
+        in: path
+        name: return_request_id
+        description: 'The ID of the return request.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  '/api/v1/account/store/returns/{return_request_id}/reject':
+    post:
+      summary: ''
+      operationId: postApiV1AccountStoreReturnsReturn_request_idReject
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+                  description: 'Must not be greater than 2000 characters.'
+                  example: b
+                  nullable: true
+      security: []
+    parameters:
+      -
+        in: path
+        name: return_request_id
+        description: 'The ID of the return request.'
+        example: architecto
+        required: true
+        schema:
+          type: string
   '/api/v1/admin/categories/{id}':
     put:
       summary: ''
@@ -7235,7 +9998,7 @@ paths:
                 is_active:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
       security: []
     delete:
       summary: ''
@@ -7866,7 +10629,7 @@ paths:
         in: path
         name: public_id
         description: 'The ID of the public.'
-        example: 34
+        example: 1
         required: true
         schema:
           type: integer
@@ -7929,7 +10692,7 @@ paths:
                 is_hidden:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
                 hidden_reason:
                   type: string
                   description: 'Must not be greater than 500 characters.'
@@ -7938,7 +10701,7 @@ paths:
                 is_featured:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
                 platform_rank:
                   type: integer
                   description: 'Must be at least 0. Must not be greater than 9999.'
@@ -7964,7 +10727,7 @@ paths:
         in: path
         name: influencer_public_id
         description: 'The ID of the influencer public.'
-        example: 34
+        example: 1
         required: true
         schema:
           type: integer
@@ -8023,10 +10786,816 @@ paths:
         in: path
         name: influencer_public_id
         description: 'The ID of the influencer public.'
-        example: 34
+        example: 1
         required: true
         schema:
           type: integer
+  /api/v1/admin/invoices:
+    get:
+      summary: ''
+      operationId: getApiV1AdminInvoices
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/admin/invoices/{id}':
+    get:
+      summary: ''
+      operationId: getApiV1AdminInvoicesId
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the invoice.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/admin/invoices/{invoice_id}/pdf':
+    get:
+      summary: ''
+      operationId: getApiV1AdminInvoicesInvoice_idPdf
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: invoice_id
+        description: 'The ID of the invoice.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/admin/credit-notes:
+    get:
+      summary: ''
+      operationId: getApiV1AdminCreditNotes
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/admin/credit-notes/{credit_note_id}/pdf':
+    get:
+      summary: ''
+      operationId: getApiV1AdminCreditNotesCredit_note_idPdf
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: credit_note_id
+        description: 'The ID of the credit note.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/admin/returns:
+    get:
+      summary: ''
+      operationId: getApiV1AdminReturns
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+  '/api/v1/admin/returns/{return_request_id}':
+    get:
+      summary: ''
+      operationId: getApiV1AdminReturnsReturn_request_id
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: return_request_id
+        description: 'The ID of the return request.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  /api/v1/account/finance/store:
+    get:
+      summary: 'مالية متاجر المستخدم: الأرصدة (مشتراقة عبر قيود الدفتر) + كشف حركات + طلبات السحب.'
+      operationId: ++
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    currency: KWD
+                    stores:
+                      -
+                        name: ...
+                        balance_minor: 0
+                        balance: '0.000'
+                        commission_bps: 1000
+                    withdrawals: []
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      currency:
+                        type: string
+                        example: KWD
+                      stores:
+                        type: array
+                        example:
+                          -
+                            name: ...
+                            balance_minor: 0
+                            balance: '0.000'
+                            commission_bps: 1000
+                        items:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                              example: ...
+                            balance_minor:
+                              type: integer
+                              example: 0
+                            balance:
+                              type: string
+                              example: '0.000'
+                            commission_bps:
+                              type: integer
+                              example: 1000
+                      withdrawals:
+                        type: array
+                        example: []
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        404:
+          description: 'لا يملك متجرًا'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Finance
+  /api/v1/account/finance/store/transactions:
+    get:
+      summary: 'كشف حركات دفاتر متاجر المستخدم (صفحات).'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: store_id
+          description: 'اختياري — تقييد كشف على متجر واحد.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'اختياري — تقييد كشف على متجر واحد.'
+            example: 16
+        -
+          in: query
+          name: page
+          description: 'رقم الصفحة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'رقم الصفحة.'
+            example: 16
+        -
+          in: query
+          name: per_page
+          description: 'عدد النتائج (الحد 100).'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'عدد النتائج (الحد 100).'
+            example: 16
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: []
+                  meta:
+                    pagination: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example: []
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        403:
+          description: 'متجر لا يملكه'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Finance
+  /api/v1/account/finance/influencer:
+    get:
+      summary: 'مالية ملف المسوّق الخاص بالمستخدم: الرصيد + كشف العمولات + طلبات السحب.'
+      operationId: ++
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    currency: KWD
+                    balance_minor: 0
+                    balance: '0.000'
+                    withdrawals: []
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      currency:
+                        type: string
+                        example: KWD
+                      balance_minor:
+                        type: integer
+                        example: 0
+                      balance:
+                        type: string
+                        example: '0.000'
+                      withdrawals:
+                        type: array
+                        example: []
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        404:
+          description: 'ليس مسوّقًا'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Finance
+  /api/v1/account/finance/influencer/transactions:
+    get:
+      summary: 'كشف حركات حساب المسوّق (صفحات).'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: page
+          description: 'رقم الصفحة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'رقم الصفحة.'
+            example: 16
+        -
+          in: query
+          name: per_page
+          description: 'عدد النتائج (الحد 100).'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'عدد النتائج (الحد 100).'
+            example: 16
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: []
+                  meta:
+                    pagination: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example: []
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        404:
+          description: 'ليس مسوّقًا'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Finance
+  '/api/v1/account/finance/store/{store_id}/withdrawals':
+    post:
+      summary: 'طلب سحب من رصيد المتجر (يُحجز فورًا في الدفتر حتى موافقة الأدمن).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: احتُجز
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    status: pending
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      status:
+                        type: string
+                        example: pending
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        403:
+          description: 'متجر لا يملكه'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+        409:
+          description: 'المبلغ يتجاوز الرصيد'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: conflict
+                      message: ...
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: conflict
+                        message: ...
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: conflict
+                        message:
+                          type: string
+                          example: ...
+        422:
+          description: 'أقل من الحد الأدنى'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Finance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: number
+                  description: 'المبلغ بالوحدة الرئيسية (مثال 25.500).'
+                  example: 4326.41688
+                method:
+                  type: string
+                  description: 'nullable bank|wallet|other.'
+                  example: architecto
+                  nullable: true
+                notes:
+                  type: string
+                  description: 'nullable ملاحظات.'
+                  example: architecto
+                  nullable: true
+              required:
+                - amount
+    parameters:
+      -
+        in: path
+        name: store_id
+        description: 'The ID of the store.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: store
+        description: 'متجر مملوك للمستخدم.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/account/finance/influencer/withdrawals:
+    post:
+      summary: 'طلب سحب من رصيد المسوّق (يُحجز فورًا في الدفتر حتى موافقة الأدمن).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: احتُجز
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    status: pending
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      status:
+                        type: string
+                        example: pending
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        404:
+          description: 'ليس مسوّقًا'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+        409:
+          description: 'المبلغ يتجاوز الرصيد'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Finance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: number
+                  description: 'المبلغ بالوحدة الرئيسية.'
+                  example: 4326.41688
+                method:
+                  type: string
+                  description: 'nullable bank|wallet|other.'
+                  example: architecto
+                  nullable: true
+                notes:
+                  type: string
+                  description: 'nullable ملاحظات.'
+                  example: architecto
+                  nullable: true
+              required:
+                - amount
   /api/v1/account/store/orders:
     get:
       summary: 'طلبات متاجر المستخدم (مملوكة أو بستاف).'
@@ -8553,6 +12122,41 @@ paths:
                   errors:
                     type: array
                     example: []
+        402:
+          description: 'فشل الدفع (البوابة/رصيد غير كافٍ)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: payment_failed
+                      message: ...
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: payment_failed
+                        message: ...
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: payment_failed
+                        message:
+                          type: string
+                          example: ...
         409:
           description: 'المخزون غير كافٍ'
           content:
@@ -8614,7 +12218,7 @@ paths:
                   example: architecto
                 notes:
                   type: string|null
-                  description: 'ملاحظات الطلب.'
+                  description: "ملاحظات الطلب.\n\nS3: card/wallet يُحصَّلان فورًا عبر بوابة الدفع (محاكاة حاليًا) داخل\nإنشاء الطلب نفسه: نجاح → الفرع `paid` (تسوية الدفتر تلقائيًا)؛ فشل →\nالفرع المرفوض يُلغى مع إعادة مخزونه (201 إن بقي أي فرع فعّال)."
                   example: architecto
                   nullable: true
                 tracking_ref:
@@ -8622,6 +12226,19 @@ paths:
                   description: 'Must not be greater than 100 characters.'
                   example: g
                   nullable: true
+                coupon_code:
+                  type: string
+                  description: 'Must not be greater than 40 characters.'
+                  example: z
+                  nullable: true
+                simulate_payment_failure:
+                  type: boolean
+                  description: ''
+                  example: true
+                points_to_redeem:
+                  type: integer
+                  description: 'Must be at least 0.'
+                  example: 77
               required:
                 - address_id
                 - payment_method
@@ -8853,95 +12470,6 @@ paths:
         required: true
         schema:
           type: integer
-  '/api/v1/account/orders/{order_id}/cancel':
-    post:
-      summary: 'إلغاء طلب معلّق من العميل (كل الطلبات الفرعية النشطة يجب أن تكون pending_payment).'
-      operationId: PendingPayment
-      description: ''
-      parameters: []
-      responses:
-        200:
-          description: تم
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  data:
-                    id: 1
-                    status: cancelled
-                  meta: {  }
-                  errors: []
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      id:
-                        type: integer
-                        example: 1
-                      status:
-                        type: string
-                        example: cancelled
-                  meta:
-                    type: object
-                    properties: {  }
-                  errors:
-                    type: array
-                    example: []
-        409:
-          description: 'بدأ التنفيذ لدى متجر'
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  data: {  }
-                  meta: {  }
-                  errors:
-                    -
-                      code: conflict
-                      message: ...
-                properties:
-                  data:
-                    type: object
-                    properties: {  }
-                  meta:
-                    type: object
-                    properties: {  }
-                  errors:
-                    type: array
-                    example:
-                      -
-                        code: conflict
-                        message: ...
-                    items:
-                      type: object
-                      properties:
-                        code:
-                          type: string
-                          example: conflict
-                        message:
-                          type: string
-                          example: ...
-      tags:
-        - Orders
-    parameters:
-      -
-        in: path
-        name: order_id
-        description: 'The ID of the order.'
-        example: 1
-        required: true
-        schema:
-          type: integer
-      -
-        in: path
-        name: order
-        description: 'معرف الطلب.'
-        example: 16
-        required: true
-        schema:
-          type: integer
   '/api/v1/account/orders/{order_id}/complete':
     post:
       summary: 'تأكيد الاستلام من العميل — يكمل كل الطلبات الفرعية المسلَّمة (delivered → completed).'
@@ -9076,6 +12604,574 @@ paths:
         required: true
         schema:
           type: integer
+  /api/v1/packages:
+    get:
+      summary: 'الباقات والميزات المتاحة.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: []
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example: []
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Packages
+      security: []
+  '/api/v1/payments/webhooks/{gateway}':
+    post:
+      summary: 'استقبال أحداث بوابة الدفع (سرية — لا authentication عادي، توثيق HMAC فقط).'
+      operationId: AuthenticationHMAC
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    processed: 1
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      processed:
+                        type: integer
+                        example: 1
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        401:
+          description: 'توقيع غير صالح'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+        422:
+          description: 'جسم غير صالح'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Payments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                events:
+                  type: array
+                  description: "قائمة الأحداث:\n    {type: succeeded|failed, payment_public_id, failure?}."
+                  example:
+                    - architecto
+                  items:
+                    type: string
+              required:
+                - events
+      security: []
+    parameters:
+      -
+        in: path
+        name: gateway
+        description: 'اسم البوابة (مثال: simulated).'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  '/api/v1/stores/{slug}/reviews':
+    get:
+      summary: "تقييمات منتجات متجر عامة (مرتبة الأحدث أولًا) مع ملخص تقييم المتجر —\nيغذّي تبويب «التقييمات» في صفحة المتجر."
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: page
+          description: 'رقم الصفحة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'رقم الصفحة.'
+            example: 16
+        -
+          in: query
+          name: per_page
+          description: 'حجم الصفحة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'حجم الصفحة.'
+            example: 16
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 1
+                      rating: 5
+                      comment: ممتاز
+                      user:
+                        id: 2
+                        name: عميل
+                      product:
+                        public_id: 01J
+                        name: عطر
+                        main_image: null
+                      created_at: '2026-11-01T10:00:00+03:00'
+                  meta:
+                    pagination:
+                      current_page: 1
+                      per_page: 15
+                      total: 3
+                      last_page: 1
+                      from: 1
+                      to: 3
+                    rating: 4.7
+                    reviews_count: 3
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        rating: 5
+                        comment: ممتاز
+                        user:
+                          id: 2
+                          name: عميل
+                        product:
+                          public_id: 01J
+                          name: عطر
+                          main_image: null
+                        created_at: '2026-11-01T10:00:00+03:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        rating:
+                          type: integer
+                          example: 5
+                        comment:
+                          type: string
+                          example: ممتاز
+                        user:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 2
+                            name:
+                              type: string
+                              example: عميل
+                        product:
+                          type: object
+                          properties:
+                            public_id:
+                              type: string
+                              example: 01J
+                            name:
+                              type: string
+                              example: عطر
+                            main_image:
+                              type: string
+                              example: null
+                              nullable: true
+                        created_at:
+                          type: string
+                          example: '2026-11-01T10:00:00+03:00'
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties:
+                          current_page:
+                            type: integer
+                            example: 1
+                          per_page:
+                            type: integer
+                            example: 15
+                          total:
+                            type: integer
+                            example: 3
+                          last_page:
+                            type: integer
+                            example: 1
+                          from:
+                            type: integer
+                            example: 1
+                          to:
+                            type: integer
+                            example: 3
+                      rating:
+                        type: number
+                        example: 4.7
+                      reviews_count:
+                        type: integer
+                        example: 3
+                  errors:
+                    type: array
+                    example: []
+        404:
+          description: 'متجر غير موجود'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - 'Product Reviews'
+      security: []
+    parameters:
+      -
+        in: path
+        name: slug
+        description: 'رابط المتجر.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  '/api/v1/products/{product_public_id}/reviews':
+    get:
+      summary: 'قائمة تقييمات منتج عامة (مرتبة الأحدث أولًا) مع ملخص التقييم.'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: page
+          description: 'رقم الصفحة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'رقم الصفحة.'
+            example: 16
+        -
+          in: query
+          name: per_page
+          description: 'حجم الصفحة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'حجم الصفحة.'
+            example: 16
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 1
+                      rating: 5
+                      comment: ممتاز
+                      user:
+                        id: 2
+                        name: عميل
+                      created_at: '2026-11-01T10:00:00+03:00'
+                  meta:
+                    pagination:
+                      current_page: 1
+                      per_page: 15
+                      total: 3
+                      last_page: 1
+                      from: 1
+                      to: 3
+                    rating: 4.7
+                    reviews_count: 3
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        rating: 5
+                        comment: ممتاز
+                        user:
+                          id: 2
+                          name: عميل
+                        created_at: '2026-11-01T10:00:00+03:00'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        rating:
+                          type: integer
+                          example: 5
+                        comment:
+                          type: string
+                          example: ممتاز
+                        user:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 2
+                            name:
+                              type: string
+                              example: عميل
+                        created_at:
+                          type: string
+                          example: '2026-11-01T10:00:00+03:00'
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties:
+                          current_page:
+                            type: integer
+                            example: 1
+                          per_page:
+                            type: integer
+                            example: 15
+                          total:
+                            type: integer
+                            example: 3
+                          last_page:
+                            type: integer
+                            example: 1
+                          from:
+                            type: integer
+                            example: 1
+                          to:
+                            type: integer
+                            example: 3
+                      rating:
+                        type: number
+                        example: 4.7
+                      reviews_count:
+                        type: integer
+                        example: 3
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - 'Product Reviews'
+      security: []
+    post:
+      summary: 'إنشاء تقييم المستخدم للمنتج أو تعديل تقييمه السابق (تقييم واحد لكل مستخدم).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: 'تعديل تقييم سابق'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    rating: 4
+                    comment: جيد
+                  meta:
+                    rating: 4
+                    reviews_count: 1
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      rating:
+                        type: integer
+                        example: 4
+                      comment:
+                        type: string
+                        example: جيد
+                  meta:
+                    type: object
+                    properties:
+                      rating:
+                        type: integer
+                        example: 4
+                      reviews_count:
+                        type: integer
+                        example: 1
+                  errors:
+                    type: array
+                    example: []
+        201:
+          description: 'تقييم جديد'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 1
+                    rating: 5
+                    comment: ممتاز
+                  meta:
+                    rating: 5
+                    reviews_count: 1
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      rating:
+                        type: integer
+                        example: 5
+                      comment:
+                        type: string
+                        example: ممتاز
+                  meta:
+                    type: object
+                    properties:
+                      rating:
+                        type: integer
+                        example: 5
+                      reviews_count:
+                        type: integer
+                        example: 1
+                  errors:
+                    type: array
+                    example: []
+        422:
+          description: 'بيانات غير صالحة'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - 'Product Reviews'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rating:
+                  type: integer
+                  description: 'التقييم (1..5).'
+                  example: 16
+                comment:
+                  type: string|null
+                  description: 'تعليق اختياري (حتى 2000 حرف).'
+                  example: architecto
+                  nullable: true
+              required:
+                - rating
+      security: []
+    delete:
+      summary: 'حذف تقييم المستخدم الحالي من المنتج.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta:
+                    rating: null
+                    reviews_count: 0
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties:
+                      rating:
+                        type: string
+                        example: null
+                        nullable: true
+                      reviews_count:
+                        type: integer
+                        example: 0
+                  errors:
+                    type: array
+                    example: []
+        404:
+          description: 'لا يوجد تقييم للمستخدم'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - 'Product Reviews'
+      security: []
+    parameters:
+      -
+        in: path
+        name: product_public_id
+        description: 'The ID of the product public.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: public_id
+        description: 'المعرّف العام للمنتج.'
+        example: architecto
+        required: true
+        schema:
+          type: string
   /api/v1/products:
     get:
       summary: 'قائمة المنتجات النشطة (عامة) مع فلاتر وترتيب.'
@@ -9623,7 +13719,7 @@ paths:
         in: path
         name: product_public_id
         description: 'The ID of the product public.'
-        example: 3
+        example: 1
         required: true
         schema:
           type: integer
@@ -10633,7 +14729,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the product.'
-        example: 3
+        example: 1
         required: true
         schema:
           type: integer
@@ -10755,7 +14851,7 @@ paths:
         in: path
         name: product_id
         description: 'The ID of the product.'
-        example: 3
+        example: 1
         required: true
         schema:
           type: integer
@@ -10869,7 +14965,7 @@ paths:
         in: path
         name: product_id
         description: 'The ID of the product.'
-        example: 3
+        example: 1
         required: true
         schema:
           type: integer
@@ -10983,7 +15079,7 @@ paths:
         in: path
         name: product_id
         description: 'The ID of the product.'
-        example: 3
+        example: 1
         required: true
         schema:
           type: integer
@@ -11097,7 +15193,7 @@ paths:
         in: path
         name: product_id
         description: 'The ID of the product.'
-        example: 3
+        example: 1
         required: true
         schema:
           type: integer
@@ -11233,7 +15329,7 @@ paths:
         in: path
         name: product_id
         description: 'The ID of the product.'
-        example: 3
+        example: 1
         required: true
         schema:
           type: integer
@@ -11447,7 +15543,7 @@ paths:
         in: path
         name: product_id
         description: 'The ID of the product.'
-        example: 3
+        example: 1
         required: true
         schema:
           type: integer
@@ -11662,7 +15758,7 @@ paths:
                 sort:
                   type: string
                   description: ''
-                  example: newest
+                  example: price_asc
                   enum:
                     - relevance
                     - price_asc
@@ -12065,7 +16161,7 @@ paths:
                 is_active:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
                 sort_order:
                   type: integer
                   description: 'Must be at least 0. Must not be greater than 9999.'
@@ -13493,6 +17589,85 @@ paths:
               required:
                 - name
                 - slug
+  '/api/v1/account/store/{store_id}/stats':
+    get:
+      summary: "إحصائيات لوحة تحكم المتجر (مبيعات، عمولات، طلبات، زيارات، مصادر، جداول،\nقمع، تقييم) محسوبة من قاعدة البيانات الفعلية عبر الفترة المطلوبة."
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: period
+          description: 'الفترة: 7|30|month (الافتراضي 30).'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'الفترة: 7|30|month (الافتراضي 30).'
+            example: architecto
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    period: '30'
+                    net_profit: '0'
+                    sales: '0'
+                    orders_count: 0
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      period:
+                        type: string
+                        example: '30'
+                      net_profit:
+                        type: string
+                        example: '0'
+                      sales:
+                        type: string
+                        example: '0'
+                      orders_count:
+                        type: integer
+                        example: 0
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+        403:
+          description: 'ليس مالك المتجر'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ''
+      tags:
+        - Stores
+    parameters:
+      -
+        in: path
+        name: store_id
+        description: 'The ID of the store.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: store
+        description: 'معرف المتجر.'
+        example: 16
+        required: true
+        schema:
+          type: integer
   '/api/v1/account/store/{id}':
     put:
       summary: 'تعديل متجر المستخدم الحالي.'
@@ -13567,6 +17742,44 @@ paths:
                   description: 'Must be an image. Must not be greater than 5120 kilobytes.'
                   nullable: true
                 logo_remove:
+                  type: boolean
+                  description: ''
+                  example: true
+                offers_banner_title:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: d
+                  nullable: true
+                offers_banner_subtitle:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: l
+                  nullable: true
+                offers_banner_image:
+                  type: string
+                  format: binary
+                  description: 'Must be an image. Must not be greater than 8192 kilobytes.'
+                  nullable: true
+                offers_banner_image_remove:
+                  type: boolean
+                  description: ''
+                  example: true
+                gift_banner_title:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: j
+                  nullable: true
+                gift_banner_subtitle:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: 'n'
+                  nullable: true
+                gift_banner_image:
+                  type: string
+                  format: binary
+                  description: 'Must be an image. Must not be greater than 8192 kilobytes.'
+                  nullable: true
+                gift_banner_image_remove:
                   type: boolean
                   description: ''
                   example: true
@@ -13859,6 +18072,247 @@ paths:
         required: true
         schema:
           type: string
+  /api/v1/account/subscriptions:
+    get:
+      summary: 'اشتراكات متاجر المستخدم والباقات المتاحة.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Subscriptions
+    post:
+      summary: 'الاشتراك في باقة (محاكاة دفع حاليًا).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        402:
+          description: 'فشل الدفع'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: payment_failed
+                      message: ...
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: payment_failed
+                        message: ...
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: payment_failed
+                        message:
+                          type: string
+                          example: ...
+        409:
+          description: 'اشتراك فعّال موجود'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: conflict
+                      message: ...
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: conflict
+                        message: ...
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: conflict
+                        message:
+                          type: string
+                          example: ...
+      tags:
+        - Subscriptions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                store_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                package_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                simulate_payment_failure:
+                  type: boolean
+                  description: ''
+                  example: false
+              required:
+                - store_id
+                - package_id
+  '/api/v1/account/subscriptions/{subscription_id}/change':
+    post:
+      summary: 'ترقية/تخفيض الباقة مع احتساب الأيام غير المستخدمة.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Subscriptions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                package_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                simulate_payment_failure:
+                  type: boolean
+                  description: ''
+                  example: false
+              required:
+                - package_id
+    parameters:
+      -
+        in: path
+        name: subscription_id
+        description: 'The ID of the subscription.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/v1/account/subscriptions/{subscription_id}/cancel':
+    post:
+      summary: 'إلغاء الاشتراك (تبقى الميزات حتى نهاية المدة، بلا حذف بيانات).'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Subscriptions
+    parameters:
+      -
+        in: path
+        name: subscription_id
+        description: 'The ID of the subscription.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/v1/account/subscription-invoices:
+    get:
+      summary: 'فواتير اشتراكات متاجر المستخدم.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: {  }
+                  meta: {  }
+                  errors:
+                    -
+                      code: unauthenticated
+                      message: Unauthenticated.
+                properties:
+                  data:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example:
+                      -
+                        code: unauthenticated
+                        message: Unauthenticated.
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: unauthenticated
+                        message:
+                          type: string
+                          example: Unauthenticated.
+      tags:
+        - Subscriptions
   /api/v1/profile:
     get:
       summary: 'الملف الشخصي للمستخدم الحالي.'
@@ -14275,7 +18729,7 @@ paths:
                 label:
                   type: string
                   description: ''
-                  example: other
+                  example: home
                   enum:
                     - home
                     - office
@@ -14531,3 +18985,101 @@ paths:
       tags:
         - Users
       security: []
+  /api/v1/account/wallet:
+    get:
+      summary: 'رصيد محفظة المستخدم الحالي وآخر حركاتها.'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    balance_minor: 0
+                    balance: '0.000'
+                    currency: KWD
+                    recent: []
+                  meta: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      balance_minor:
+                        type: integer
+                        example: 0
+                      balance:
+                        type: string
+                        example: '0.000'
+                      currency:
+                        type: string
+                        example: KWD
+                      recent:
+                        type: array
+                        example: []
+                  meta:
+                    type: object
+                    properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Wallet
+  /api/v1/account/wallet/transactions:
+    get:
+      summary: 'كشف حركات محفظة المستخدم (صفحات).'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: page
+          description: 'رقم الصفحة.'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'رقم الصفحة.'
+            example: 16
+        -
+          in: query
+          name: per_page
+          description: 'عدد النتائج (الحد 100).'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'عدد النتائج (الحد 100).'
+            example: 16
+      responses:
+        200:
+          description: تم
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data: []
+                  meta:
+                    pagination: {  }
+                  errors: []
+                properties:
+                  data:
+                    type: array
+                    example: []
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties: {  }
+                  errors:
+                    type: array
+                    example: []
+      tags:
+        - Wallet

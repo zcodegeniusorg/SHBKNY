@@ -43,6 +43,7 @@
 
       <div class="mb-4 d-flex flex-wrap gap-2 align-center">
         <BaseBadge :label="orderStatusLabel(sub.status)" :color="orderStatusColor(sub.status)" />
+        <BaseButton v-if="sub.invoice" label="فاتورة" variant="ghost" size="small" @click="downloadInvoice(sub.invoice.id, sub.invoice.number)" />
         <span class="text-caption text-slate-500">{{ formatOrderDate(sub.created_at) }}</span>
       </div>
 
@@ -146,6 +147,7 @@
 
 <script setup lang="ts">
 import { useOrdersStore } from '~/stores/orders'
+import { useBillingStore } from '~/stores/billing'
 import type { OrderStatus } from '~/types/orders'
 import { displayPrice } from '~/utils/money'
 import {
@@ -162,6 +164,7 @@ useHead({ title: 'تفاصيل طلب — شبكني' })
 const route = useRoute()
 const router = useRouter()
 const orders = useOrdersStore()
+const billing = useBillingStore()
 
 const sub = computed(() => orders.merchantDetail)
 
@@ -205,6 +208,10 @@ async function load(): Promise<void> {
   } catch {
     /* تُعرض رسالة الخطأ عبر الستور */
   }
+}
+
+async function downloadInvoice(id: number, number: string) {
+  await billing.downloadPdf(`/api/v1/account/store/invoices/${id}/pdf`, `${number}.pdf`)
 }
 
 async function transition(next: OrderStatus): Promise<void> {

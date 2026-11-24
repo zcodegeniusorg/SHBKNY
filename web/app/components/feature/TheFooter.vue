@@ -9,7 +9,7 @@
           <!-- عمود: الشعار + التواصل -->
           <div class="footer-col footer-col--brand">
             <NuxtLink to="/" class="footer-brand">
-              <img :src="'/images/logo-sk.png'" alt="SHBKNY" class="footer-logo-mark" width="58" height="42" />
+              <img :src="logoSrc" alt="SHBKNY" class="footer-logo-mark" width="58" height="42" />
               <span class="footer-brand-text">
                 <span class="footer-logo-name">SHBKNY</span>
                 <span class="footer-logo-sub">منصة المتاجر والمسوقين والخدمات</span>
@@ -119,7 +119,17 @@
 </template>
 
 <script setup lang="ts">
+import { useAssetUrl } from '~/composables/useAssetUrl'
+import { usePublicSettings } from '~/composables/usePublicSettings'
+
 const year = new Date().getFullYear()
+
+// شعارات من الإعدادات العامة (المخزن يُجلب مرة واحدة لكل جلسة).
+const site = usePublicSettings()
+const assetUrl = useAssetUrl()
+const logoSrc = computed(
+  () => site.str('site.logo_url') ? assetUrl(site.str('site.logo_url')) : '/images/logo-sk.png',
+)
 </script>
 
 <style scoped>

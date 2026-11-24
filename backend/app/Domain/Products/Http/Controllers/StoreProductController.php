@@ -17,6 +17,7 @@ use App\Domain\Products\Http\Requests\UpdateStockRequest;
 use App\Domain\Products\Http\Resources\ProductResource;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\Store;
 use App\Support\Api\ApiResponse;
 use App\Support\Api\Pagination;
 use App\Support\Audit\AuditService;
@@ -58,9 +59,35 @@ class StoreProductController extends Controller
      *  "errors": []
      * }
      */
+    /**
+     * Resolve the store the current user is operating on.
+     * Supports multi-store: an optional `store_id` query/body param selects
+     * one of the user's owned/membership stores; falls back to the primary store.
+     */
+    private function resolveStore(Request $request): ?Store
+    {
+        $user = $request->user();
+        $storeId = $request->input('store_id') ?? $request->query('store_id');
+
+        if ($storeId !== null) {
+            $store = Store::query()->find($storeId);
+            if ($store === null) {
+                return null;
+            }
+            $owns = $user->stores()->where('stores.id', $store->id)->exists()
+                || $user->storeMemberships()->where('store_id', $store->id)->exists();
+            if (! $owns) {
+                return null;
+            }
+            return $store;
+        }
+
+        return $user->store;
+    }
+
     public function index(Request $request): JsonResponse
     {
-        $store = $request->user()->store;
+        $store = $this->resolveStore($request);
 
         abort_unless($store !== null, 404);
 
@@ -96,7 +123,7 @@ class StoreProductController extends Controller
      */
     public function store(StoreProductRequest $request): JsonResponse
     {
-        $store = $request->user()->store;
+        $store = $this->resolveStore($request);
 
         abort_unless($store !== null, 422);
 

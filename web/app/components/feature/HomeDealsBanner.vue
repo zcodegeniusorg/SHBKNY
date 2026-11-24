@@ -1,10 +1,10 @@
 ﻿<template>
   <section class="home-deals-banner-section">
-    <VContainer :max-width="'var(--shk-container-max-width)'">
+    <div class="shk-page">
       <div class="deals-banner">
-        <!-- صورة الهدية يسار -->
+        <!-- صورة الهدية يسار — من هوية المنصة أو fallback ثابت -->
         <div class="deals-gift">
-          <img :src="'/images/deals-gift.jpg'" alt="عروض اليوم" class="deals-gift-img" />
+          <img :src="bannerImageSrc" :alt="title" class="deals-gift-img" />
         </div>
 
         <!-- النص والشارة -->
@@ -13,7 +13,7 @@
             <VIcon icon="mdi-percent-outline" size="32" />
           </div>
           <div class="deals-banner-text">
-            <span class="deals-title">عروض اليـوم</span>
+            <span class="deals-title">{{ title }}</span>
             <span class="deals-sub">{{ subtitle }}</span>
           </div>
         </div>
@@ -24,27 +24,38 @@
           <VIcon icon="mdi-chevron-left" size="18" class="ms-1" />
         </NuxtLink>
       </div>
-    </VContainer>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
-withDefaults(
+import { useAssetUrl } from '~/composables/useAssetUrl'
+import { usePublicSettings } from '~/composables/usePublicSettings'
+
+const props = withDefaults(
   defineProps<{
     title?: string
     subtitle?: string
+    /** رابط صورة البانر من هوية المنصة (يُمرَّر من الصفحة إن وُجد). */
+    image?: string | null
   }>(),
   {
     title: 'عروض اليوم',
     subtitle: 'تخفيضات حصرية لفترة محدودة',
+    image: null,
   },
 )
 defineOptions({ name: 'HomeDealsBanner' })
+
+const assetUrl = useAssetUrl()
+const bannerImageSrc = computed(
+  () => (props.image ? assetUrl(props.image) : '/images/deals-gift.jpg'),
+)
 </script>
 
 <style scoped>
 .home-deals-banner-section {
-  padding: 0.75rem 0 1rem;
+  padding: 0.75rem 0 0.35rem;
 }
 
 .deals-banner {

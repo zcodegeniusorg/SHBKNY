@@ -148,7 +148,7 @@ import { api, mapFetchError } from '~/utils/http'
 
 definePageMeta({
   layout: 'merchant',
-  middleware: ['auth']
+  middleware: 'merchant'
 })
 
 // We need the store ID

@@ -152,7 +152,7 @@ final class StoreSectionService
                 ->active()
                 ->where('store_id', $store->id)
                 ->whereIntegerInRaw('id', array_keys($ranked))
-                ->with(['store', 'images'])->withCount('activeReviews as reviews_count')->withAvg('activeReviews as rating', 'rating')
+                ->with(['store', 'images', 'variants'])->withCount('activeReviews as reviews_count')->withAvg('activeReviews as rating', 'rating')
                 ->get()
                 ->sortByDesc(fn (Product $product): int => $ranked[$product->id] ?? 0),
         );
@@ -169,7 +169,7 @@ final class StoreSectionService
                 ->where('store_id', $store->id)
                 ->whereNotNull('price_prev_minor')
                 ->whereColumn('price_prev_minor', '>', 'price_minor')
-                ->with(['store', 'images'])->withCount('activeReviews as reviews_count')->withAvg('activeReviews as rating', 'rating')
+                ->with(['store', 'images', 'variants'])->withCount('activeReviews as reviews_count')->withAvg('activeReviews as rating', 'rating')
                 ->orderByDesc('price_prev_minor')
                 ->limit($limit)
                 ->get(),
@@ -185,7 +185,7 @@ final class StoreSectionService
             Product::query()
                 ->active()
                 ->where('store_id', $store->id)
-                ->with(['store', 'images'])->withCount('activeReviews as reviews_count')->withAvg('activeReviews as rating', 'rating')
+                ->with(['store', 'images', 'variants'])->withCount('activeReviews as reviews_count')->withAvg('activeReviews as rating', 'rating')
                 ->latest('id')
                 ->limit($limit)
                 ->get(),

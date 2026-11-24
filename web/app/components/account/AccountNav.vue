@@ -42,7 +42,12 @@ const isMerchant = computed(() => authStore.user?.role === 'store')
 const baseItems: AccountNavItem[] = [
   { label: 'الملف الشخصي', to: '/account/profile', icon: 'mdi-account-outline' },
   { label: 'طلباتي', to: '/account/orders', icon: 'mdi-clipboard-text-outline' },
+  { label: 'فواتيري', to: '/account/invoices', icon: 'mdi-file-document-outline' },
+  { label: 'نقاط الولاء', to: '/account/loyalty', icon: 'mdi-star-outline' },
+  { label: 'مرتجعاتي', to: '/account/returns', icon: 'mdi-undo-variant' },
+  { label: 'مالية المشهور', to: '/account/influencer/finance', icon: 'mdi-cash-multiple' },
   { label: 'الإعدادات والإشعارات', to: '/account/settings', icon: 'mdi-cog-outline' },
+  { label: 'إشعاراتي', to: '/account/notifications', icon: 'mdi-bell-outline' },
   { label: 'دفتر العناوين', to: '/account/addresses', icon: 'mdi-map-marker-outline' },
   { label: 'تغيير كلمة المرور', to: '/account/change-password', icon: 'mdi-lock-outline' },
   { label: 'لوحة المشهور', to: '/account/influencer', icon: 'mdi-account-star-outline', dividerBefore: true },
@@ -51,6 +56,10 @@ const baseItems: AccountNavItem[] = [
 const merchantItems: AccountNavItem[] = [
   { label: 'متجري', to: '/account/store', icon: 'mdi-store-outline', dividerBefore: true },
   { label: 'طلبات متجري', to: '/account/store/orders', icon: 'mdi-clipboard-text-outline' },
+  { label: 'باقات واشتراكات', to: '/account/store/subscription', icon: 'mdi-palette-swatch' },
+  { label: 'فواتير متجري', to: '/account/store/invoices', icon: 'mdi-file-document-outline' },
+  { label: 'مرتجعات متجري', to: '/account/store/returns', icon: 'mdi-undo-variant' },
+  { label: 'مالية متجرك', to: '/account/store/finance', icon: 'mdi-cash-multiple' },
   { label: 'منتجات متجري', to: '/account/store/products', icon: 'mdi-package-variant-closed' },
   { label: 'مؤثري المتجر', to: '/account/store/influencers', icon: 'mdi-account-star-outline' },
   { label: 'بانرات متجري', to: '/account/store/banners', icon: 'mdi-image-edit-outline' },

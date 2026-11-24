@@ -1,25 +1,21 @@
 <template>
   <div>
-    <section class="store-create-hero mb-8">
-      <VContainer :max-width="'var(--shk-container-max-width)'">
-        <div class="store-create-hero-inner d-flex align-center flex-wrap ga-4" data-aos="fade-down" data-aos-duration="800">
-          <div class="store-create-icon">
-            <VIcon icon="mdi-store-plus-outline" size="30" />
-          </div>
-          <div>
-            <div class="store-create-badge mb-2">
-              <VIcon icon="mdi-rocket-launch-outline" size="14" class="me-1" />
-              انضم إلى شبكني
-            </div>
-            <h1 class="store-create-title mb-1">تقديم طلب إنشاء متجر</h1>
-            <p class="store-create-sub mb-0">
-              أكمل البيانات أدناه وسيراجع فريقنا طلبك خلال 24-48 ساعة.
-            </p>
-          </div>
+    <section class="store-create-hero mb-8 shk-hero">
+      <div class="store-create-hero-inner shk-hero-inner d-flex align-center flex-wrap ga-4" data-aos="fade-down" data-aos-duration="800">
+        <div class="store-create-icon">
+          <VIcon icon="mdi-store-plus-outline" size="30" />
         </div>
-      </VContainer>
-      <div class="store-create-decor store-create-decor-1" />
-      <div class="store-create-decor store-create-decor-2" />
+        <div>
+          <div class="store-create-badge mb-2">
+            <VIcon icon="mdi-rocket-launch-outline" size="14" class="me-1" />
+            انضم إلى شبكني
+          </div>
+          <h1 class="store-create-title mb-1">تقديم طلب إنشاء متجر</h1>
+          <p class="store-create-sub mb-0">
+            أكمل البيانات أدناه وسيراجع فريقنا طلبك خلال 24-48 ساعة.
+          </p>
+        </div>
+      </div>
     </section>
 
     <VContainer :max-width="'var(--shk-container-max-width)'">
@@ -123,24 +119,5 @@ async function onSubmit(payload: StoreApplicationPayload & UpdateStorePayload) {
   color: rgba(255, 255, 255, 0.78);
 }
 
-.store-create-decor {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-}
-.store-create-decor-1 {
-  width: 360px;
-  height: 360px;
-  top: -150px;
-  inset-inline-end: -100px;
-  background: radial-gradient(circle, rgba(0, 180, 183, 0.28), transparent 65%);
-}
-.store-create-decor-2 {
-  width: 240px;
-  height: 240px;
-  bottom: -120px;
-  inset-inline-start: -40px;
-  background: radial-gradient(circle, rgba(0, 160, 187, 0.18), transparent 65%);
-}
+
 </style>

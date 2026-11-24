@@ -24,6 +24,12 @@ class PlaceOrderRequest extends FormRequest
             'payment_method' => ['required', 'string', Rule::in(PaymentMethod::values())],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'tracking_ref' => ['sometimes', 'nullable', 'string', 'max:100'],
+            /* S2 — كود الكوبون: إن لم يُمرَّر يُستخدم كوبون السلة (cart.coupon_code). */
+            'coupon_code' => ['sometimes', 'nullable', 'string', 'max:40'],
+            /* S3 — محاكاة فشل الدفع (للاختبارات/المحاكاة فقط). */
+            'simulate_payment_failure' => ['sometimes', 'boolean'],
+            /* S9 — نقاط الولاء (استرداد). */
+            'points_to_redeem' => ['sometimes', 'integer', 'min:0'],
         ];
     }
 

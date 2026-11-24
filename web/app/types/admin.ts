@@ -2,7 +2,7 @@ import type { ApiEnvelope } from '~/types/auth'
 import type { PaginationMeta } from '~/types/account'
 
 export type AdminRole =
-  | 'super_admin'
+  | 'admin'
   | 'finance'
   | 'moderation'
   | 'marketing'
@@ -23,8 +23,54 @@ export interface AdminSummaryUsers {
   by_role: Record<string, number>
 }
 
+export interface AdminSummaryStores {
+  total: number
+  active: number
+  pending: number
+  suspended: number
+}
+export interface AdminSummaryProducts {
+  total: number
+  active: number
+}
+export interface AdminSummaryOrders {
+  total: number
+  today: number
+  paid: number
+  completed: number
+  cancelled: number
+}
+export interface AdminSummaryInfluencers {
+  total: number
+  active: number
+}
+export interface AdminSummaryCoupons {
+  total: number
+  active: number
+}
+export interface AdminSummaryReturns {
+  requested: number
+  completed: number
+}
+export interface AdminSummaryWithdrawals {
+  pending: number
+  paid: number
+}
+export interface AdminSummarySubscriptions {
+  total: number
+  active: number
+}
 export interface AdminSummary {
   users: AdminSummaryUsers
+  stores: AdminSummaryStores
+  products: AdminSummaryProducts
+  orders: AdminSummaryOrders
+  revenue_minor: number
+  influencers: AdminSummaryInfluencers
+  coupons: AdminSummaryCoupons
+  returns: AdminSummaryReturns
+  withdrawals: AdminSummaryWithdrawals
+  subscriptions: AdminSummarySubscriptions
   audit: { total: number; today: number }
   moderation: { open_reports: number; resolved: number }
   feature_flags: { total: number; enabled: number }
@@ -36,6 +82,27 @@ export interface AdminSetting {
   value: unknown
   group: string
   is_public: boolean
+}
+
+/**
+ * هوية المنصة (صور + نصوص) — من `GET /api/v1/admin/site-branding`.
+ * الصور كروابط مطلقة (null إن لم تُرفَع بعد)، والنصوص null تعني
+ * «استخدم النص الافتراضي في الواجهة».
+ */
+export interface SiteBranding {
+  logo_url: string | null
+  hero_background_url: string | null
+  deals_banner_url: string | null
+  cta_store_image_url: string | null
+  cta_marketer_image_url: string | null
+  deals_title: string | null
+  deals_subtitle: string | null
+  cta_store_title: string | null
+  cta_store_subtitle: string | null
+  cta_store_action: string | null
+  cta_marketer_title: string | null
+  cta_marketer_subtitle: string | null
+  cta_marketer_action: string | null
 }
 
 export interface AdminSettingPayload {

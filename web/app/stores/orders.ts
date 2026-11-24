@@ -152,6 +152,13 @@ async function transitionSubOrder(
     return res.data
   }
 
+  async function reorderOrder(id: number | string): Promise<{ added: any[]; skipped: any[] }> {
+    const res = await api<{ data: { added: any[]; skipped: any[] } }>(`/api/v1/account/orders/${id}/reorder`, {
+      method: 'POST',
+    })
+    return res.data
+  }
+
   return {
     customerOrders,
     customerMeta,
@@ -177,5 +184,6 @@ async function transitionSubOrder(
     cancelOrder,
     completeOrder,
     disputeOrder,
+    reorderOrder,
   }
 })

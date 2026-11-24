@@ -59,7 +59,7 @@ test('transitioning a sub order to paid stamps the parent paid_at once', functio
     OrderStatusMachine::transition($sub, OrderStatus::Processing);
     $order->refresh();
 
-    expect($order->paid_at)->toBe($first);
+    expect($order->paid_at?->toIso8601String())->toBe($first?->toIso8601String());
 });
 
 test('transitioning to delivered stamps the parent delivered_at once', function () {
@@ -78,7 +78,7 @@ test('transitioning to delivered stamps the parent delivered_at once', function 
     OrderStatusMachine::transition($sub, OrderStatus::Completed);
     $order->refresh();
 
-    expect($order->delivered_at)->toBe($first);
+    expect($order->delivered_at?->toIso8601String())->toBe($first?->toIso8601String());
 });
 
 test('cod orders collect payment at delivery when the paid status was skipped', function () {

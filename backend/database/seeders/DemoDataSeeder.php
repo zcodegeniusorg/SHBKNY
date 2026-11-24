@@ -81,7 +81,7 @@ final class DemoDataSeeder extends Seeder
             config(['mail.default' => 'array']);
             Carbon::setTestNow($today->copy()->subDays(60));
             $admin = $this->createUser($catalog['admin_name'], 'admin@shbkny.com', 0);
-            app(AdminUpdateUserAction::class)->run($admin, ['roles' => ['super_admin']]);
+            app(AdminUpdateUserAction::class)->run($admin, ['roles' => ['admin']]);
             $customers = [];
             foreach ($catalog['customers'] as $index => $name) {
                 $customer = $this->createUser($name, 'customer'.($index + 1).'@shbkny.demo', $index + 7);
@@ -266,10 +266,15 @@ final class DemoDataSeeder extends Seeder
             }
             // Idempotency-Key is enforced by HTTP middleware, not an argument to this Action.
             // The empty-products guard makes this console operation deliberately single-use.
+            //
+            // S3: الطلبات النموذجية COD — يُحصَّل الدفع عند التسليم (لا بوابة
+            // محاكاة في البذر)، ويُدفع الفرع يدويًا عند الخطوة Paid (آلة الحالات
+            // تربط COD بالتحصيل عند Delivered/Completed، فتخطيها هنا مقصود
+            // لضبط التاريخ).
             $order = app(PlaceOrderAction::class)->execute($customer, [
                 'address_id' => $customer->addresses()->firstOrFail()->id,
-                'payment_method' => 'card', 'notes' => $catalog['order_note'],
-            ]);
+                'payment_method' => 'cod', 'notes' => $catalog['order_note'],
+            ])->order;
             AuditService::log('order.placed', $order, [], [
                 'order_number' => $order->order_number, 'total_minor' => (int) $order->total_minor,
             ], 'checkout');
@@ -286,6 +291,22 @@ final class DemoDataSeeder extends Seeder
                 Carbon::setTestNow($placedAt->copy()->addHours(($stepIndex + 1) * 12));
                 DB::transaction(function () use ($order, $status, $customer, $catalog): void {
                     foreach ($order->subOrders()->get() as $subOrder) {
+                        if ($status === OrderStatus::Paid) {
+                            /* دفع يدوي (نموذجي): payment_status فقط — التسوية تُقفل عبر مفتاح الفرع. */
+                            /* دفع يدوي (نموذجي): فرعان (status + payment_status) —
+                               التسوية تٌقفل بعدها يدويًا بمفتاح الفرع. */
+                            $subOrder->forceFill([
+                                'status' => OrderStatus::Paid,
+                                'payment_status' => \App\Support\Commerce\PaymentStatus::Paid,
+                                'paid_at' => now(),
+                            ])->save();
+
+                            /* التسوية idempotent عبر مفتاح الفرع — تتكرر بأمان. */
+                            \App\Domain\Finance\Services\LedgerService::settleSubOrder($subOrder, $customer);
+
+                            continue;
+                        }
+
                         $actor = in_array($status, [OrderStatus::Completed, OrderStatus::Cancelled, OrderStatus::Disputed], true)
                             ? $customer : $subOrder->store->owner;
                         OrderStatusMachine::transition($subOrder, $status, $catalog['transition_notes'][$status->value], $actor);

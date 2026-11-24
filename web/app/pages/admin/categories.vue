@@ -251,7 +251,8 @@ const rows = computed<CategoryRow[]>(() => {
   const q = filter.value.trim().toLowerCase()
   const out: CategoryRow[] = []
 
-  const walk = (nodes: AdminCategoryNode[], depth: number): void => {
+  const walk = (nodes: AdminCategoryNode[] | null | undefined, depth: number): void => {
+    if (!Array.isArray(nodes)) return
     for (const node of nodes) {
       if (!q || node.category.name.toLowerCase().includes(q) || node.category.slug.toLowerCase().includes(q)) {
         out.push({ node, depth })
@@ -269,7 +270,8 @@ function parentLabel(row: CategoryRow): string {
 return findName(tree.value, row.node.category.parent_id) ?? '—'
   }
 
-function findName(nodes: AdminCategoryNode[], id: number): string | null {
+function findName(nodes: AdminCategoryNode[] | null | undefined, id: number): string | null {
+  if (!Array.isArray(nodes)) return null
   for (const node of nodes) {
     if (node.category.id === id) return node.category.name
     const hit = findName(node.children, id)

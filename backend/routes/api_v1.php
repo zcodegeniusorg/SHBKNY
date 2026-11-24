@@ -10,6 +10,10 @@ use App\Domain\Content\Http\Controllers\HomeController;
 use App\Domain\Content\Http\Controllers\LegalPageController;
 use App\Domain\Content\Http\Controllers\MerchantBannerController;
 use App\Domain\Content\Http\Controllers\MerchantPromoStripController;
+use App\Domain\Content\Http\Controllers\PublicSettingsController;
+use App\Domain\Content\Http\Controllers\ServicesController;
+use App\Domain\Finance\Http\Controllers\FinanceController;
+use App\Domain\Finance\Http\Controllers\WalletController;
 use App\Domain\Identity\Http\Controllers\AuthController;
 use App\Domain\Identity\Http\Controllers\ContactController;
 use App\Domain\Identity\Http\Controllers\PasswordController;
@@ -23,6 +27,7 @@ use App\Domain\Influencers\Http\Controllers\PublicInfluencerCampaignController;
 use App\Domain\Influencers\Http\Controllers\PublicInfluencerController;
 use App\Domain\Influencers\Http\Controllers\TrackingController;
 use App\Domain\Moderation\Http\Controllers\ReportController;
+use App\Domain\Payments\Http\Controllers\PaymentWebhookController;
 use App\Domain\Products\Http\Controllers\ProductController;
 use App\Domain\Products\Http\Controllers\ProductReviewController;
 use App\Domain\Products\Http\Controllers\StoreProductController;
@@ -45,6 +50,20 @@ Route::get('legal-pages', [LegalPageController::class, 'index'])->name('legal-pa
 Route::get('legal-pages/{key}', [LegalPageController::class, 'show'])->name('legal-pages.show');
 
 Route::get('home', [HomeController::class, 'index'])->name('home.index');
+
+Route::middleware('throttle:public')->get('services', [ServicesController::class, 'index'])->name('services.index');
+
+Route::get('settings', [PublicSettingsController::class, 'index'])->name('settings.public');
+
+/* S10 — باقات المتاجر (التعريفات من DB). */
+Route::get('packages', [\App\Domain\Packages\Http\Controllers\PublicPackageController::class, 'index'])->name('packages.index');
+
+/* -------------------------------------------------------------------------
+ * S3 — Webhook بوابة الدفع (سرية) — توقيع HMAC إلزامي، لا مصادقة عادية.
+ * ------------------------------------------------------------------------ */
+
+Route::post('payments/webhooks/{gateway}', [PaymentWebhookController::class, 'handle'])
+    ->name('payments.webhook');
 
 /* -------------------------------------------------------------------------
  * Analytics events (scope 1.10) — public collector, rate-limited, async job.
@@ -255,6 +274,9 @@ Route::middleware('auth:sanctum')->group(function () {
         ->name('account.influencer.commissions.index');
 
     Route::get('account/cart', [CartController::class, 'show'])->name('account.cart.show');
+    Route::get('account/cart/coupon/preview', [CartController::class, 'previewCoupon'])->name('account.cart.coupon.preview');
+    Route::post('account/cart/coupon', [CartController::class, 'applyCoupon'])->middleware('idempotency')->name('account.cart.coupon.apply');
+    Route::delete('account/cart/coupon', [CartController::class, 'removeCoupon'])->middleware('idempotency')->name('account.cart.coupon.remove');
     Route::get('account/cart/count', [CartController::class, 'count'])->name('account.cart.count');
     Route::post('account/cart/items', [CartController::class, 'add'])->middleware('idempotency')->name('account.cart.items.store');
     Route::put('account/cart/items/{item}', [CartController::class, 'updateQuantity'])->middleware('idempotency')->name('account.cart.items.update');
@@ -264,15 +286,68 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('account/orders', [OrderController::class, 'store'])->middleware('idempotency:required')->name('account.orders.store');
     Route::get('account/orders', [OrderController::class, 'index'])->name('account.orders.index');
     Route::get('account/orders/{order}', [OrderController::class, 'show'])->name('account.orders.show');
+    Route::post('account/orders/{order}/reorder', [OrderController::class, 'reorder'])->name('account.orders.reorder');
     Route::post('account/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware('idempotency')->name('account.orders.cancel');
     Route::post('account/orders/{order}/complete', [OrderController::class, 'complete'])->middleware('idempotency')->name('account.orders.complete');
     Route::post('account/orders/{order}/dispute', [OrderController::class, 'dispute'])->middleware('idempotency')->name('account.orders.dispute');
+
+    /* Finance (S1) — wallet & ledger view + withdrawal requests. */
+    Route::get('account/wallet', [WalletController::class, 'show'])->name('account.wallet.show');
+    Route::get('account/wallet/transactions', [WalletController::class, 'transactions'])->name('account.wallet.transactions');
+
+    Route::get('account/finance/store', [FinanceController::class, 'storeFinance'])->name('account.finance.store');
+    Route::get('account/finance/store/transactions', [FinanceController::class, 'storeTransactions'])->name('account.finance.store.transactions');
+    Route::get('account/finance/influencer', [FinanceController::class, 'influencerFinance'])->name('account.finance.influencer');
+    Route::get('account/finance/influencer/transactions', [FinanceController::class, 'influencerTransactions'])->name('account.finance.influencer.transactions');
+    Route::post('account/finance/store/{store}/withdrawals', [FinanceController::class, 'requestStoreWithdrawal'])->middleware('idempotency')->name('account.finance.store.withdrawals.store');
+    Route::post('account/finance/influencer/withdrawals', [FinanceController::class, 'requestInfluencerWithdrawal'])->middleware('idempotency')->name('account.finance.influencer.withdrawals.store');
 
     Route::get('account/store/orders', [MerchantOrderController::class, 'index'])->name('account.store.orders.index');
     Route::get('account/store/orders/{sub_order}', [MerchantOrderController::class, 'show'])->name('account.store.orders.show');
     Route::post('account/store/orders/{sub_order}/transition', [MerchantOrderController::class, 'transition'])
         ->middleware('idempotency')
         ->name('account.store.orders.transition');
+
+    /* S4 — الفواتير (عميل + تاجر). */
+    Route::get('account/invoices', [\App\Domain\Billing\Http\Controllers\InvoiceController::class, 'index'])->name('account.invoices.index');
+    Route::get('account/invoices/{invoice}', [\App\Domain\Billing\Http\Controllers\InvoiceController::class, 'show'])->name('account.invoices.show');
+    Route::get('account/invoices/{invoice}/pdf', [\App\Domain\Billing\Http\Controllers\InvoiceController::class, 'pdf'])->name('account.invoices.pdf');
+    Route::get('account/credit-notes', [\App\Domain\Billing\Http\Controllers\InvoiceController::class, 'creditNotes'])->name('account.credit-notes.index');
+    Route::get('account/credit-notes/{credit_note}/pdf', [\App\Domain\Billing\Http\Controllers\InvoiceController::class, 'creditNotePdf'])->name('account.credit-notes.pdf');
+
+    /* S9 — نقاط الولاء. */
+    Route::get('account/loyalty', [\App\Domain\Loyalty\Http\Controllers\LoyaltyController::class, 'show'])->name('account.loyalty.show');
+
+    /* S10 — اشتراكات الباقات (تاجر). */
+    Route::get('account/subscriptions', [\App\Domain\Packages\Http\Controllers\SubscriptionController::class, 'index'])->name('account.subscriptions.index');
+    Route::post('account/subscriptions', [\App\Domain\Packages\Http\Controllers\SubscriptionController::class, 'subscribe'])->middleware('idempotency')->name('account.subscriptions.subscribe');
+    Route::post('account/subscriptions/{subscription}/change', [\App\Domain\Packages\Http\Controllers\SubscriptionController::class, 'change'])->middleware('idempotency')->name('account.subscriptions.change');
+    Route::post('account/subscriptions/{subscription}/cancel', [\App\Domain\Packages\Http\Controllers\SubscriptionController::class, 'cancel'])->middleware('idempotency')->name('account.subscriptions.cancel');
+    Route::get('account/subscription-invoices', [\App\Domain\Packages\Http\Controllers\SubscriptionController::class, 'invoices'])->name('account.subscription-invoices.index');
+
+    /* S5 — المرتجعات (عميل). */
+    Route::get('account/returns', [\App\Domain\Returns\Http\Controllers\ReturnController::class, 'index'])->name('account.returns.index');
+    Route::post('account/returns', [\App\Domain\Returns\Http\Controllers\ReturnController::class, 'store'])->middleware('idempotency')->name('account.returns.store');
+    Route::get('account/returns/{return_request}', [\App\Domain\Returns\Http\Controllers\ReturnController::class, 'show'])->name('account.returns.show');
+
+    /* S8 — الإشعارات. */
+    Route::get('account/notifications', [\App\Domain\Notifications\Http\Controllers\NotificationController::class, 'index'])->name('account.notifications.index');
+    Route::get('account/notifications/unread-count', [\App\Domain\Notifications\Http\Controllers\NotificationController::class, 'unreadCount'])->name('account.notifications.unread');
+    Route::post('account/notifications/{notification}/read', [\App\Domain\Notifications\Http\Controllers\NotificationController::class, 'markRead'])->name('account.notifications.read');
+    Route::post('account/notifications/read-all', [\App\Domain\Notifications\Http\Controllers\NotificationController::class, 'markAllRead'])->name('account.notifications.read-all');
+    Route::get('account/notification-preferences', [\App\Domain\Notifications\Http\Controllers\NotificationController::class, 'preferences'])->name('account.notification-preferences.index');
+    Route::put('account/notification-preferences', [\App\Domain\Notifications\Http\Controllers\NotificationController::class, 'updatePreferences'])->name('account.notification-preferences.update');
+    Route::post('account/returns/{return_request}/cancel', [\App\Domain\Returns\Http\Controllers\ReturnController::class, 'cancel'])->middleware('idempotency')->name('account.returns.cancel');
+
+    Route::get('account/store/invoices', [\App\Domain\Billing\Http\Controllers\MerchantInvoiceController::class, 'index'])->name('account.store.invoices.index');
+    Route::get('account/store/invoices/{invoice}', [\App\Domain\Billing\Http\Controllers\MerchantInvoiceController::class, 'show'])->name('account.store.invoices.show');
+    Route::get('account/store/invoices/{invoice}/pdf', [\App\Domain\Billing\Http\Controllers\MerchantInvoiceController::class, 'pdf'])->name('account.store.invoices.pdf');
+
+    /* S5 — المرتجعات (تاجر). */
+    Route::get('account/store/returns', [\App\Domain\Returns\Http\Controllers\MerchantReturnController::class, 'index'])->name('account.store.returns.index');
+    Route::get('account/store/returns/{return_request}', [\App\Domain\Returns\Http\Controllers\MerchantReturnController::class, 'show'])->name('account.store.returns.show');
+    Route::post('account/store/returns/{return_request}/approve', [\App\Domain\Returns\Http\Controllers\MerchantReturnController::class, 'approve'])->middleware('idempotency')->name('account.store.returns.approve');
+    Route::post('account/store/returns/{return_request}/reject', [\App\Domain\Returns\Http\Controllers\MerchantReturnController::class, 'reject'])->middleware('idempotency')->name('account.store.returns.reject');
 
     Route::get('roles', [RoleController::class, 'index'])
         ->middleware('permission:roles.view,sanctum')

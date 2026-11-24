@@ -1,4 +1,4 @@
-import type { Product } from '~/types/products'
+import type { Product, ProductVariant } from '~/types/products'
 import type { InfluencerCardRef } from '~/types/influencer'
 
 /**
@@ -21,6 +21,8 @@ export function productFromBrief(input: {
   currency?: string
   created_at?: string | null
   promoters?: InfluencerCardRef[] | null
+  /** تركيبات مختصرة من الموارد العامة (إضافة سريعة من البطاقة). */
+  variants?: Array<{ id: number; is_active: boolean; stock: number; price_minor: number; has_stock: boolean }> | null
 }): Product {
   return {
     public_id: input.public_id ?? '',
@@ -57,7 +59,8 @@ export function productFromBrief(input: {
     category_id: null,
     category: null,
     categories: [],
-    variants: [],
+    // العقدتان متوافقتان (عقدة ProductVariant هي فرعية من عقدة resource الممتدّة).
+    variants: (input.variants ?? []) as ProductVariant[],
     images: [],
     videos: [],
     promoters: input.promoters ?? [],

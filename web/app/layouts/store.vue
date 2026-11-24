@@ -24,6 +24,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import TheFooter from '~/components/feature/TheFooter.vue'
+import CartDrawer from '~/components/feature/CartDrawer.vue'
 import { useCartStore } from '~/stores/cart'
 const cartStore = useCartStore()
 </script>

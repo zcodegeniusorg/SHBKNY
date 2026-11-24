@@ -9,6 +9,7 @@ import type {
   LegalPage,
   LegalPagePayload,
   PaginatedEnvelope,
+  SiteBranding,
   UpdateMeta,
 } from '~/types/admin'
 import type { ApiEnvelope } from '~/types/auth'
@@ -50,6 +51,10 @@ export const useAdminStore = defineStore('admin', () => {
   const auditLoading = ref(false)
   const auditError = ref('')
   const auditFilters = ref<AuditFilters>({})
+
+  const branding = ref<SiteBranding | null>(null)
+  const brandingLoading = ref(false)
+  const brandingError = ref('')
 
   async function fetchSummary(): Promise<AdminSummary> {
     summaryLoading.value = true
@@ -188,6 +193,89 @@ export const useAdminStore = defineStore('admin', () => {
     auditFilters.value = next
   }
 
+  function toFormData(payload: Record<string, unknown>): FormData | null {
+    const values = Object.entries(payload)
+    const hasFile = values.some(([, v]) => v instanceof File)
+
+    if (!hasFile) {
+      return null
+    }
+
+    const fd = new FormData()
+    for (const [key, value] of values) {
+      if (value === undefined || value === null) {
+        continue
+      }
+      fd.append(key, value instanceof File ? value : String(value))
+    }
+
+    return fd
+  }
+
+  /**
+   * تعديل بانرات صفحة متجر (عروض/هدية) من لوحة الأدمن — نفس سلوك لوحة التاجر
+   * لكن عبر المسار الإداري `PATCH /admin/stores/{id}/banners`.
+   */
+  async function updateStoreBanners(
+    storeId: number,
+    payload: Record<string, unknown>,
+  ): Promise<ApiEnvelope<Record<string, unknown>>> {
+    const fd = toFormData(payload)
+    let body: object = payload
+    let method = 'PATCH'
+    if (fd) {
+      // PHP لا يقرأ multipart مع PATCH — نرسل POST مع _method=PATCH.
+      fd.append('_method', 'PATCH')
+      body = fd
+      method = 'POST'
+    }
+
+    return api<ApiEnvelope<Record<string, unknown>>>(`/api/v1/admin/stores/${storeId}/banners`, {
+      method,
+      headers: authHeaders(),
+      body,
+    })
+  }
+
+  /** جلب هوية المنصة الحالية (صور ونصوص) من `GET /admin/site-branding`. */
+  async function fetchBranding(): Promise<SiteBranding> {
+    brandingLoading.value = true
+    brandingError.value = ''
+    try {
+      const res = await api<ApiEnvelope<SiteBranding>>('/api/v1/admin/site-branding', { headers: authHeaders() })
+      branding.value = res.data
+      return res.data
+    } catch (error) {
+      brandingError.value = (error as Error).message
+      throw error
+    } finally {
+      brandingLoading.value = false
+    }
+  }
+
+  /**
+   * تحديث هوية المنصة — الصور ترفع مع FormData (POST + `_method=PUT`
+   * لأن PHP لا يقرأ multipart مع PUT)، والنصوص تُرسل JSON عاديًا.
+   */
+  async function updateSiteBranding(payload: Record<string, unknown>): Promise<SiteBranding> {
+    const fd = toFormData(payload)
+    let body: object = payload
+    let method = 'PUT'
+    if (fd) {
+      fd.append('_method', 'PUT')
+      body = fd
+      method = 'POST'
+    }
+
+    const res = await api<ApiEnvelope<SiteBranding>>('/api/v1/admin/site-branding', {
+      method,
+      headers: authHeaders(),
+      body,
+    })
+    branding.value = res.data
+    return res.data
+  }
+
   return {
     summary,
     summaryLoading,
@@ -209,6 +297,11 @@ export const useAdminStore = defineStore('admin', () => {
     auditLoading,
     auditError,
     auditFilters,
+    branding,
+    brandingLoading,
+    brandingError,
+    fetchBranding,
+    updateSiteBranding,
     fetchSummary,
     fetchSettings,
     saveSettings,
@@ -218,5 +311,6 @@ export const useAdminStore = defineStore('admin', () => {
     saveLegalPages,
     fetchAuditLogs,
     setAuditFilters,
+    updateStoreBanners,
   }
 })

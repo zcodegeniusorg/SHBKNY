@@ -137,6 +137,7 @@ const props = withDefaults(
 
 const cartStore = useCartStore()
 const assetUrl = useAssetUrl()
+const router = useRouter()
 const imageSrc = computed(() => assetUrl(props.product.main_image))
 const isOutOfStock = computed(() => (props.product.stock ?? 1) === 0)
 const adding = ref(false)
@@ -145,13 +146,37 @@ const productHref = computed(() =>
   props.product.public_id ? `/products/${props.product.public_id}` : '',
 )
 
+/**
+ * أرخص تركيبة نشطة بها مخزون — تُضاف فورًا من البطاقة (متجر/أقسام/رئيسية).
+ * الخادم يُرجع `variants` المختصرة من الموارد العامة؛ إن لم تكن محمَّلة
+ * (مصدر قديم مثل المفضلة) نعود إلى السلوك الآمن: فتح صفحة المنتج.
+ */
+const purchasableVariant = computed(() => {
+  const options = (props.product.variants ?? []).filter(
+    (v) => v.is_active && (v.has_stock || v.stock > 0),
+  )
+  if (options.length === 0) return null
+  return options.reduce((best, v) => (v.price_minor < best.price_minor ? v : best))
+})
+
 async function addToCart(): Promise<void> {
   if (isOutOfStock.value || adding.value) return
   adding.value = true
   try {
-    await cartStore.add({ productId: props.product.id })
+    if (purchasableVariant.value) {
+      await cartStore.add({
+        productId: props.product.id,
+        variantId: purchasableVariant.value.id,
+      })
+    } else if (!props.product.public_id) {
+      cartStore.flash('هذا المنتج غير متوفّر حاليًا.', 'error')
+    } else {
+      // منتج له تركيبات (أو بلا بيانات تركيبات) — يُختر من صفحته.
+      cartStore.flash('اختر الخيار (مقاس/لون) من صفحة المنتج أولًا.')
+      await router.push(productHref.value)
+    }
   } catch {
-    /* رسالة الخطأ تظهر عبر شريط التنبيه */
+    /* رسالة الخطأ الدقيقة تظهر عبر شريط التنبيه */
   } finally {
     adding.value = false
   }

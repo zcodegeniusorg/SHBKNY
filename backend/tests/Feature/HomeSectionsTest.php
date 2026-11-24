@@ -37,7 +37,7 @@ test('home categories include image URLs and a null image fallback', function ()
 function homeAdmin(): User
 {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     return $admin;
 }

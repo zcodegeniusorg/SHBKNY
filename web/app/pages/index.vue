@@ -16,13 +16,13 @@
     />
 
     <!-- ══ 3) شريط التصنيفات ══ -->
-    <VContainer :max-width="'var(--shk-container-max-width)'" class="px-4">
+    <div class="shk-page home-cat-strip-wrap">
       <HomeCategoryStrip
         :categories="quickCategories"
         :title="categoriesTitle"
         :subtitle="categoriesSubtitle"
       />
-    </VContainer>
+    </div>
 
     <!-- ══ 4) بطاقتا الدعوة ══ -->
     <HomeCtaCards />
@@ -40,36 +40,30 @@
     />
 
     <!-- ══ 7) الأقسام الديناميكية (من /api/v1/home) ══ -->
-    <section v-if="pending && !sections.length" class="section-block">
-      <VContainer :max-width="'var(--shk-container-max-width)'">
-        <div v-for="n in 3" :key="n" class="section-block">
-          <BaseSkeleton type="list" :lines="1" />
-          <div class="d-flex flex-wrap gap-3">
-            <BaseSkeleton v-for="m in 4" :key="m" type="card" class="skeleton-item" />
-          </div>
+    <section v-if="pending && !sections.length" class="section-block shk-page">
+      <div v-for="n in 3" :key="n" class="section-block">
+        <BaseSkeleton type="list" :lines="1" />
+        <div class="d-flex flex-wrap gap-3">
+          <BaseSkeleton v-for="m in 4" :key="m" type="card" class="skeleton-item" />
         </div>
-      </VContainer>
+      </div>
     </section>
 
-    <section v-else-if="error" class="section-block">
-      <VContainer :max-width="'var(--shk-container-max-width)'">
-        <BaseErrorState
-          :code="errorCode"
-          :title="'تعذّر تحميل الصفحة الرئيسية'"
-          :description="errorMessage"
-          @retry="refresh"
-        />
-      </VContainer>
+    <section v-else-if="error" class="section-block shk-page">
+      <BaseErrorState
+        :code="errorCode"
+        :title="'تعذّر تحميل الصفحة الرئيسية'"
+        :description="errorMessage"
+        @retry="refresh"
+      />
     </section>
 
-    <section v-else-if="!sections.length" class="section-block">
-      <VContainer :max-width="'var(--shk-container-max-width)'">
-        <BaseEmptyState
-          icon="mdi-view-dashboard-outline"
-          title="لا توجد أقسام بعد"
-          text="ستظهر أقسام الصفحة الرئيسية هنا بمجرد إعدادها من لوحة الإدارة."
-        />
-      </VContainer>
+    <section v-else-if="!sections.length" class="section-block shk-page">
+      <BaseEmptyState
+        icon="mdi-view-dashboard-outline"
+        title="لا توجد أقسام بعد"
+        text="ستظهر أقسام الصفحة الرئيسية هنا بمجرد إعدادها من لوحة الإدارة."
+      />
     </section>
 
     <template v-else>
@@ -152,7 +146,7 @@
     />
 
     <!-- ══ 9) بانر عروض اليوم ══ -->
-    <HomeDealsBanner :title="dealsTitle" :subtitle="dealsSubtitle" />
+    <HomeDealsBanner :title="dealsTitle" :subtitle="dealsSubtitle" :image="dealsBannerImage" />
   </div>
 </template>
 
@@ -246,8 +240,16 @@ const featuredStores = computed(() =>
     .filter((store): store is NonNullable<typeof store> => Boolean(store?.slug)),
 )
 
-const dealsTitle = computed(() => dealsSection.value?.title?.trim() || 'عروض اليوم')
-const dealsSubtitle = computed(() => sectionSubtitleOf(dealsSection.value))
+// نصوص بانر العروض: عنوان القسم من `/home` أولًا، ثم الإعدادات العامة
+// المُدارة من «الصور والهوية»، ثم الافتراضي الثابت.
+const publicSettings = usePublicSettings()
+const dealsTitle = computed(
+  () => dealsSection.value?.title?.trim() || publicSettings.str('site.deals_title') || 'عروض اليوم',
+)
+const dealsSubtitle = computed(
+  () => sectionSubtitleOf(dealsSection.value) || publicSettings.str('site.deals_subtitle') || 'تخفيضات حصرية لفترة محدودة',
+)
+const dealsBannerImage = computed(() => publicSettings.str('site.deals_banner_url'))
 const bestSellersTitle = computed(() => bestSellersSection.value?.title?.trim() || 'الأكثر مبيعًا')
 const featuredStoresTitle = computed(() => featuredStoresSection.value?.title?.trim() || 'المتاجر الموثوقة')
 const newArrivalsSubtitle = computed(() => sectionSubtitleOf(newArrivalsSection.value) || 'أحدث المنتجات على المنصة')
@@ -361,8 +363,8 @@ function sectionMoreLink(type: HomeSectionType): string | undefined {
 }
 
 .section-block {
-  padding-top: var(--shk-space-4xl);
-  padding-bottom: var(--shk-space-4xl);
+  padding-top: 1rem;
+  padding-bottom: 1rem;
 }
 
 .section-block > *:first-child {
@@ -383,5 +385,7 @@ function sectionMoreLink(type: HomeSectionType): string | undefined {
 }
 
 .skeleton-item { flex: 1 1 200px; }
-.gap-3 { gap: var(--shk-space-md); }
+
+/* شريط التصنيفات أعلى قليلاً من سائر الأقسام ليشمّر بعد الـHero مباشرة. */
+.home-cat-strip-wrap { padding-top: 1.1rem; padding-bottom: 0.4rem; }
 </style>

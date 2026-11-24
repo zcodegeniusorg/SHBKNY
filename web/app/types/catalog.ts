@@ -47,10 +47,19 @@ export interface CatalogProduct {
   name: string
   slug: string
   price: number
+  price_minor?: number
+  price_prev_minor?: number | null
+  discount_percent?: number | null
+  currency?: string | null
+  main_image?: string | null
+  rating?: number | null
+  reviews_count?: number | null
   stock: number
-  store?: { id: number; name: string; slug: string } | null
+  store?: { id: number; name: string; slug: string; currency?: string } | null
   brand?: { id: number; name: string } | null
   created_at: string | null
+  /** تركيبات مختصرة لـ«إضافة سريعة» من البطاقة (تُحمَّل مع موارد المقطع العامة). */
+  variants?: Array<{ id: number; is_active: boolean; stock: number; price_minor: number; has_stock: boolean }> | null
 }
 
 export type SearchType = 'all' | 'products' | 'stores' | 'categories' | 'brands'

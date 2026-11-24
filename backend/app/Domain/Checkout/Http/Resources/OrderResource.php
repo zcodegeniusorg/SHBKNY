@@ -27,9 +27,18 @@ class OrderResource extends JsonResource
             'shipping_fee_minor' => (int) $this->shipping_fee_minor,
             'discount' => Money::toMajor((int) $this->discount_minor),
             'discount_minor' => (int) $this->discount_minor,
+            'loyalty_points_redeemed' => (int) ($this->loyalty_points_redeemed ?? 0),
+            'loyalty_discount_minor' => (int) ($this->loyalty_discount_minor ?? 0),
             'total' => Money::toMajor((int) $this->total_minor),
             'total_minor' => (int) $this->total_minor,
+            /* S2 — كوبون الطلب (لقطة عند الشراء) + تفصيل توزيع الخصم للمتاجر. */
+            'coupon_id' => $this->coupon_id,
+            'coupon_code' => $this->coupon_code,
+            'coupon_discount_minor' => (int) ($this->coupon_discount_minor ?? 0),
+            'discount_breakdown' => $this->discount_breakdown,
             'shipping_address' => $this->shipping_address,
+            /* S3 — تاريخ اكتمال الدفع عند أول احتساب. */
+            'paid_at' => $this->paid_at?->toIso8601String(),
             'notes' => $this->notes,
             'sub_orders' => SubOrderResource::collection($this->whenLoaded('subOrders')),
             /* السجل الكامل (صفوف الأب + كل الطلبات الفرعية) — يتطلب تحميل subOrders.store.members لاشتقاق دور التاجر. */

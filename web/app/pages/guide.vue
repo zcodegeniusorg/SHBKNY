@@ -69,7 +69,7 @@
                 <VIcon color="info">mdi-shield-crown</VIcon>
                 <h3 class="font-weight-bold">الإدارة</h3>
               </div>
-              <p class="text-body-2 text-slate-600 mb-3">دور <code>super_admin</code> — يُمنح داخليًا للفريق.</p>
+              <p class="text-body-2 text-slate-600 mb-3">دور <code>admin</code> — يُمنح داخليًا للفريق.</p>
               <ul class="guide-list">
                 <li>لوحة تحكم كاملة من <code>/admin</code></li>
                 <li>إدارة المستخدمين والأدوار والصلاحيات</li>
@@ -298,8 +298,12 @@
               <h3 class="font-weight-bold mb-2">طرق الدفع</h3>
               <ul class="guide-list">
                 <li><strong>بطاقة عند الاستلام (COD)</strong>: يُحصَّل الدفع عند التسليم</li>
-                <li><strong>بطاقة إلكترونية</strong>: دفع فوري</li>
+                <li><strong>بطاقة إلكترونية</strong>: دفع فوري عبر بوابة الدفع (محاكاة حاليًا)</li>
+                <li><strong>محفظة شبكني</strong>: خصم فوري من رصيد المحفظة</li>
               </ul>
+              <p class="text-caption text-slate-600 mt-2">
+                عند فشل الدفع يُلغى الطلب الفرعي ويُعاد مخزونه تلقائيًا؛ ويبقى الطلب الملغى في سجلك مع سبب الفشل.
+              </p>
             </BaseCard>
           </VCol>
           <VCol cols="12" md="6">
@@ -704,7 +708,7 @@
           </VExpansionPanel>
           <VExpansionPanel title="كيف أصل للوحة الإدارة؟">
             <VExpansionPanelText>
-              من قائمة المستخدم أو مباشرة <code>/admin</code>. يجب أن تملك الدور <code>super_admin</code>. الأدمن يمكنه إنشاء متجر لأي مستخدم.
+              من قائمة المستخدم أو مباشرة <code>/admin</code>. يجب أن تملك الدور <code>admin</code>. الأدمن يمكنه إنشاء متجر لأي مستخدم.
             </VExpansionPanelText>
           </VExpansionPanel>
           <VExpansionPanel title="أين أبحث عن منتج؟">

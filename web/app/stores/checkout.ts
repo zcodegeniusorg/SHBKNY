@@ -38,6 +38,8 @@ export const useCheckoutStore = defineStore('checkout', () => {
       const err = mapFetchError(e)
       if (err.code === 'insufficient_stock') {
         error.value = 'تغيّر المخزون أثناء المعالجة — راجع سلة التسوق وأعد المحاولة.'
+      } else if (err.code === 'payment_failed') {
+        error.value = 'تعذّر إتمام الدفع — تحقّق من رصيد المحفظة أو وسيلة الدفع وأعد المحاولة.'
       } else {
         error.value = err.message
       }

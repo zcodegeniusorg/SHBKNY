@@ -51,7 +51,35 @@ test('rating must be between 1 and 5', function () {
 
 test('a user can create, edit and delete their review of a product', function () {
     $user = User::factory()->create();
-    $product = reviewTestProduct(reviewTestStore());
+    $store = reviewTestStore();
+    $product = reviewTestProduct($store);
+
+    // شراء: طلب مدفوع يحتوي المنتج (حتى يُسمح بالتقييم).
+    $order = \App\Models\Order::create([
+        'user_id' => $user->id,
+        'order_number' => 'ORD-'.uniqid(),
+        'status' => 'completed',
+        'payment_status' => 'paid',
+        'shipping_address' => [],
+        'paid_at' => now(),
+    ]);
+    $sub = \App\Models\SubOrder::create([
+        'order_id' => $order->id,
+        'store_id' => $store->id,
+        'status' => 'completed',
+        'payment_status' => 'paid',
+        'total_minor' => $product->price_minor,
+    ]);
+    \App\Models\OrderItem::create([
+        'order_id' => $order->id,
+        'sub_order_id' => $sub->id,
+        'store_id' => $store->id,
+        'product_id' => $product->id,
+        'product_name' => $product->name,
+        'unit_price_minor' => $product->price_minor,
+        'quantity' => 1,
+        'line_total_minor' => $product->price_minor,
+    ]);
 
     $this->actingAs($user)
         ->postJson("/api/v1/products/{$product->public_id}/reviews", ['rating' => 5, 'comment' => 'ممتاز'])

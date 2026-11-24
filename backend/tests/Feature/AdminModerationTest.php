@@ -11,7 +11,7 @@ uses(RefreshDatabase::class);
 function moderationAdmin(): User
 {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     return $admin;
 }
@@ -65,7 +65,7 @@ test('reporting is validated against category and existing entity', function () 
     ])->assertStatus(422);
 });
 
-test('super_admin can list, filter and moderate reports', function () {
+test('admin can list, filter and moderate reports', function () {
     $admin = moderationAdmin();
     $target = User::factory()->create();
 
@@ -126,7 +126,7 @@ test('dashboard summary aggregates live counts', function () {
     $admin = moderationAdmin();
     $admin2 = User::factory()->create();
 
-    expect($admin->hasRole('super_admin'))->toBeTrue();
+    expect($admin->hasRole('admin'))->toBeTrue();
 
     $report = Report::create([
         'user_id' => $admin2->id,

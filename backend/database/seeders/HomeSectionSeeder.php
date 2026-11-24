@@ -23,6 +23,7 @@ final class HomeSectionSeeder extends Seeder
         }
 
         $this->seedFeatureDefaults();
+        $this->seedServiceDefaults();
     }
 
     /**
@@ -87,7 +88,45 @@ final class HomeSectionSeeder extends Seeder
                 'order' => 8,
                 'is_visible' => true,
             ],
+            [
+                'slug' => 'platform-services',
+                'title' => 'خدمات المنصة',
+                'type' => HomeSectionType::Services,
+                'order' => 9,
+                'is_visible' => true,
+            ],
         ];
+    }
+
+    /**
+     * عناصر افتراضية لصفحة الخدمات — نفس منطق مزايا «لماذا شبكني؟»،
+     * تُبذر مرة واحدة إن لم توجد عناصر بعد.
+     */
+    private function seedServiceDefaults(): void
+    {
+        $section = HomeSection::where('slug', 'platform-services')->first();
+
+        if (! $section || $section->items()->exists()) {
+            return;
+        }
+
+        $services = [
+            ['icon' => 'mdi-store-outline', 'title' => 'افتح متجرك على شبكني', 'text' => 'سجّل متجرك في دقائق واعرض منتجاتك أمام قاعدة مشترين نشطة، مع لوحة تحكم لإدارة المنتجات والطلبات والعروض.', 'cta_label' => 'افتح متجرك الآن', 'link' => '/stores/create'],
+            ['icon' => 'mdi-bullhorn-outline', 'title' => 'سوّق واربح', 'text' => 'انضم إلى شبكة المسوّقين، شارك روابط التتبع، واكسب عمولات على كل عملية شراء تحيلها للمتاجر.', 'cta_label' => 'انضم كمسوّق', 'link' => '/influencers/join'],
+            ['icon' => 'mdi-shield-lock-outline', 'title' => 'دفع محمي', 'text' => 'وسائل دفع موثوقة وبياناتك مشفّرة بالكامل، مع حماية للمشتري والبندين على طول العملية.'],
+            ['icon' => 'mdi-truck-fast-outline', 'title' => 'توصيل تتبّعه لحظيًا', 'text' => 'تتبع حالة طلبك لحظة بلحظة من المتجر حتى باب منزلك عبر شراكات توصيل محلية موثوقة.'],
+            ['icon' => 'mdi-rotate-left', 'title' => 'استرجاع مرن', 'text' => 'استرجاع واستبدال مرن خلال مدة محددة دون تعقيد، مع رقابة إدارية على الخلافات.'],
+            ['icon' => 'mdi-star-outline', 'title' => 'تقييمات موثوقة', 'text' => 'قيّم متاجرك ومشترياتك لتساعد غيرك، وتظهر فقط للزوار من حسابات محققة.'],
+        ];
+
+        foreach ($services as $index => $service) {
+            $section->items()->create([
+                'type' => 'custom',
+                'entity_id' => null,
+                'order' => $index,
+                'content' => $service,
+            ]);
+        }
     }
 
     private function seedFeatureDefaults(): void

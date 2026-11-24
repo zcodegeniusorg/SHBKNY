@@ -58,7 +58,7 @@ test('a review attempt without permission leaves the status untouched', function
 test('a permitted admin can approve an application', function () {
     $influencer = adminInfluencer();
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     $this->actingAs($admin)
         ->postJson("/api/v1/admin/influencers/{$influencer->public_id}/review", [
@@ -71,7 +71,7 @@ test('a permitted admin can approve an application', function () {
 test('a rejection requires a reason', function () {
     $influencer = adminInfluencer();
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     $this->actingAs($admin)
         ->postJson("/api/v1/admin/influencers/{$influencer->public_id}/review", [
@@ -86,7 +86,7 @@ test('a rejection requires a reason', function () {
 test('an unknown decision is refused without permission checks leaking', function () {
     $influencer = adminInfluencer();
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     $this->actingAs($admin)
         ->postJson("/api/v1/admin/influencers/{$influencer->public_id}/review", [
@@ -105,7 +105,7 @@ test('a guest cannot review', function () {
 
 test('reviewing an unknown influencer returns 404 not 500', function () {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     $this->actingAs($admin)
         ->postJson('/api/v1/admin/influencers/01ARZ3NDEKTSV4RRFFQ69G5FAV/review', [
@@ -131,7 +131,7 @@ test('a role with view only cannot hide a profile either', function () {
 test('hiding a profile without a reason is refused by validation', function () {
     $influencer = adminInfluencer();
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     $this->actingAs($admin)
         ->patchJson("/api/v1/admin/influencers/{$influencer->public_id}", [
@@ -147,7 +147,7 @@ test('the admin list includes hidden profiles', function () {
     ]);
 
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     $this->actingAs($admin)
         ->getJson('/api/v1/admin/influencers')

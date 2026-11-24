@@ -192,6 +192,17 @@ final class HomeService
             'sold_count' => $product->sold_count,
             'views_count' => $product->views_count,
             'promoters' => $promoters,
+            // تركيبات مختصرة «لإضافة سريعة» من أرفف الرئيسية إلى السلة
+            // (نفس عقدة CatalogProductResource::variants).
+            'variants' => $product->relationLoaded('variants')
+                ? $product->variants->sortBy('id')->values()->map(fn ($variant) => [
+                    'id' => $variant->id,
+                    'is_active' => (bool) $variant->is_active,
+                    'stock' => (int) $variant->stock,
+                    'price_minor' => (int) $variant->price_minor,
+                    'has_stock' => $variant->hasStock(),
+                ])->all()
+                : null,
         ];
     }
 
@@ -345,7 +356,7 @@ final class HomeService
         $query = Product::query()
             ->active()
             ->whereHas('store', fn ($q) => $q->where('status', StoreStatus::Active))
-            ->with(['store', 'images', 'promoters.influencer.user']);
+            ->with(['store', 'images', 'promoters.influencer.user', 'variants']);
 
         if ($type === HomeSectionType::Offers) {
             $query

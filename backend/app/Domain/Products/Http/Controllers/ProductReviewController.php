@@ -63,6 +63,20 @@ class ProductReviewController extends Controller
         abort_unless($product->isActive() && $product->store->isActive(), 404);
 
         $userId = $request->user()->id;
+
+        // التقييم مسموح فقط لمن اشترى المنتج (طلب مدفوع).
+        $purchased = \App\Models\OrderItem::query()
+            ->where('product_id', $product->id)
+            ->whereHas('subOrder', function ($q) use ($userId) {
+                $q->where('payment_status', \App\Support\Commerce\PaymentStatus::Paid)
+                    ->whereHas('order', fn ($o) => $o->where('user_id', $userId));
+            })
+            ->exists();
+
+        if (! $purchased) {
+            return ApiResponse::error(\App\Support\Api\ErrorCode::FORBIDDEN, 'يجب شراء المنتج قبل تقييمه.', 403);
+        }
+
         $existed = ProductReview::query()
             ->where('product_id', $product->id)
             ->where('user_id', $userId)
@@ -79,6 +93,20 @@ class ProductReviewController extends Controller
 
         // تقييم جديد يغيّر متوسط المتجر في القوائم المخزّنة (stores.index).
         CacheInvalidated::dispatch([CacheTags::STORES, CacheTags::PRODUCTS]);
+
+        // إشعار تاجر المتجر بتقييم جديد (فقط للتقييمات الجديدة).
+        if (! $existed) {
+            $owner = $product->store?->owner;
+            if ($owner instanceof \App\Models\User) {
+                \App\Support\Notifications\NotificationService::send(
+                    $owner,
+                    \App\Support\Notifications\NotificationType::REVIEW_RECEIVED,
+                    'تقييم جديد',
+                    'حصل منتجك «' . $product->name . '» على تقييم ' . $request->integer('rating') . ' نجوم.',
+                    ['product_id' => $product->id, 'rating' => $request->integer('rating')],
+                );
+            }
+        }
 
         return ApiResponse::success(
             new ProductReviewResource($review->load('user:id,name')),

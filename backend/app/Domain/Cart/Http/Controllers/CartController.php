@@ -2,9 +2,11 @@
 
 namespace App\Domain\Cart\Http\Controllers;
 
+use App\Domain\Cart\Http\Requests\ApplyCartCouponRequest;
 use App\Domain\Cart\Http\Requests\AddCartItemRequest;
 use App\Domain\Cart\Http\Requests\UpdateCartItemRequest;
 use App\Domain\Cart\Http\Resources\CartResource;
+use App\Domain\Cart\Services\CartCouponService;
 use App\Domain\Cart\Services\CartService;
 use App\Http\Controllers\Controller;
 use App\Models\CartItem;
@@ -18,7 +20,10 @@ use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    public function __construct(private readonly CartService $service) {}
+    public function __construct(
+        private readonly CartService $service,
+        private readonly CartCouponService $coupons,
+    ) {}
 
     /**
      * @group Cart
@@ -33,10 +38,12 @@ class CartController extends Controller
     {
         $cart = $this->service->cartFor($request->user());
 
-        return ApiResponse::success(new CartResource($cart->setRelation(
-            'items',
-            $this->service->loadCart($cart),
-        )));
+        return ApiResponse::success(
+            (new CartResource($cart->setRelation(
+                'items',
+                $this->service->loadCart($cart),
+            )))->withCoupon($this->coupons->displayPayload($request->user(), $cart)),
+        );
     }
 
     /**
@@ -56,6 +63,62 @@ class CartController extends Controller
             'items_count' => $cart->items()->sum('quantity'),
             'products_count' => $cart->items()->count(),
         ]);
+    }
+
+    /**
+     * @group Cart
+     *
+     * معاينة كوبون على السلة الحالية (بلا تطبيق) — يعرض قيمة الخصم والشحن المجاني إن وُجد.
+     *
+     * @authenticated
+     *
+     * @queryParam code string required كود الكوبون.
+     *
+     * @response 200 scenario="صالح" {"data":{"coupon":{"code":"WELCOME10","type":"percentage","value":1000,"value_label":"10.00%"},"discount_minor":32000,"discount":"32.000","free_shipping":false,"free_shipping_stores":[]},"meta":{},"errors":[]}
+     * @response 404 scenario="غير موجود" {"data":{},"meta":{},"errors":[{"code":"not_found","message":"الكوبون غير موجود."}]}
+     * @response 422 scenario="غير صالح/لا يسري على السلة"
+     */
+    public function previewCoupon(Request $request): JsonResponse
+    {
+        $code = (string) $request->query('code', '');
+
+        return ApiResponse::success($this->coupons->preview($request->user(), $code));
+    }
+
+    /**
+     * @group Cart
+     *
+     * تطبيق كوبون على السلة — يُطبَّق تلقائيًا عند إتمام الطلب.
+     *
+     * @authenticated
+     *
+     * @bodyParam code string required كود الكوبون.
+     *
+     * @response 200 scenario="طُبِّق" {"data":{"id":1,"items_count":2,"total_minor":288000,"total":"288.000","currency":"KWD","stores":[],"items":[],"coupon":{"code":"WELCOME10","type":"percentage","value":1000,"value_label":"10.00%","discount_minor":32000,"discount":"32.000","invalid":false}},"meta":{},"errors":[]}
+     * @response 404 scenario="كوبون غير موجود"
+     * @response 422 scenario="غير صالح"
+     */
+    public function applyCoupon(ApplyCartCouponRequest $request): JsonResponse
+    {
+        $cart = $this->coupons->apply($request->user(), (string) $request->input('code'));
+
+        return $this->cartResponse($cart, $request->user());
+    }
+
+    /**
+     * @group Cart
+     *
+     * إزالة كوبون السلة المطبَّق.
+     *
+     * @authenticated
+     *
+     * @response 200 scenario="أُزيل" {"data":{"id":1,"items_count":2,"total_minor":320000,"total":"320.000","currency":"KWD","stores":[],"items":[],"coupon":null},"meta":{},"errors":[]}
+     */
+    public function removeCoupon(Request $request): JsonResponse
+    {
+        $cart = $this->coupons->remove($request->user());
+
+        return $this->cartResponse($cart, $request->user());
     }
 
     /**
@@ -106,7 +169,7 @@ class CartController extends Controller
             $request->user(),
         );
 
-        return $this->cartResponse($cart, $event === 'added' ? 201 : 200);
+        return $this->cartResponse($cart, $request->user(), $event === 'added' ? 201 : 200);
     }
 
     /**
@@ -134,7 +197,7 @@ class CartController extends Controller
 
         AuditService::log('cart.item.updated', $item, [], ['quantity' => $item->quantity], 'cart');
 
-        return $this->cartResponse($cart);
+        return $this->cartResponse($cart, $request->user());
     }
 
     /**
@@ -159,7 +222,7 @@ class CartController extends Controller
 
         AuditService::log('cart.item.removed', $item, [], ['product_id' => $item->product_id], 'cart');
 
-        return $this->cartResponse($cart);
+        return $this->cartResponse($cart, $request->user());
     }
 
     /**
@@ -179,14 +242,25 @@ class CartController extends Controller
 
         AuditService::log('cart.cleared', $cart, [], ['items_count' => 0], 'cart');
 
-        return ApiResponse::success(new CartResource($cart->setRelation('items', collect())));
+        return ApiResponse::success(
+            (new CartResource($cart->setRelation('items', collect())))->withCoupon(
+                $this->coupons->displayPayload($request->user(), $cart),
+            ),
+        );
     }
 
-    private function cartResponse(mixed $cart, int $status = 200): JsonResponse
+    /**
+     * @param  \App\Models\User  $owner  مالك السلة (للمعاينة الآمنة للكوبون على السلة).
+     */
+    private function cartResponse(mixed $cart, \App\Models\User $owner, int $status = 200): JsonResponse
     {
-        return ApiResponse::success(new CartResource($cart->setRelation(
-            'items',
-            $this->service->loadCart($cart),
-        )), [], $status);
+        return ApiResponse::success(
+            (new CartResource($cart->setRelation(
+                'items',
+                $this->service->loadCart($cart),
+            )))->withCoupon($this->coupons->displayPayload($owner, $cart)),
+            [],
+            $status,
+        );
     }
 }

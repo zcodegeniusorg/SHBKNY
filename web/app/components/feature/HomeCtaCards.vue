@@ -1,52 +1,70 @@
 ﻿<template>
   <section class="home-cta-section">
-    <VContainer :max-width="'var(--shk-container-max-width)'">
+    <div class="shk-page">
       <div class="cta-grid">
 
-        <!-- أنشئ متجرك (يمين في RTL - كحلي) -->
+        <!-- أنشئ متجرك (يمين في RTL - كحلي) — النصوص من الإعدادات العامة -->
         <div class="cta-card cta-card--store">
           <div class="cta-card-content">
-            <h3 class="cta-card-title">أنشئ متجرك الآن</h3>
-            <p class="cta-card-desc">
-              أطلق متجرك في دقائق وحقق مبيعات أكبر
-            </p>
+            <h3 class="cta-card-title">{{ storeCard.title }}</h3>
+            <p class="cta-card-desc">{{ storeCard.subtitle }}</p>
             <NuxtLink to="/stores/create" class="cta-card-btn">
-              افتح متجرك مجانًا
+              {{ storeCard.action }}
             </NuxtLink>
           </div>
           <div class="cta-card-media">
-            <img :src="'/images/cta-store.jpg'" alt="متجر إلكتروني" class="cta-card-img" />
+            <img :src="storeCard.image" alt="متجر إلكتروني" class="cta-card-img" />
           </div>
         </div>
 
-        <!-- انضم كمسوّق (يسار في RTL - بنفسجي) -->
+        <!-- انضم كمسوّق (يسار في RTL - بنفسجي) — النصوص من الإعدادات العامة -->
         <div class="cta-card cta-card--marketer">
           <div class="cta-card-content">
-            <h3 class="cta-card-title cta-card-title--gold">انضم كمسوّق</h3>
-            <p class="cta-card-desc">
-              سوّق منتجات المتاجر واربح عمولة مجزية
-            </p>
-            <NuxtLink to="/influencers/join" class="cta-card-btn">
-              ابدأ التسويق الآن
+            <h3 class="cta-card-title cta-card-title--gold">{{ marketerCard.title }}</h3>
+            <p class="cta-card-desc">{{ marketerCard.subtitle }}</p>
+            <NuxtLink to="/account/influencer" class="cta-card-btn">
+              {{ marketerCard.action }}
             </NuxtLink>
           </div>
           <div class="cta-card-media cta-card-media--marketer">
-            <img :src="'/images/cta-marketer.jpg'" alt="تسويق بالعمولة" class="cta-card-img" />
+            <img :src="marketerCard.image" alt="تسويق بالعمولة" class="cta-card-img" />
           </div>
         </div>
 
       </div>
-    </VContainer>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { useAssetUrl } from '~/composables/useAssetUrl'
+import { usePublicSettings } from '~/composables/usePublicSettings'
+
 defineOptions({ name: 'HomeCtaCards' })
+
+// بطاقتا الدعوة: من الإعدادات العامة (تُدار من «الصور والهوية»)
+// مع قيم افتراضية ثابتة إن لم تُضبط.
+const site = usePublicSettings()
+const assetUrl = useAssetUrl()
+
+const storeCard = computed(() => ({
+  title: site.str('site.cta_store_title') ?? 'أنشئ متجرك الآن',
+  subtitle: site.str('site.cta_store_subtitle') ?? 'أطلق متجرك في دقائق وحقق مبيعات أكبر',
+  action: site.str('site.cta_store_action') ?? 'افتح متجرك مجانًا',
+  image: site.str('site.cta_store_image_url') ? assetUrl(site.str('site.cta_store_image_url')) : '/images/cta-store.jpg',
+}))
+
+const marketerCard = computed(() => ({
+  title: site.str('site.cta_marketer_title') ?? 'انضم كمسوّق',
+  subtitle: site.str('site.cta_marketer_subtitle') ?? 'سوّق منتجات المتاجر واربح عمولة مجزية',
+  action: site.str('site.cta_marketer_action') ?? 'ابدأ التسويق الآن',
+  image: site.str('site.cta_marketer_image_url') ? assetUrl(site.str('site.cta_marketer_image_url')) : '/images/cta-marketer.jpg',
+}))
 </script>
 
 <style scoped>
 .home-cta-section {
-  padding: 1rem 0 0.5rem;
+  padding: 1rem 0 0.35rem;
 }
 
 .cta-grid {

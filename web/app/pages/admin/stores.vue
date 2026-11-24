@@ -144,6 +144,17 @@
                   >
                     نسخ
                   </VBtn>
+
+                  <VBtn
+                    v-if="canManage"
+                    variant="tonal"
+                    size="small"
+                    prepend-icon="mdi-image-multiple-outline"
+                    color="secondary"
+                    @click="openBanners(store)"
+                  >
+                    بانرات الصفحة
+                  </VBtn>
                 </div>
               </td>
             </tr>
@@ -159,6 +170,57 @@
           @update:model-value="load"
         />
       </div>
+
+      <!-- ─── مودال تعديل بانرات صفحة المتجر ─── -->
+      <VDialog v-model="bannersDialog" max-width="860">
+        <VCard class="pa-6 pa-md-8">
+          <template v-if="bannersTarget">
+            <div class="text-h6 font-weight-bold mb-1">
+              بانرات صفحة متجر «{{ bannersTarget.name }}»
+            </div>
+            <p class="text-body-2 text-slate-600 mb-6">
+              التحكم الكامل في عناوين وصور بانري «عروض خاصة» و«هدية فاخرة» في صفحة المتجر.
+            </p>
+
+            <StorePromoBannerEditor
+              ref="adminOffersRef"
+              label="بانر «عروض خاصة»"
+              icon="mdi-sale-outline"
+              :title="adminBanners.offers.title"
+              :subtitle="adminBanners.offers.subtitle"
+              :image-url="bannersTarget.offers_banner?.image_url ?? null"
+              :disabled="bannersSaving"
+              @text="(t) => { adminBanners.offers.title = t.title; adminBanners.offers.subtitle = t.subtitle }"
+              @image_change="(v) => { adminBanners.offers.file = v.file; adminBanners.offers.removed = v.removed }"
+            />
+
+            <VDivider class="my-5" />
+
+            <StorePromoBannerEditor
+              ref="adminGiftRef"
+              label="بانر «هدية فاخرة»"
+              icon="mdi-gift-outline"
+              :title="adminBanners.gift.title"
+              :subtitle="adminBanners.gift.subtitle"
+              :image-url="bannersTarget.gift_banner?.image_url ?? null"
+              :disabled="bannersSaving"
+              @text="(t) => { adminBanners.gift.title = t.title; adminBanners.gift.subtitle = t.subtitle }"
+              @image_change="(v) => { adminBanners.gift.file = v.file; adminBanners.gift.removed = v.removed }"
+            />
+
+            <div class="d-flex justify-end ga-3 mt-6">
+              <VBtn variant="text" :disabled="bannersSaving" @click="bannersDialog = false">إلغاء</VBtn>
+              <VBtn
+                color="primary"
+                :loading="bannersSaving"
+                @click="saveAdminBanners"
+              >
+                حفظ
+              </VBtn>
+            </div>
+          </template>
+        </VCard>
+      </VDialog>
     </template>
   </div>
 </template>
@@ -169,6 +231,7 @@ import { api, mapFetchError } from '~/utils/http'
 import type { PaginatedEnvelope } from '~/types/admin'
 import type { PaginationMeta } from '~/types/account'
 import type { MerchantStore } from '~/types/merchant'
+import { useAdminStore } from '~/stores/admin'
 import { useAuthStore } from '~/stores/auth'
 
 definePageMeta({ layout: 'admin', middleware: ['admin'] })
@@ -274,6 +337,83 @@ async function updateStatus(id: number, status: 'active' | 'suspended') {
   } finally {
     actingId.value = null
     actionType.value = ''
+  }
+}
+
+// ── مودال تعديل بانرات صفحة المتجر ──────────────────────
+const bannersDialog = ref(false)
+const bannersTarget = ref<MerchantStore | null>(null)
+const bannersSaving = ref(false)
+const adminOffersRef = ref<{ resetFileState: () => void } | null>(null)
+const adminGiftRef = ref<{ resetFileState: () => void } | null>(null)
+
+interface BannerState {
+  title: string | null
+  subtitle: string | null
+  file: File | null
+  removed: boolean
+}
+
+const adminBanners = ref<{ offers: BannerState; gift: BannerState }>({
+  offers: { title: null, subtitle: null, file: null, removed: false },
+  gift: { title: null, subtitle: null, file: null, removed: false },
+})
+
+const adminStore = useAdminStore()
+
+function openBanners(store: MerchantStore) {
+  bannersTarget.value = store
+  adminBanners.value = {
+    offers: {
+      title: store.offers_banner?.title ?? null,
+      subtitle: store.offers_banner?.subtitle ?? null,
+      file: null,
+      removed: false,
+    },
+    gift: {
+      title: store.gift_banner?.title ?? null,
+      subtitle: store.gift_banner?.subtitle ?? null,
+      file: null,
+      removed: false,
+    },
+  }
+  bannersDialog.value = true
+}
+
+async function saveAdminBanners() {
+  if (!bannersTarget.value) return
+  bannersSaving.value = true
+  alert.value = ''
+
+  const payload: Record<string, unknown> = {
+    offers_banner_title: adminBanners.value.offers.title,
+    offers_banner_subtitle: adminBanners.value.offers.subtitle,
+    gift_banner_title: adminBanners.value.gift.title,
+    gift_banner_subtitle: adminBanners.value.gift.subtitle,
+  }
+  if (adminBanners.value.offers.file) payload.offers_banner_image = adminBanners.value.offers.file
+  if (adminBanners.value.offers.removed) payload.offers_banner_image_remove = true
+  if (adminBanners.value.gift.file) payload.gift_banner_image = adminBanners.value.gift.file
+  if (adminBanners.value.gift.removed) payload.gift_banner_image_remove = true
+
+  try {
+    const res = await adminStore.updateStoreBanners(bannersTarget.value.id, payload)
+    const idx = stores.value.findIndex((s) => s.id === bannersTarget.value?.id)
+    if (idx !== -1) {
+      stores.value[idx] = res.data as unknown as MerchantStore
+    }
+
+    adminOffersRef.value?.resetFileState()
+    adminGiftRef.value?.resetFileState()
+
+    alertType.value = 'success'
+    alert.value = 'تم حفظ بانرات المتجر بنجاح.'
+    bannersDialog.value = false
+  } catch (err) {
+    alertType.value = 'error'
+    alert.value = mapFetchError(err).message
+  } finally {
+    bannersSaving.value = false
   }
 }
 

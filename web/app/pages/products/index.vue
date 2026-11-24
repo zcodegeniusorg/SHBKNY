@@ -1,21 +1,17 @@
 <template>
   <div>
 <!-- Hero -->
-    <section class="products-hero mb-8">
-      <VContainer :max-width="'var(--shk-container-max-width)'">
-        <div class="products-hero-inner" data-aos="fade-down" data-aos-duration="800">
-          <div class="products-hero-badge mb-3">
-            <VIcon icon="mdi-package-variant-closed" size="15" class="me-1" />
-            متجر المنتجات
-          </div>
-          <h1 class="products-hero-title mb-2">تسوّق المنتجات</h1>
-          <p class="products-hero-sub mb-0">
-            تصفّح كل منتجات المتاجر الموثوقة — ابحث، صفِّ، ورتّب كما تريد.
-          </p>
+    <section class="products-hero mb-8 shk-hero">
+      <div class="products-hero-inner shk-hero-inner" data-aos="fade-down" data-aos-duration="800">
+        <div class="products-hero-badge mb-3">
+          <VIcon icon="mdi-package-variant-closed" size="15" class="me-1" />
+          متجر المنتجات
         </div>
-      </VContainer>
-      <div class="products-decor products-decor-1" />
-      <div class="products-decor products-decor-2" />
+        <h1 class="products-hero-title mb-2">تسوّق المنتجات</h1>
+        <p class="products-hero-sub mb-0">
+          تصفّح كل منتجات المتاجر الموثوقة — ابحث، صفِّ، ورتّب كما تريد.
+        </p>
+      </div>
     </section>
 
     <FilterRailLayout>
@@ -141,14 +137,22 @@
             </VCol>
           </VRow>
 
-          <div v-if="meta && meta.last_page > 1" class="d-flex justify-center mt-10 mb-6">
+          <div v-if="meta && meta.last_page > 1" class="products-pagination">
             <VPagination
               v-model="page"
               :length="meta.last_page"
               :total-visible="7"
-              active-color="primary"
-              @update:model-value="applyFilters"
+              :length-visible="9"
+              size="large"
+              color="accent"
+              density="comfortable"
+              @update:model-value="goToPage"
             />
+            <div class="products-pagination-caption">
+              صفحه <strong>{{ meta.current_page }}</strong> من {{ meta.last_page }}
+              <span class="products-pagination-sep">•</span>
+              {{ meta.total }} منتج
+            </div>
           </div>
     </FilterRailLayout>
   </div>
@@ -223,10 +227,9 @@ const products = computed(() => data.value?.data ?? [])
 const meta = computed<PaginationMeta | null>(() => data.value?.meta?.pagination ?? null)
 const errorMessage = computed(() => mapFetchError(error.value).message)
 
-function applyFilters() {
-  if (page.value !== 1) page.value = 1
-
-  const query: Record<string, string> = { page: String(page.value) }
+function syncQuery() {
+  const query: Record<string, string> = {}
+  if (page.value !== 1) query.page = String(page.value)
   if (filters.value.search) query.q = filters.value.search
   if (filters.value.category_id) query.category_id = String(filters.value.category_id)
   if (filters.value.min_price) query.min_price = filters.value.min_price
@@ -234,8 +237,30 @@ function applyFilters() {
   if (filters.value.sort !== 'latest') query.sort = filters.value.sort
 
   router.push({ query })
-  refresh()
 }
+
+/** تغيير الصفحة فقط — بدون إعادة تعيين للفلاتر */
+function goToPage(value: number) {
+  const next = Math.min(Math.max(1, Math.trunc(value) || 1), meta.value?.last_page ?? 1)
+  if (next === page.value) return
+  page.value = next
+  syncQuery()
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function applyFilters() {
+  const changedToPageOne = page.value !== 1
+  if (changedToPageOne) page.value = 1
+  syncQuery()
+  refresh()
+  if (changedToPageOne) window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+watch([page, meta], ([next, m]) => {
+  if (m && m.last_page > 0 && next > m.last_page) {
+    page.value = m.last_page
+  }
+})
 
 function resetFilters() {
   filters.value = {
@@ -290,7 +315,7 @@ useHead({
 /* ─── Hero ─── */
 .products-hero {
   position: relative;
-  background: var(--shk-gradient-hero);
+  background: var(--shk-gradient-primary);
   color: #fff;
   padding-block: 3.5rem 3rem;
   overflow: hidden;
@@ -332,26 +357,7 @@ useHead({
   line-height: 1.7;
 }
 
-.products-decor {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-}
-.products-decor-1 {
-  width: 420px;
-  height: 420px;
-  top: -180px;
-  inset-inline-end: -120px;
-  background: radial-gradient(circle, rgba(0, 180, 183, 0.30), transparent 65%);
-}
-.products-decor-2 {
-  width: 280px;
-  height: 280px;
-  bottom: -140px;
-  inset-inline-start: -50px;
-  background: radial-gradient(circle, rgba(0, 160, 187, 0.18), transparent 65%);
-}
+
 
 /* ─── Filters ─── */
 .filter-sidebar {
@@ -378,13 +384,54 @@ useHead({
 .skeleton-item { animation: shk-pulse 1.5s ease-in-out infinite; }
 
 /* Pagination */
-.v-pagination .active {
-  background: var(--shk-gradient-accent);
-  color: #fff;
+.products-pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 1.25rem 0 0.5rem;
 }
 
-.v-pagination .active:hover {
-  background: var(--shk-color-accent-hover);
-  box-shadow: var(--shk-shadow-accent);
+.products-pagination-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--shk-color-slate-500);
+}
+
+.products-pagination-caption strong {
+  color: var(--shk-color-ink);
+  font-weight: 700;
+}
+
+.products-pagination-sep {
+  color: var(--shk-color-slate-300);
+}
+
+/* Vuetify pagination internals — تحتاج :deep لأن scope CSS لا يخترق DOM المكوّن */
+.products-pagination :deep(.v-pagination .v-pagination-item) {
+  margin-inline: 0.125rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  font-weight: 600;
+  color: var(--shk-color-slate-600);
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.products-pagination :deep(.v-pagination .v-pagination-item:hover:not(.v-pagination-item--active)) {
+  background: var(--shk-color-surface-mint);
+  color: var(--shk-color-ink);
+}
+
+.products-pagination :deep(.v-pagination .v-pagination-item--active) {
+  background: var(--shk-gradient-accent);
+  color: var(--shk-on-accent, #0A152A);
+  font-weight: 700;
+  box-shadow: var(--shk-shadow-sm);
+}
+
+.products-pagination :deep(.v-pagination .v-pagination-item--active:hover) {
+  background: linear-gradient(118deg, var(--shk-color-accent) 0%, var(--shk-color-accent-hover) 100%);
 }
 </style>

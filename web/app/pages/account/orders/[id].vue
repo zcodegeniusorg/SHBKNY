@@ -30,7 +30,13 @@
     <template v-else-if="order">
       <div class="mb-4 d-flex flex-wrap gap-2 align-center">
         <BaseBadge :label="orderStatusLabel(order.status)" :color="orderStatusColor(order.status)" />
-        <BaseBadge :label="`${paymentMethodLabel(order.payment_method)} • ${paymentStatusLabel(order.payment_status)}`" color="info" />
+        <BaseBadge :label="`${paymentMethodLabel(order.payment_method)} • ${paymentStatusLabel(order.payment_status)}`" :color="paymentStatusColor(order.payment_status)" />
+        <BaseBadge
+          v-if="order.paid_at"
+          :label="`تم الدفع: ${formatOrderDate(order.paid_at)}`"
+          color="success"
+          size="small"
+        />
       </div>
 
       <div v-if="(canCancel || canConfirmReceipt || canDispute) && !actionLoading" class="d-flex flex-wrap gap-2 mb-4">
@@ -54,6 +60,20 @@
           variant="outline"
           color="warning"
           @click="disputeDialog = true"
+        />
+        <BaseButton
+          v-if="canReturn"
+          label="طلب إرجاع/استبدال"
+          variant="outline"
+          color="primary"
+          @click="openReturn"
+        />
+        <BaseButton
+          label="إعادة الطلب"
+          variant="outline"
+          color="accent"
+          :loading="reorderLoading"
+          @click="doReorder"
         />
       </div>
 
@@ -102,6 +122,18 @@
           </div>
           <div class="d-flex align-center ga-2">
             <BaseBadge :label="orderStatusLabel(sub.status)" :color="orderStatusColor(sub.status)" size="small" />
+            <BaseBadge
+              :label="paymentStatusLabel(sub.payment_status)"
+              :color="paymentStatusColor(sub.payment_status)"
+              size="small"
+            />
+            <BaseButton
+              v-if="sub.invoice"
+              label="فاتورة"
+              variant="ghost"
+              size="small"
+              @click="downloadInvoice(sub.invoice.id, sub.invoice.number)"
+            />
           </div>
         </div>
 
@@ -169,16 +201,54 @@
         <OrderStatusTimeline :entries="order.status_history" :store-names="storeNames" />
       </BaseCard>
     </template>
+
+    <VDialog v-model="returnDialog" max-width="560">
+      <VCard>
+        <VCardTitle class="text-subtitle-1 font-weight-bold">طلب إرجاع/استبدال</VCardTitle>
+        <VCardText>
+          <VRadioGroup v-model="returnType" inline class="mb-3">
+            <VRadio value="return" label="إرجاع (استرداد)" />
+            <VRadio value="exchange" label="استبدال (رصيد متجر)" />
+          </VRadioGroup>
+          <div v-for="sub in order?.sub_orders ?? []" :key="sub.id" class="mb-3">
+            <div class="font-weight-bold mb-1">{{ sub.store?.name ?? 'متجر' }}</div>
+            <div v-for="it in sub.items ?? []" :key="it.id" class="d-flex align-center gap-2 mb-1">
+              <span class="flex-grow-1 text-body-2">{{ it.product_name }}</span>
+              <VTextField
+                v-model.number="returnQtys[it.id]"
+                type="number"
+                density="compact"
+                variant="outlined"
+                style="max-width: 90px"
+                :min="0"
+                :max="it.quantity"
+                hide-details
+              />
+              <span class="text-caption text-slate-500">/ {{ it.quantity }}</span>
+            </div>
+          </div>
+          <VTextarea v-model="returnReason" rows="2" variant="outlined" density="comfortable" placeholder="سبب الإرجاع (اختياري)" hide-details class="mt-2" />
+        </VCardText>
+        <VCardActions>
+          <VSpacer />
+          <VBtn variant="text" @click="returnDialog = false">إلغاء</VBtn>
+          <BaseButton label="إرسال" color="primary" :loading="returnLoading" @click="submitReturn" />
+        </VCardActions>
+      </VCard>
+    </VDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useOrdersStore } from '~/stores/orders'
+import { useBillingStore } from '~/stores/billing'
 import { displayPrice } from '~/utils/money'
 import {
+  formatOrderDate,
   orderStatusColor,
   orderStatusLabel,
   paymentMethodLabel,
+  paymentStatusColor,
   paymentStatusLabel,
 } from '~/utils/orders'
 
@@ -189,6 +259,11 @@ useHead({ title: 'تفاصيل الطلب — شبكني' })
 const route = useRoute()
 const router = useRouter()
 const ordersStore = useOrdersStore()
+const billing = useBillingStore()
+
+async function downloadInvoice(id: number, number: string) {
+  await billing.downloadPdf(`/api/v1/account/invoices/${id}/pdf`, `${number}.pdf`)
+}
 
 const order = computed(() => ordersStore.customerDetail)
 
@@ -217,6 +292,60 @@ const canCancel = computed(() => {
 const canConfirmReceipt = computed(() => order.value?.status === 'delivered')
 
 const canDispute = computed(() => order.value?.status === 'delivered')
+
+const reorderLoading = ref(false)
+async function doReorder() {
+  if (!order.value) return
+  reorderLoading.value = true
+  try {
+    await ordersStore.reorderOrder(order.value.id)
+    await router.push('/cart')
+  } finally {
+    reorderLoading.value = false
+  }
+}
+
+const canReturn = computed(() => order.value?.status === 'delivered' || order.value?.status === 'completed')
+
+const returnDialog = ref(false)
+const returnType = ref<'return' | 'exchange'>('return')
+const returnReason = ref('')
+const returnQtys = ref<Record<number, number>>({})
+const returnLoading = ref(false)
+
+function openReturn() {
+  returnQtys.value = {}
+  for (const sub of order.value?.sub_orders ?? []) {
+    for (const it of sub.items ?? []) {
+      returnQtys.value[it.id] = 0
+    }
+  }
+  returnDialog.value = true
+}
+
+async function submitReturn() {
+  if (!order.value) return
+  returnLoading.value = true
+  try {
+    for (const sub of order.value.sub_orders ?? []) {
+      const items = (sub.items ?? [])
+        .map((it) => ({ order_item_id: it.id, quantity: returnQtys.value[it.id] || 0 }))
+        .filter((x) => x.quantity > 0)
+      if (!items.length) continue
+      await billing.createReturn({
+        order_id: order.value.id,
+        sub_order_id: sub.id,
+        type: returnType.value,
+        reason: returnReason.value.trim() || null,
+        items,
+      })
+    }
+    returnDialog.value = false
+    await router.push('/account/returns')
+  } finally {
+    returnLoading.value = false
+  }
+}
 
 async function perform(action: 'cancel' | 'complete' | 'dispute'): Promise<void> {
   if (!order.value || actionLoading.value) {

@@ -12,7 +12,7 @@ uses(RefreshDatabase::class);
 function categoryAdmin(): User
 {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     return $admin;
 }

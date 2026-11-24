@@ -25,6 +25,7 @@ class SubOrderResource extends JsonResource
             ]),
             'status' => $this->status->value,
             'payment_status' => $this->payment_status->value,
+            'paid_at' => $this->paid_at?->toIso8601String(),
             'currency' => $this->currency,
             'subtotal' => Money::toMajor((int) $this->subtotal_minor),
             'subtotal_minor' => (int) $this->subtotal_minor,
@@ -63,6 +64,12 @@ class SubOrderResource extends JsonResource
                     'line_total_minor' => (int) $item->line_total_minor,
                     'currency' => $item->currency,
                 ])),
+            /* S4 — فاتورة الطلب الفرعي (إن وُجدت). */
+            'invoice' => $this->whenLoaded('invoice', fn () => $this->invoice === null ? null : [
+                'id' => $this->invoice->id,
+                'number' => $this->invoice->number,
+                'issued_at' => $this->invoice->issued_at?->toIso8601String(),
+            ]),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

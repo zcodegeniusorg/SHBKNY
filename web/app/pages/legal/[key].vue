@@ -12,29 +12,25 @@
 
     <template v-else>
       <!-- هيدر الصفحة القانونية -->
-      <section class="legal-hero mb-8">
-        <VContainer :max-width="'var(--shk-container-max-width)'">
-          <div class="legal-hero-inner" data-aos="fade-down" data-aos-duration="800">
-            <div class="legal-hero-badge mb-3">
-              <VIcon icon="mdi-file-document-outline" size="15" class="me-1" />
-              الصفحات القانونية
-            </div>
-            <h1 class="legal-hero-title mb-3">{{ data.title }}</h1>
-            <div class="d-flex flex-wrap align-center ga-3">
-              <div class="legal-hero-chip">
-                <VIcon icon="mdi-calendar-refresh-outline" size="16" class="me-1" />
-                آخر تحديث: {{ formatDate(data.updated_at) }}
-              </div>
-              <BaseBadge
-                :label="`النسخة ${data.version}`"
-                color="info"
-                variant="tonal"
-              />
-            </div>
+      <section class="legal-hero mb-8 shk-hero">
+        <div class="legal-hero-inner shk-hero-inner" data-aos="fade-down" data-aos-duration="800">
+          <div class="legal-hero-badge mb-3">
+            <VIcon icon="mdi-file-document-outline" size="15" class="me-1" />
+            الصفحات القانونية
           </div>
-        </VContainer>
-        <div class="legal-decor legal-decor-1" />
-        <div class="legal-decor legal-decor-2" />
+          <h1 class="legal-hero-title mb-3">{{ data.title }}</h1>
+          <div class="d-flex flex-wrap align-center ga-3">
+            <div class="legal-hero-chip">
+              <VIcon icon="mdi-calendar-refresh-outline" size="16" class="me-1" />
+              آخر تحديث: {{ formatDate(data.updated_at) }}
+            </div>
+            <BaseBadge
+              :label="`النسخة ${data.version}`"
+              color="info"
+              variant="tonal"
+            />
+          </div>
+        </div>
       </section>
 
       <VContainer :max-width="'var(--shk-container-max-width)'" class="pb-12">
@@ -161,26 +157,7 @@ function formatDate(value: string | null): string {
   color: rgba(255, 255, 255, 0.85);
 }
 
-.legal-decor {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-}
-.legal-decor-1 {
-  width: 360px;
-  height: 360px;
-  top: -150px;
-  inset-inline-end: -100px;
-  background: radial-gradient(circle, rgba(0, 180, 183, 0.28), transparent 65%);
-}
-.legal-decor-2 {
-  width: 240px;
-  height: 240px;
-  bottom: -120px;
-  inset-inline-start: -40px;
-  background: radial-gradient(circle, rgba(0, 160, 187, 0.16), transparent 65%);
-}
+
 
 /* ─── Content ─── */
 .legal-card {

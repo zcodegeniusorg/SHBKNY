@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { Cart, CartCountEnvelope, CartEnvelope } from '~/types/cart'
+import type { Cart, CartCountEnvelope, CartEnvelope, CouponPreviewEnvelope, CouponPreviewPayload } from '~/types/cart'
 import { api, mapFetchError } from '~/utils/http'
 
 /** مفتاح Idempotency جديد لآخر-كتابة على السلة [2.5.1] — UUID بمحارف مسموحة (A-Za-z0-9._~-). */
@@ -120,10 +120,11 @@ export const useCartStore = defineStore('cart', () => {
       await refresh()
       flash('أُضيف إلى السلة ✓')
     } catch (e) {
-      const message = friendlyMessage(
-        mapFetchError(e),
-        'سجّل دخولك أولًا لإضافة المنتج إلى السلة.',
-      )
+      const err = mapFetchError(e)
+      // رسالة الخادم الدقيقة (مثل: «هذا المنتج له خيارات — اختر من صفحة المنتج»)
+      // قبل السطح العام «The given data was invalid».
+      const message = err.details.variant_id?.[0]
+        ?? friendlyMessage(err, 'سجّل دخولك أولًا لإضافة المنتج إلى السلة.')
       error.value = message
       flash(message, 'error')
       throw e
@@ -167,6 +168,59 @@ export const useCartStore = defineStore('cart', () => {
       throw e
     } finally {
       mutatingIds.value = mutatingIds.value.filter((id) => id !== itemId)
+    }
+  }
+
+  const couponBusy = ref(false)
+  const couponError = ref('')
+
+  /** S2 — معاينة كود كوبون على السلة الحالية (بلا تخزين). */
+  async function previewCoupon(code: string): Promise<CouponPreviewPayload> {
+    couponError.value = ''
+    const res = await api<CouponPreviewEnvelope>(
+      `/api/v1/account/cart/coupon/preview?code=${encodeURIComponent(code)}`,
+    )
+    return res.data
+  }
+
+  /** S2 — تطبيق كود كوبون على السلة (يُطبَّق تلقائيًا عند إتمام الطلب). */
+  async function applyCoupon(code: string): Promise<void> {
+    couponBusy.value = true
+    couponError.value = ''
+    try {
+      await api('/api/v1/account/cart/coupon', {
+        method: 'POST',
+        body: { code },
+        headers: { 'Idempotency-Key': idempotencyKey() },
+      })
+      await refresh()
+      flash('طُبِّق الكوبون ✓')
+    } catch (e) {
+      const message = friendlyMessage(mapFetchError(e), 'انتهت الجلسة — سجّل دخولك للمتابعة.')
+      couponError.value = message
+      throw e
+    } finally {
+      couponBusy.value = false
+    }
+  }
+
+  /** S2 — إزالة كوبون السلة المطبَّق. */
+  async function removeCoupon(): Promise<void> {
+    couponBusy.value = true
+    couponError.value = ''
+    try {
+      await api('/api/v1/account/cart/coupon', {
+        method: 'DELETE',
+        headers: { 'Idempotency-Key': idempotencyKey() },
+      })
+      await refresh()
+      flash('أُزيل الكوبون')
+    } catch (e) {
+      const message = friendlyMessage(mapFetchError(e), 'انتهت الجلسة — سجّل دخولك للمتابعة.')
+      couponError.value = message
+      throw e
+    } finally {
+      couponBusy.value = false
     }
   }
 
@@ -214,5 +268,10 @@ export const useCartStore = defineStore('cart', () => {
     updateQuantity,
     remove,
     clear,
+    couponBusy,
+    couponError,
+    previewCoupon,
+    applyCoupon,
+    removeCoupon,
   }
 })

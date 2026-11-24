@@ -1,8 +1,5 @@
 <template>
-  <VContainer
-    :max-width="'var(--shk-container-max-width)'"
-    class="home-section"
-  >
+  <div class="shk-page home-section">
     <section class="home-box">
       <header v-if="title" class="home-box-head">
         <SectionHeading
@@ -21,7 +18,7 @@
 
       <slot />
     </section>
-  </VContainer>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -50,8 +47,8 @@ defineOptions({ name: 'HomeSectionBox' })
 
 <style scoped>
 .home-section {
-  padding-top: var(--shk-space-3xl);
-  padding-bottom: var(--shk-space-3xl);
+  padding-top: 1rem;
+  padding-bottom: 1rem;
 }
 
 .home-box {
@@ -84,8 +81,8 @@ defineOptions({ name: 'HomeSectionBox' })
 
 @media (max-width: 600px) {
   .home-section {
-    padding-top: var(--shk-space-2xl);
-    padding-bottom: var(--shk-space-2xl);
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
   }
 }
 </style>

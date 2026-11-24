@@ -67,7 +67,6 @@ const roleLabel = computed(() => {
   const labels: Record<string, string> = {
     customer: 'عميل',
     store: 'تاجر',
-    super_admin: 'مدير',
     admin: 'مدير',
   }
   return labels[role] ?? role

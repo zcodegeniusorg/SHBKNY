@@ -1,6 +1,6 @@
 <template>
   <section class="home-features-section">
-    <VContainer :max-width="'var(--shk-container-max-width)'">
+    <div class="shk-page">
       <div class="features-row">
         <div
           v-for="(feat, i) in displayFeatures"
@@ -18,7 +18,7 @@
           </div>
         </div>
       </div>
-    </VContainer>
+    </div>
   </section>
 </template>
 

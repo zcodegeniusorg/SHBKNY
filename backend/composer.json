@@ -12,6 +12,7 @@
         "laravel/scout": "^11.7",
         "laravel/tinker": "^3.0",
         "meilisearch/meilisearch-php": "^1.17",
+        "mpdf/mpdf": "^8.3",
         "predis/predis": "^3.6",
         "spatie/laravel-permission": "*"
     },

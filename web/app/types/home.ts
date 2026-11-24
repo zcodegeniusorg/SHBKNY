@@ -10,6 +10,7 @@ export type HomeSectionType =
   | 'recommended'
   | 'offers'
   | 'features'
+  | 'services'
 
 export type HomeItemType = 'product' | 'store' | 'category' | 'custom'
 
@@ -37,6 +38,8 @@ export interface HomeProductRef {
   sold_count?: number | null
   views_count?: number | null
   promoters?: InfluencerCardRef[]
+  /** تركيبات مختصرة لـ«إضافة سريعة» من البطاقة (نفس عقدة الـ API). */
+  variants?: Array<{ id: number; is_active: boolean; stock: number; price_minor: number; has_stock: boolean }> | null
 }
 
 export interface HomeStoreRef {
@@ -65,6 +68,9 @@ export interface HomeCustomItemContent {
   icon?: string
   title?: string
   text?: string
+  /** رابط CTA داخل البطاقة (صفحة الخدمات مثلًا). */
+  cta_label?: string
+  link?: string
 }
 
 export interface HomeItem {

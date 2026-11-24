@@ -29,3 +29,25 @@ Schedule::command('analytics:purge-events')
     ->monthly()
     ->onOneServer()
     ->withoutOverlapping();
+
+/*
+| S3 — إفراج عن حجوزات المخزون المنتهية (دفع معلق تجاوز
+| `payments.payment_hold_minutes`): إلغاء الفرع المعلق + إعادة مخزونه.
+*/
+Schedule::command('payments:release-expired')
+    ->everyFiveMinutes()
+    ->onOneServer()
+    ->withoutOverlapping();
+
+/*
+| S10 — إنهاء اشتراكات الباقات المنتهية + تنبيهات 30/7/3/1 يومًا.
+*/
+Schedule::command('subscriptions:expire')
+    ->daily()
+    ->onOneServer()
+    ->withoutOverlapping();
+
+Schedule::command('subscriptions:notify-expiry')
+    ->daily()
+    ->onOneServer()
+    ->withoutOverlapping();

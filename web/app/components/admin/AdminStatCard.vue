@@ -25,7 +25,7 @@
 const props = withDefaults(
   defineProps<{
     title: string
-    value: number
+    value: number | string
     icon?: string
     color?: string
   }>(),

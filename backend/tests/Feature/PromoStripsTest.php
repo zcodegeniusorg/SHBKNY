@@ -21,7 +21,7 @@ function promoStripStore(): Store
 function promoStripAdmin(): User
 {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     return $admin;
 }

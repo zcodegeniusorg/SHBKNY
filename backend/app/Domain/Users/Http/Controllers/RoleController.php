@@ -17,14 +17,14 @@ use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
-    private const array SYSTEM_ROLES = ['super_admin'];
+    private const array SYSTEM_ROLES = ['admin'];
 
     /**
      * @group Admin
      *
      * قائمة الأدوار مع صلاحياتها (للوحات الإدارية فقط).
      *
-     * @response 200 scenario="تم" {"data":[{"id":1,"name":"super_admin","permissions":["users.view"]}],"meta":{},"errors":[]}
+     * @response 200 scenario="تم" {"data":[{"id":1,"name":"admin","permissions":["users.view"]}],"meta":{},"errors":[]}
      */
     public function index(): JsonResponse
     {

@@ -56,7 +56,7 @@ class ProductController extends Controller
     {
         $query = Product::query()
             ->active()
-            ->with(['store', 'brand', 'categories', 'images', 'promoters.influencer.user'])
+            ->with(['store', 'brand', 'categories', 'images', 'variants', 'promoters.influencer.user'])
             ->withCount('activeReviews as reviews_count')
             ->withAvg('activeReviews as rating', 'rating')
             ->whereHas('store', fn (Builder $store) => $store->where('status', 'active'));
@@ -196,7 +196,7 @@ class ProductController extends Controller
 
         $query = Product::query()
             ->active()
-            ->with(['store', 'brand', 'categories', 'images', 'promoters.influencer.user'])
+            ->with(['store', 'brand', 'categories', 'images', 'variants', 'promoters.influencer.user'])
             ->withCount('activeReviews as reviews_count')
             ->withAvg('activeReviews as rating', 'rating')
             ->whereHas('store', fn (Builder $store) => $store->where('status', 'active'))

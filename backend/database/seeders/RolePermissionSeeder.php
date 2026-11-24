@@ -45,6 +45,23 @@ final class RolePermissionSeeder extends Seeder
             /* صفحة خطة التطوير — للمطور فقط، لا تُمنح لأي دور لوحات إدارة. */
             'dev_plans.view',
             'dev_plans.manage',
+            /* S1 — الدفتر المالي: عرض القيود والأرصدة + معالجة طلبات السحب. */
+            'finance.view',
+            'finance.manage',
+            /* S2 — الكوبونات: عرض/إدارة كوبونات المنصة. */
+            'coupons.view',
+            'coupons.manage',
+            /* S4 — الفواتير وإشعارات الدائن: عرض/إدارة (أدمن). */
+            'invoices.view',
+            'invoices.manage',
+            /* S5 — المرتجعات/الاستبدال. */
+            'returns.view',
+            'returns.manage',
+            /* S10 — الباقات والاشتراكات. */
+            'packages.view',
+            'packages.manage',
+            'subscriptions.view',
+            'subscriptions.manage',
         ];
 
         foreach ($all as $permission) {
@@ -52,10 +69,15 @@ final class RolePermissionSeeder extends Seeder
         }
 
         $matrix = [
-            'super_admin' => $all,
+            'admin' => $all,
             'finance' => [
                 'users.view', 'settings.view', 'feature_flags.view', 'legal_pages.view', 'home_sections.view',
                 'audit.view', 'roles.view', 'permissions.view', 'stores.view',
+                'finance.view', 'finance.manage',
+                'coupons.view',
+                'invoices.view', 'invoices.manage',
+                'returns.view', 'returns.manage',
+                'packages.view', 'subscriptions.view',
             ],
             'support' => ['users.view', 'audit.view', 'roles.view', 'permissions.view'],
             'moderation' => [
@@ -67,6 +89,7 @@ final class RolePermissionSeeder extends Seeder
                 'users.view', 'settings.view', 'feature_flags.view', 'home_sections.view',
                 'audit.view', 'roles.view', 'permissions.view',
                 'influencers.view', 'influencers.manage',
+                'coupons.view', 'coupons.manage',
             ],
             'store_management' => [
                 'users.view', 'settings.view', 'feature_flags.view', 'legal_pages.view',

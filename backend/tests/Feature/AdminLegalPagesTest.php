@@ -11,7 +11,7 @@ uses(RefreshDatabase::class);
 function legalAdmin(): User
 {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     return $admin;
 }
@@ -50,7 +50,7 @@ test('legal page cache reflects published toggles', function () {
     expect(LegalPage::content('terms'))->toBeNull();
 });
 
-test('super_admin can list and update legal pages', function () {
+test('admin can list and update legal pages', function () {
     $admin = legalAdmin();
     LegalPage::set('terms', 'الشروط والأحكام', 'نص الشروط.', true);
 

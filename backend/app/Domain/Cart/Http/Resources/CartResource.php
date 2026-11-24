@@ -18,6 +18,23 @@ use Illuminate\Support\Collection;
  */
 class CartResource extends JsonResource
 {
+    /**
+     * S2 — كائن الكوبون المطبَّق (من `CartCouponService::displayPayload`).
+     *
+     * @var array<string, mixed>|null
+     */
+    protected $couponPayload = null;
+
+    /**
+     * @param  array<string, mixed>|null  $coupon
+     */
+    public function withCoupon(?array $coupon): self
+    {
+        $this->couponPayload = $coupon;
+
+        return $this;
+    }
+
     public function toArray(Request $request): array
     {
         $items = $this->items;
@@ -30,6 +47,7 @@ class CartResource extends JsonResource
             'total_minor' => $totals->totalMinor,
             'total' => Money::toMajor($totals->totalMinor),
             'currency' => Money::code(),
+            'coupon' => $this->couponPayload,
             'stores' => $this->storesGroups($items)->values(),
             'items' => $items->map(fn (CartItem $item) => $this->itemPayload($item)),
         ];

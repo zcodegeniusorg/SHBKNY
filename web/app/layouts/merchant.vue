@@ -207,6 +207,10 @@ const navItems = [
   { label: 'بانرات المتجر', to: '/account/store/banners', icon: 'mdi-image-multiple-outline' },
   { label: 'شرائط الترويج', to: '/account/store/promo-strips', icon: 'mdi-message-badge-outline' },
   { label: 'علاماتي التجارية', to: '/account/store/brands', icon: 'mdi-tag-heart-outline' },
+  { label: 'مالية المتجر', to: '/account/store/finance', icon: 'mdi-cash-multiple' },
+  { label: 'فواتير المتجر', to: '/account/store/invoices', icon: 'mdi-file-document-outline' },
+  { label: 'مرتجعات المتجر', to: '/account/store/returns', icon: 'mdi-undo-variant' },
+  { label: 'باقات واشتراكات', to: '/account/store/subscription', icon: 'mdi-palette-swatch' },
   { label: 'إعدادات المتجر', to: '/account/store/settings', icon: 'mdi-store-cog-outline' },
 ]
 

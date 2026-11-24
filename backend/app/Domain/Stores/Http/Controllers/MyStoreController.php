@@ -8,6 +8,7 @@ use App\Domain\Stores\Http\Resources\StoreResource;
 use App\Domain\Stores\Services\StoreDashboardStatsService;
 use App\Domain\Stores\Services\StoreSectionService;
 use App\Domain\Stores\Services\StoreStorage;
+use App\Domain\Stores\Support\StoreBannerImages;
 use App\Http\Controllers\Controller;
 use App\Models\Store;
 use App\Models\StoreSectionSetting;
@@ -111,6 +112,10 @@ class MyStoreController extends Controller
         }
 
         unset($data['logo'], $data['logo_remove']);
+
+        // بانرات صفحة المتجر (عروض خاصة + هدية فاخرة) — رفع/حذف الصورة مع الحفظ
+        StoreBannerImages::apply($request, $store, $storage, $data, 'offers_banner_image', 'offers_banner_path');
+        StoreBannerImages::apply($request, $store, $storage, $data, 'gift_banner_image', 'gift_banner_path');
 
         $store->update($data);
 

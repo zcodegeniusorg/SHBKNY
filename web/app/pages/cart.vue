@@ -149,12 +149,27 @@
             <span>{{ displayPrice(group.total, cartStore.currency) }}</span>
           </div>
 
+          <div class="my-3">
+            <CouponField />
+          </div>
+
           <VDivider class="my-3" />
+
+          <div v-if="cartStore.cart?.coupon?.discount_minor" class="summary-row">
+            <span class="text-slate-600">الخصم ({{ cartStore.cart.coupon.code }})</span>
+            <span class="font-weight-semibold text-success">
+              −{{ displayPrice(cartStore.cart.coupon.discount ?? '0', cartStore.currency) }}
+            </span>
+          </div>
 
           <div class="summary-row summary-total">
             <span class="font-weight-bold">الإجمالي</span>
             <span class="text-h6 font-weight-bold text-primary">{{ displayPrice(cartStore.total, cartStore.currency) }}</span>
           </div>
+          <p class="text-caption text-slate-400 mt-1 mb-0 d-flex align-center gap-1">
+            <VIcon size="12">mdi-information-outline</VIcon>
+            الإجمالي هنا قبل الخصم والشحن — يُحسب الدقيق عند التأكيد.
+          </p>
 
           <BaseButton
             label="إتمام الشراء"

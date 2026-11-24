@@ -1,7 +1,7 @@
 import type { AdminRole } from '~/types/admin'
 
 export const ADMIN_ROLE_NAMES: readonly string[] = [
-  'super_admin',
+  'admin',
   'finance',
   'moderation',
   'marketing',
@@ -39,6 +39,19 @@ export type AdminPermission =
   | 'home_sections.manage'
   | 'influencers.view'
   | 'influencers.manage'
+  | 'finance.view'
+  | 'finance.manage'
+  | 'coupons.view'
+  | 'coupons.manage'
+  | 'invoices.view'
+  | 'invoices.manage'
+  | 'returns.view'
+  | 'returns.manage'
+  /* S10 — الباقات والاشتراكات. */
+  | 'packages.view'
+  | 'packages.manage'
+  | 'subscriptions.view'
+  | 'subscriptions.manage'
   | 'dev_plans.view'
   | 'dev_plans.manage'
 
@@ -66,6 +79,18 @@ export const ALL_ADMIN_PERMISSIONS: readonly AdminPermission[] = [
   'home_sections.manage',
   'influencers.view',
   'influencers.manage',
+  'coupons.view',
+  'coupons.manage',
+  'invoices.view',
+  'invoices.manage',
+  'returns.view',
+  'returns.manage',
+  'finance.view',
+  'finance.manage',
+  'packages.view',
+  'packages.manage',
+  'subscriptions.view',
+  'subscriptions.manage',
   'dev_plans.view',
   'dev_plans.manage',
 ]
@@ -75,17 +100,29 @@ export const ALL_ADMIN_PERMISSIONS: readonly AdminPermission[] = [
  * تُستخدم لتصفية روابط لوحة الإدارة وحماية المسارات قبل (أو عند) وصول 403 من الخادم.
  */
 export const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
-  super_admin: ALL_ADMIN_PERMISSIONS,
+  admin: ALL_ADMIN_PERMISSIONS,
+  // مطابقة RolePermissionSeeder: finance.view/manage + الكوبونات/الفواتير/المرتجعات + عرض الباقات/الاشتراكات.
   finance: [
     'users.view',
     'settings.view',
     'feature_flags.view',
     'legal_pages.view',
+    'home_sections.view',
     'audit.view',
     'roles.view',
     'permissions.view',
     'stores.view',
-    'home_sections.view',
+    'finance.view',
+    'finance.manage',
+    // S2 — الكوبونات: عرض فقط لدور finance.
+    'coupons.view',
+    'invoices.view',
+    'invoices.manage',
+    'returns.view',
+    'returns.manage',
+    // S10 — عرض الباقات والاشتراكات (بلا manage).
+    'packages.view',
+    'subscriptions.view',
   ],
   support: ['users.view', 'audit.view', 'roles.view', 'permissions.view'],
   moderation: [
@@ -110,6 +147,9 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
     'home_sections.view',
     'influencers.view',
     'influencers.manage',
+    // S2 — الكوبونات: إنشاء/إدارة (دور التسويق).
+    'coupons.view',
+    'coupons.manage',
   ],
   store_management: [
     'users.view',

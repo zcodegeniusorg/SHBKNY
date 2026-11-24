@@ -18,6 +18,8 @@ use App\Models\Store;
 use App\Models\StoreInfluencer;
 use App\Models\SubOrder;
 use App\Models\User;
+use App\Support\Commerce\PaymentGateway;
+use App\Domain\Payments\Gateways\SimulatedGateway;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,7 +30,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        /*
+         * S3 — ربط بوابة الدفع الافتراضية. لاحقًا: مصنع يقرِى على
+         * `config(payments.default)` (simulated | stripe | ...).
+         */
+        $this->app->bind(PaymentGateway::class, function ($app) {
+            return match ($app['config']->get('payments.default')) {
+                default => new SimulatedGateway,
+            };
+        });
     }
 
     /**

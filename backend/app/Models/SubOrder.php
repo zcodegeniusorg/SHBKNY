@@ -8,6 +8,7 @@ use App\Support\Commerce\StoreScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class SubOrder extends Model
@@ -23,6 +24,9 @@ class SubOrder extends Model
             'shipping_fee_minor' => 'integer',
             'discount_minor' => 'integer',
             'total_minor' => 'integer',
+            'refunded_minor' => 'integer',
+            'paid_at' => 'datetime',
+            'payment_failed_at' => 'datetime',
         ];
     }
 
@@ -49,6 +53,27 @@ class SubOrder extends Model
     public function statusHistory(): HasMany
     {
         return $this->hasMany(OrderStatusHistory::class);
+    }
+
+    /**
+     * S4 — فاتورة الطلب الفرعي (واحدة).
+     */
+    public function invoice(): HasOne
+    {
+        return $this->hasOne(Invoice::class);
+    }
+
+    /**
+     * S4 — إشعارات الدائن (استرداد).
+     */
+    public function creditNotes(): HasMany
+    {
+        return $this->hasMany(CreditNote::class);
+    }
+
+    public function returnRequests(): HasMany
+    {
+        return $this->hasMany(ReturnRequest::class);
     }
 
     protected static function booted(): void

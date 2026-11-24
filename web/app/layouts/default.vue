@@ -56,7 +56,7 @@
         <div class="header-actions d-flex align-center ga-1">
 
           <div class="header-icons d-none d-md-flex align-center">
-            <VBtn icon variant="text" class="text-white header-icon-btn" aria-label="الإشعارات" title="الإشعارات">
+            <VBtn icon variant="text" class="text-white header-icon-btn" aria-label="الإشعارات" title="الإشعارات" @click="router.push('/account/notifications')">
               <VBadge :content="notifCount" :model-value="notifCount > 0" color="error">
                 <VIcon icon="mdi-bell-outline" />
               </VBadge>
@@ -218,9 +218,9 @@
 
         <VSpacer class="d-none d-md-flex" />
 
-        <!-- الشعار (في أقصى اليسار) -->
+        <!-- الشعار (في أقصى اليسار) — من هوية المنصة عبر الإعدادات العامة -->
         <NuxtLink to="/" :prefetch="false" class="app-brand" aria-label="شبكني — الرئيسية">
-          <img :src="'/images/logo-sk.png'" alt="SHBKNY" class="brand-mark" width="52" height="38" />
+          <img :src="logoSrc" alt="SHBKNY" class="brand-mark" width="52" height="38" />
           <span class="brand-lockup">
             <span class="brand-latin">SHBKNY</span>
             <span class="brand-ar">منصة المتاجر والمسوقين والخدمات</span>
@@ -280,7 +280,7 @@
 
         <!-- الأزرار (يسار شريط التنقل) -->
         <div class="nav-actions d-flex align-center ga-2 ms-3">
-          <NuxtLink to="/influencers/join" :prefetch="false" class="btn-join-influencer">
+          <NuxtLink to="/account/influencer" :prefetch="false" class="btn-join-influencer">
             <VIcon size="16" class="me-1">mdi-bullhorn-outline</VIcon>
             انضم كمسوّق
           </NuxtLink>
@@ -384,8 +384,11 @@
 import { useDisplay } from 'vuetify'
 import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
+import { api } from '~/utils/http'
 import { useDirection } from '~/composables/useDirection'
 import { useConsent } from '~/composables/useConsent'
+import { useAssetUrl } from '~/composables/useAssetUrl'
+import { usePublicSettings } from '~/composables/usePublicSettings'
 import { can as canPermission, isAdminRole, isDeveloperRole } from '~/utils/admin-access'
 import type { AdminPermission } from '~/utils/admin-access'
 
@@ -396,11 +399,34 @@ const cartStore = useCartStore()
 const direction = useDirection()
 const consent = useConsent()
 const { lgAndUp } = useDisplay()
+const site = usePublicSettings()
+const assetUrl = useAssetUrl()
+
+// شعارات: قيمة `site.logo_url` من الإعدادات العامة (مسار تخزين) أو الـfallback.
+const logoSrc = computed(
+  () => site.str('site.logo_url') ? assetUrl(site.str('site.logo_url')) : '/images/logo-sk.png',
+)
 
 const drawer = ref(false)
 const query = ref('')
 const favCount = ref(0)
-const notifCount = 0
+const notifCount = ref(0)
+
+async function refreshNotifCount() {
+  if (!authStore.isAuthenticated) {
+    notifCount.value = 0
+    return
+  }
+  try {
+    const res = await api<{ data: { count: number } }>('/api/v1/account/notifications/unread-count')
+    notifCount.value = res.data.count ?? 0
+  } catch {
+    notifCount.value = 0
+  }
+}
+
+onMounted(() => refreshNotifCount())
+watch(() => authStore.isAuthenticated, () => refreshNotifCount())
 
 const isDesktopNav = computed(() => lgAndUp.value)
 const isAdmin = computed(() => isAdminRole(authStore.user?.role))
@@ -437,7 +463,7 @@ const influencerNavItems: Array<{ label: string; to: string; icon: string }> = [
 ]
 
 const roleLabels: Record<string, string> = {
-  super_admin: 'مدير عام',
+  admin: 'مدير',
   finance: 'المالية',
   moderation: 'الإشراف والمحتوى',
   marketing: 'التسويق',
@@ -458,7 +484,7 @@ const navItems = [
   { label: 'المتاجر', to: '/stores', icon: 'mdi-storefront-outline' },
   { label: 'المسوقون', to: '/influencers', icon: 'mdi-account-group-outline' },
   { label: 'العروض', to: '/offers', icon: 'mdi-tag-outline' },
-  { label: 'الخدمات', to: '/categories', icon: 'mdi-layers-outline' },
+  { label: 'الخدمات', to: '/services', icon: 'mdi-layers-outline' },
 ]
 
 const langLabel = computed(() => (direction.language.value === 'ar' ? 'AR' : 'EN'))
@@ -483,6 +509,9 @@ const initials = computed(() => {
 const showConsentGate = ref(false)
 
 onMounted(async () => {
+  // الإعدادات العامة (شعار/نصوص الهوية) — المخزن يمنع تكرار الطلب بين المكونات.
+  void site.fetchPublicSettings()
+
   authStore.fetchMe().catch(() => {})
 
   if (import.meta.client) {

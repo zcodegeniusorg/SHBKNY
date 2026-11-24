@@ -13,7 +13,7 @@ uses(RefreshDatabase::class);
 function catalogAdmin(): User
 {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     return $admin;
 }

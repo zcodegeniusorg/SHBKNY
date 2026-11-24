@@ -21,7 +21,7 @@
             <VIcon icon="mdi-store-outline" size="18" class="me-1" />
             أفتح متجرك
           </NuxtLink>
-          <NuxtLink to="/influencers/join" class="hero-action hero-action--market">
+          <NuxtLink to="/account/influencer" class="hero-action hero-action--market">
             <VIcon icon="mdi-bullhorn-outline" size="18" class="me-1" />
             سوّق واربح
           </NuxtLink>
@@ -102,6 +102,8 @@
 </template>
 
 <script setup lang="ts">
+import { useAssetUrl } from '~/composables/useAssetUrl'
+import { usePublicSettings } from '~/composables/usePublicSettings'
 import type { HomeBanner, HomeHeroTile } from '~/types/home'
 
 const props = withDefaults(
@@ -132,9 +134,18 @@ const slides = computed<HomeBanner[]>(() => {
 const slideCount = computed(() => slides.value.length || 1)
 const current = ref(0)
 
+// خلفية الـHero: صورة الـSlider النشط إن وُجد، وإلا خلفية الواجهة المُدارة
+// من «الصور والهوية»، وإلا الصورة الافتراضية الثابتة.
+const site = usePublicSettings()
+const assetUrl = useAssetUrl()
+const adminHeroBg = computed(() => {
+  const path = site.str('site.hero_background_url')
+  return path ? assetUrl(path) : null
+})
+
 const heroBgStyle = computed(() => {
   const active = slides.value[current.value]
-  const image = active?.image_desktop
+  const image = active?.image_desktop ?? adminHeroBg.value
   return image
     ? { backgroundImage: `url(${image})` }
     : { backgroundImage: 'url(/images/hero-skyline.jpg)' }

@@ -32,6 +32,19 @@ class StoreResource extends JsonResource
             'cover_path' => $this->cover_path,
             'logo_url' => $storage->url($this->logo_path),
             'cover_url' => $storage->url($this->cover_path),
+            // بانرات صفحة المتجر القابلة للتحكم (عروض خاصة + هدية فاخرة)
+            'offers_banner' => [
+                'title' => $this->offers_banner_title,
+                'subtitle' => $this->offers_banner_subtitle,
+                'image_path' => $this->offers_banner_path,
+                'image_url' => $storage->url($this->offers_banner_path),
+            ],
+            'gift_banner' => [
+                'title' => $this->gift_banner_title,
+                'subtitle' => $this->gift_banner_subtitle,
+                'image_path' => $this->gift_banner_path,
+                'image_url' => $storage->url($this->gift_banner_path),
+            ],
             'country' => $this->country,
             'region' => $this->region,
             'contact_email' => $this->contact_email,

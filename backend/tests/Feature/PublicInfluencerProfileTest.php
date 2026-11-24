@@ -48,7 +48,7 @@ function sensitiveColumns(): array
         'rating',
         'score',
         'conversion_rate',
-        'sales_count',
+        /* `sales_count` عام متعمد: شارة مبيعات تُعرض في صف المشاهير [44]. */
         'campaigns_count',
         'email',
         'phone',

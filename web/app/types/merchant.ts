@@ -4,6 +4,17 @@ import type { Product } from '~/types/products'
 
 export type StoreStatus = 'pending' | 'active' | 'suspended' | 'rejected'
 
+/**
+ * بانر قابل للتحكم في صفحة المتجر (عروض خاصة / هدية فاخرة).
+ * النصوص اختيارية — تُبنى الواجهة مع fallback للنصوص الافتراضية إن لم يضبطها التاجر.
+ */
+export interface StorePromoBanner {
+  title: string | null
+  subtitle: string | null
+  image_path: string | null
+  image_url: string | null
+}
+
 export interface MerchantStore {
   id: number
   name: string
@@ -14,6 +25,8 @@ export interface MerchantStore {
   cover_path: string | null
   logo_url: string | null
   cover_url: string | null
+  offers_banner?: StorePromoBanner
+  gift_banner?: StorePromoBanner
   country: string | null
   region: string | null
   contact_email: string | null
@@ -92,6 +105,16 @@ export interface UpdateStorePayload {
   warranty_policy?: string | null
   logo?: File | null
   logo_remove?: boolean
+
+  // بانرات صفحة المتجر (عروض خاصة / هدية فاخرة)
+  offers_banner_title?: string | null
+  offers_banner_subtitle?: string | null
+  offers_banner_image?: File | null
+  offers_banner_image_remove?: boolean
+  gift_banner_title?: string | null
+  gift_banner_subtitle?: string | null
+  gift_banner_image?: File | null
+  gift_banner_image_remove?: boolean
 }
 
 export interface StoreDetail extends MerchantStore {

@@ -12,12 +12,12 @@ uses(RefreshDatabase::class);
 function adminUser(): User
 {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     return $admin;
 }
 
-test('super_admin can list, search and view users', function () {
+test('admin can list, search and view users', function () {
     $admin = adminUser();
     User::factory()->create(['name' => 'أحمد محمد']);
     User::factory()->withRoles([User::ROLE_STORE])->create(['name' => 'سارة علي']);
@@ -64,7 +64,7 @@ test('unauthenticated admin requests are rejected', function () {
     $this->getJson('/api/v1/admin/audit-logs')->assertStatus(401);
 });
 
-test('super_admin can update a user status and roles', function () {
+test('admin can update a user status and roles', function () {
     $admin = adminUser();
     $target = User::factory()->create();
 
@@ -81,7 +81,7 @@ test('super_admin can update a user status and roles', function () {
     expect(AuditLog::where('action', 'admin.user.update')->where('entity_id', (string) $target->id)->count())->toBe(1);
 });
 
-test('super_admin can create, update and delete a custom role', function () {
+test('admin can create, update and delete a custom role', function () {
     $admin = adminUser();
 
     $created = $this->actingAs($admin)->postJson('/api/v1/admin/roles', [
@@ -115,7 +115,7 @@ test('role names must be unique', function () {
 
 test('system roles cannot be modified or deleted', function () {
     $admin = adminUser();
-    $superAdmin = Role::where('name', 'super_admin')->firstOrFail();
+    $superAdmin = Role::where('name', 'admin')->firstOrFail();
 
     $this->actingAs($admin)->putJson("/api/v1/admin/roles/{$superAdmin->id}", ['name' => 'root'])
         ->assertStatus(403);
@@ -134,7 +134,7 @@ test('a role assigned to users cannot be deleted', function () {
         ->assertJsonPath('errors.0.code', 'validation_error');
 });
 
-test('super_admin can list audit logs with filters', function () {
+test('admin can list audit logs with filters', function () {
     $admin = adminUser();
 
     $target = User::factory()->create();

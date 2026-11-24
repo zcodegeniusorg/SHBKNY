@@ -154,18 +154,18 @@
       </VContainer>
 
       <!-- شرائح/بانرات المتجر النشطة -->
-      <PromoStripBar v-if="store.promo_strips?.length" :strips="store.promo_strips" :scope="store.id" class="mt-4" />
-      <BannerSlider v-else-if="store.banners?.length" :banners="store.banners" contained :height="120" class="mt-4" />
+      <!-- <PromoStripBar v-if="store.promo_strips?.length" :strips="store.promo_strips" :scope="store.id" class="mt-4" /> -->
+      <!-- <BannerSlider v-else-if="store.banners?.length" :banners="store.banners" contained :height="120" class="mt-4" /> -->
 
       <!-- ─── بانر العروض الخاصة ─── -->
-      <section class="sp-offers-banner mt-4" role="img" aria-label="عروض خاصة">
+      <section class="sp-offers-banner mt-4" role="img" :aria-label="offersBannerTitle">
         <div class="sp-offers-banner-bg" :style="{ backgroundImage: `url(${offersBg})` }" />
         <div class="sp-offers-banner-veil" />
         <VContainer :max-width="'var(--shk-container-max-width)'" class="position-relative">
           <div class="sp-offers-banner-inner">
             <div class="sp-offers-text">
-              <h2 class="sp-offers-title">عروض خاصة</h2>
-              <p class="sp-offers-sub">على تشكيلة مختارة من منتجات المتجر</p>
+              <h2 class="sp-offers-title">{{ offersBannerTitle }}</h2>
+              <p class="sp-offers-sub">{{ offersBannerSubtitle }}</p>
             </div>
             <NuxtLink to="#" class="sp-offers-badge" @click.prevent="switchTab('offers')">
               <span class="sp-offers-badge-small">خصم حتى</span>
@@ -305,8 +305,8 @@
               </a>
             </div>
 
-            <NuxtLink to="/influencers/join" class="sp-promo-banner" target="_blank">
-              <div class="sp-promo-banner-bg" />
+            <NuxtLink to="/account/influencer" class="sp-promo-banner" target="_blank">
+              <div class="sp-promo-banner-bg" :style="affiliateArtStyle" />
               <div class="sp-promo-banner-veil" />
               <div class="sp-promo-banner-content position-relative">
                 <div>
@@ -335,8 +335,8 @@
         <VContainer :max-width="'var(--shk-container-max-width)'" class="position-relative">
           <div class="sp-gift-banner-inner">
             <div class="sp-gift-text">
-              <h3 class="sp-gift-title">هدية فاخرة مع كل طلب</h3>
-              <p class="sp-gift-sub">لفترة محدودة</p>
+              <h3 class="sp-gift-title">{{ giftBannerTitle }}</h3>
+              <p class="sp-gift-sub">{{ giftBannerSubtitle }}</p>
             </div>
             <VIcon size="44" color="#F7CF74" class="sp-gift-icon">mdi-gift-outline</VIcon>
           </div>
@@ -469,9 +469,37 @@ const whatsappHref = computed(() => {
 const affiliateCommission = computed(() => store.value?.affiliate_commission_percent ?? 15)
 const maxDiscount = computed(() => store.value?.max_discount_percent ?? 0)
 
-// ── صور الخلفيات ──
-const offersBg = '/images/store-promo-bottles.jpg'
-const giftBanner = '/images/store/gift-photo.jpg'
+// ── بانرات المتجر (عروض خاصة / هدية فاخرة): صورة + نصوص من `StoreResource`،
+//    وإن لم يضبط التاجر شيئًا تظهر القيم الافتراضية الثابتة. ──
+const offersBannerTitle = computed(
+  () => store.value?.offers_banner?.title?.trim() || 'عروض خاصة',
+)
+const offersBannerSubtitle = computed(
+  () => store.value?.offers_banner?.subtitle?.trim() || 'على تشكيلة مختارة من منتجات المتجر',
+)
+const offersBg = computed(
+  () => store.value?.offers_banner?.image_url || absoluteAsset(store.value?.offers_banner?.image_path, apiBase) || '/images/store-promo-bottles.jpg',
+)
+
+const giftBannerTitle = computed(
+  () => store.value?.gift_banner?.title?.trim() || 'هدية فاخرة مع كل طلب',
+)
+const giftBannerSubtitle = computed(
+  () => store.value?.gift_banner?.subtitle?.trim() || 'لفترة محدودة',
+)
+const giftBanner = computed(
+  () => store.value?.gift_banner?.image_url || absoluteAsset(store.value?.gift_banner?.image_path, apiBase) || '/images/store/gift-photo.jpg',
+)
+
+// كرت «انضم كمسوّق» الجانبي — نفس نص/نسبة العمولة، مع رسمة من الإعدادات العامة
+// إن ضبّطها الأدمن (`site.cta_marketer_image_url`) وإلا الرسمة الثابتة.
+// (الصفحة على layout `store` ولا يجر فيها الـdefault layout — المخزن يمنع تكرار الطلب.)
+const publicSettings = usePublicSettings()
+void publicSettings.fetchPublicSettings()
+const affiliateArtStyle = computed(() => {
+  const path = publicSettings.str('site.cta_marketer_image_url')
+  return path ? { backgroundImage: `url(${assetUrl(path)})` } : undefined
+})
 
 // ── إحصائيات رأس المتجر (5 مقاييس) ──
 const statItems = computed(() => {

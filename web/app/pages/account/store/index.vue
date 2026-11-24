@@ -63,10 +63,10 @@
         </div>
 
         <nav class="dash-nav-list">
-          <a href="#" class="dash-nav-link dash-nav-link--active">
+          <NuxtLink to="/account/store" class="dash-nav-link dash-nav-link--active">
             <VIcon icon="mdi-chart-box-outline" size="20" class="nav-i" />
             <span>إحصائيات المتجر</span>
-          </a>
+          </NuxtLink>
           <NuxtLink to="/account/store/products" class="dash-nav-link">
             <VIcon icon="mdi-package-variant-closed" size="20" class="nav-i" />
             <span>إدارة المنتجات</span>
@@ -89,18 +89,18 @@
             <VIcon icon="mdi-account-group-outline" size="20" class="nav-i" />
             <span>المسوقون</span>
           </NuxtLink>
-          <a href="#" class="dash-nav-link">
-            <VIcon icon="mdi-account-outline" size="20" class="nav-i" />
-            <span>العملاء</span>
-          </a>
+          <NuxtLink to="/account/store/invoices" class="dash-nav-link">
+            <VIcon icon="mdi-file-document-outline" size="20" class="nav-i" />
+            <span>فواتير المتجر</span>
+          </NuxtLink>
           <NuxtLink to="/account/store/banners" class="dash-nav-link">
             <VIcon icon="mdi-bullhorn-outline" size="20" class="nav-i" />
             <span>الإعلانات</span>
           </NuxtLink>
-          <a href="#" class="dash-nav-link">
+          <NuxtLink to="/account/store/finance" class="dash-nav-link">
             <VIcon icon="mdi-chart-line" size="20" class="nav-i" />
             <span>التقارير المالية</span>
-          </a>
+          </NuxtLink>
           <NuxtLink to="/account/store/settings" class="dash-nav-link">
             <VIcon icon="mdi-cog-outline" size="20" class="nav-i" />
             <span>إعدادات المتجر</span>

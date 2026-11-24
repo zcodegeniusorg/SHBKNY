@@ -13,9 +13,8 @@
 
       <template v-else>
         <!-- هيدر التصنيف -->
-        <section class="category-page-hero mb-8">
-          <VContainer :max-width="'var(--shk-container-max-width)'">
-            <div class="category-page-hero-inner" data-aos="fade-down" data-aos-duration="800">
+        <section class="category-page-hero mb-8 shk-hero">
+          <div class="category-page-hero-inner shk-hero-inner" data-aos="fade-down" data-aos-duration="800">
               <VBreadcrumbs class="category-page-breadcrumbs px-0 pt-0 mb-4">
                 <VBreadcrumbsItem to="/" class="text-body-2">الرئيسية</VBreadcrumbsItem>
                 <VBreadcrumbsItem>التصنيفات</VBreadcrumbsItem>
@@ -31,10 +30,7 @@
                   <p v-if="category.description" class="category-page-sub mb-0">{{ category.description }}</p>
                 </div>
               </div>
-            </div>
-          </VContainer>
-          <div class="category-page-decor category-page-decor-1" />
-          <div class="category-page-decor category-page-decor-2" />
+          </div>
         </section>
 
         <!-- شريط الأدوات -->
@@ -88,21 +84,35 @@
                 slug: product.slug,
                 name: product.name,
                 price: product.price,
+                price_minor: product.price_minor,
+                price_prev_minor: product.price_prev_minor,
+                discount_percent: product.discount_percent ?? 0,
+                currency: product.currency ?? 'KWD',
+                main_image: product.main_image,
                 stock: product.stock,
                 store: product.store,
                 created_at: product.created_at,
+                variants: product.variants,
               })"
             />
           </VCol>
         </VRow>
 
-        <div v-if="meta && meta.last_page > 1" class="d-flex justify-center mt-8">
+        <div v-if="meta && meta.last_page > 1" class="category-pagination">
           <VPagination
             v-model="page"
             :length="meta.last_page"
             :total-visible="5"
+            size="large"
             color="accent"
+            density="comfortable"
+            @update:model-value="goToPage"
           />
+          <div class="category-pagination-caption">
+            صفحة <strong>{{ meta.current_page }}</strong> من {{ meta.last_page }}
+            <span class="category-pagination-sep">•</span>
+            {{ meta.total }} منتج
+          </div>
         </div>
       </template>
     </VContainer>
@@ -166,6 +176,20 @@ function clearFilters() {
   page.value = 1
 }
 
+/** تغيير الصفحة فقط — watch([page]) يحمّل النتائج تلقائيًا */
+function goToPage(value: number) {
+  const next = Math.min(Math.max(1, Math.trunc(value) || 1), meta.value?.last_page ?? 1)
+  if (next === page.value) return
+  page.value = next
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+watch([page, meta], ([next, m]) => {
+  if (m && m.last_page > 0 && next > m.last_page) {
+    page.value = m.last_page
+  }
+})
+
 watch(sort, () => {
   page.value = 1
 })
@@ -210,17 +234,13 @@ useHead({
 /* ─── Category hero ─── */
 .category-page-hero {
   position: relative;
-  background: var(--shk-gradient-hero);
+  background: var(--shk-gradient-primary);
   color: #fff;
   border-radius: var(--shk-radius-xl);
-  padding: 2rem 0;
+  padding: 2.5rem 0;
   overflow: hidden;
   box-shadow: var(--shk-shadow-md);
   animation: shk-fade-in 0.5s var(--shk-ease-out) both;
-}
-
-.category-page-hero .v-container {
-  position: relative;
 }
 
 .category-page-hero-inner {
@@ -275,26 +295,7 @@ useHead({
   max-width: 560px;
 }
 
-.category-page-decor {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-}
-.category-page-decor-1 {
-  width: 300px;
-  height: 300px;
-  top: -120px;
-  inset-inline-end: -80px;
-  background: radial-gradient(circle, rgba(0, 180, 183, 0.28), transparent 65%);
-}
-.category-page-decor-2 {
-  width: 220px;
-  height: 220px;
-  bottom: -100px;
-  inset-inline-start: 30%;
-  background: radial-gradient(circle, rgba(0, 160, 187, 0.15), transparent 70%);
-}
+
 
 /* ─── Toolbar ─── */
 .sort-select {
@@ -306,8 +307,54 @@ useHead({
 }
 
 /* Pagination */
-.v-pagination .active {
+.category-pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 2rem;
+}
+
+.category-pagination-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--shk-color-slate-500);
+}
+
+.category-pagination-caption strong {
+  color: var(--shk-color-ink);
+  font-weight: 700;
+}
+
+.category-pagination-sep {
+  color: var(--shk-color-slate-300);
+}
+
+/* Vuetify pagination internals — تحتاج :deep لأن scope CSS لا يخترق DOM المكوّن */
+.category-pagination :deep(.v-pagination .v-pagination-item) {
+  margin-inline: 0.125rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  font-weight: 600;
+  color: var(--shk-color-slate-600);
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.category-pagination :deep(.v-pagination .v-pagination-item:hover:not(.v-pagination-item--active)) {
+  background: var(--shk-color-surface-mint);
+  color: var(--shk-color-ink);
+}
+
+.category-pagination :deep(.v-pagination .v-pagination-item--active) {
   background: var(--shk-gradient-accent);
-  color: #fff;
+  color: var(--shk-color-ink);
+  font-weight: 700;
+  box-shadow: var(--shk-shadow-sm);
+}
+
+.category-pagination :deep(.v-pagination .v-pagination-item--active:hover) {
+  background: linear-gradient(118deg, var(--shk-color-accent) 0%, var(--shk-color-accent-hover) 100%);
 }
 </style>

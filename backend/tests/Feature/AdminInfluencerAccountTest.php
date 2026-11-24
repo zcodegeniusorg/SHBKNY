@@ -13,19 +13,19 @@ use Spatie\Permission\Models\Role;
  * كان `CreateInfluencerAccountRequest::authorize()` يستخدم
  * `can('createAccount')` **بلا موديل**، فلا يستطيع الـGate مطابقة القدرة على
  * `Influencer` فيعود `false` دائماً ⇒ زر الإضافة يردّ «This action is
- * unauthorized» حتى على `super_admin`. ولأن `searchUsers`/`createUser`
+ * unauthorized» حتى على `admin`. ولأن `searchUsers`/`createUser`
  * يمرّران `Influencer::class` فيعملان، فالخلل كان محسوساً في خطوة واحدة
  * فقط: البحث ينجح، الضغط على «إضافة» يرفض.
  */
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    foreach (['super_admin', 'marketing', 'moderation'] as $role) {
+    foreach (['admin', 'marketing', 'moderation'] as $role) {
         Role::findOrCreate($role, 'web');
     }
 });
 
-function managerUser(string $role = 'super_admin'): User
+function managerUser(string $role = 'admin'): User
 {
     $user = User::factory()->create();
     $user->assignRole($role);

@@ -4,11 +4,15 @@ namespace App\Domain\Stores\Http\Controllers;
 
 use App\Domain\Admin\Support\AdminFilters;
 use App\Domain\Stores\Actions\UpdateStoreStatusAction;
+use App\Domain\Stores\Http\Requests\UpdateStoreBannersRequest;
 use App\Domain\Stores\Http\Requests\UpdateStoreStatusRequest;
 use App\Domain\Stores\Http\Resources\StoreResource;
+use App\Domain\Stores\Services\StoreStorage;
+use App\Domain\Stores\Support\StoreBannerImages;
 use App\Http\Controllers\Controller;
 use App\Models\Store;
 use App\Support\Api\ApiResponse;
+use App\Support\Audit\AuditService;
 use App\Support\Api\Pagination;
 use App\Support\Commerce\StoreStatus;
 use Illuminate\Http\JsonResponse;
@@ -104,6 +108,44 @@ class AdminStoreController extends Controller
         ]);
 
         return ApiResponse::success(new StoreResource($copy->loadMissing('owner')), [], 201);
+    }
+
+    /**
+     * @group Admin
+     *
+     * تعديل بانرات صفحة المتجر (عروض + هدية) (للوحات الإدارية فقط).
+     *
+     * نفس حقول التحكم التي يتحكم بها التاجر، لكنها هنا متاحة للأدمن
+     * بغضّ النظر عن ملكية المتجر. الترويسة `permission:stores.manage`.
+     *
+     * @urlParam store int required معرف المتجر.
+     *
+     * @bodyParam offers_banner_title string|null عنوان بانر العروض.
+     * @bodyParam offers_banner_subtitle string|null وصف بانر العروض.
+     * @bodyParam offers_banner_image file صورة بانر العروض.
+     * @bodyParam offers_banner_image_remove boolean حذف صورة العروض.
+     * @bodyParam gift_banner_title string|null عنوان بانر الهدية.
+     * @bodyParam gift_banner_subtitle string|null وصف بانر الهدية.
+     * @bodyParam gift_banner_image file صورة بانر الهدية.
+     * @bodyParam gift_banner_image_remove boolean حذف صورة الهدية.
+     *
+     * @response 200 scenario="تم" {"data":{"id":1,"offers_banner":{},"gift_banner":{},"meta":{},"errors":[]}
+     * @response 422 scenario="البيانات غير صحيحة"
+     */
+    public function updateBanners(UpdateStoreBannersRequest $request, Store $store, StoreStorage $storage): JsonResponse
+    {
+        $data = $request->validated();
+
+        StoreBannerImages::apply($request, $store, $storage, $data, 'offers_banner_image', 'offers_banner_path');
+        StoreBannerImages::apply($request, $store, $storage, $data, 'gift_banner_image', 'gift_banner_path');
+
+        $store->update($data);
+
+        AuditService::log('admin.store.banners.update', $store, [], [
+            'keys' => array_keys($data),
+        ], 'admin');
+
+        return ApiResponse::success(new StoreResource($store->refresh()->loadMissing('owner')));
     }
 
     private function uniqueStoreSlug(string $slug): string

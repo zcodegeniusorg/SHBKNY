@@ -60,7 +60,7 @@ class CategoryController extends Controller
 
         $query = Product::query()
             ->active()
-            ->with('store')
+            ->with(['store', 'variants'])
             ->withCount('activeReviews as reviews_count')
             ->withAvg('activeReviews as rating', 'rating')
             ->whereHas('store', fn ($q) => $q->where('status', 'active'))

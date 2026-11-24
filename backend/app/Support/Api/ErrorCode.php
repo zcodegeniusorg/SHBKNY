@@ -18,6 +18,8 @@ enum ErrorCode: string
 
     case INSUFFICIENT_STOCK = 'insufficient_stock';
 
+    case PAYMENT_FAILED = 'payment_failed';
+
     case CONFLICT = 'conflict';
 
     case INTERNAL_ERROR = 'internal_error';
@@ -34,6 +36,7 @@ enum ErrorCode: string
             self::METHOD_NOT_ALLOWED => 405,
             self::RATE_LIMITED => 429,
             self::INSUFFICIENT_STOCK => 409,
+            self::PAYMENT_FAILED => 402,
             self::CONFLICT => 409,
             self::INTERNAL_ERROR => 500,
             self::SERVICE_UNAVAILABLE => 503,

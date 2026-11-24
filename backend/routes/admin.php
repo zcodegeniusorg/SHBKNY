@@ -11,9 +11,13 @@ use App\Domain\Catalog\Http\Controllers\AdminCategoryController;
 use App\Domain\Content\Http\Controllers\AdminBannerController;
 use App\Domain\Content\Http\Controllers\AdminHomeSectionController;
 use App\Domain\Content\Http\Controllers\AdminPromoStripController;
+use App\Domain\Content\Http\Controllers\AdminSiteBrandingController;
 use App\Domain\Developer\Http\Controllers\AdminDevPlanController;
+use App\Domain\Finance\Http\Controllers\AdminWithdrawalController;
+use App\Domain\Marketing\Http\Controllers\AdminCouponController;
 use App\Domain\Influencers\Http\Controllers\AdminInfluencerController;
 use App\Domain\Moderation\Http\Controllers\AdminReportController;
+use App\Domain\Packages\Http\Controllers\AdminPackageController;
 use App\Domain\Stores\Http\Controllers\AdminStoreController;
 use App\Domain\Users\Http\Controllers\PermissionController;
 use App\Domain\Users\Http\Controllers\RoleController;
@@ -60,6 +64,12 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::put('settings', [AdminSettingController::class, 'update'])
         ->middleware('permission:settings.manage,sanctum')
         ->name('admin.settings.update');
+    Route::get('site-branding', [AdminSiteBrandingController::class, 'show'])
+        ->middleware('permission:settings.view,sanctum')
+        ->name('admin.site-branding.show');
+    Route::put('site-branding', [AdminSiteBrandingController::class, 'update'])
+        ->middleware('permission:settings.manage,sanctum')
+        ->name('admin.site-branding.update');
 
     Route::get('feature-flags', [AdminFeatureFlagController::class, 'index'])
         ->middleware('permission:feature_flags.view,sanctum')
@@ -134,6 +144,10 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
         ->middleware('permission:reports.manage,sanctum')
         ->name('admin.dashboard.summary');
 
+    Route::get('dashboard/stats', [AdminDashboardController::class, 'stats'])
+        ->middleware('permission:reports.manage,sanctum')
+        ->name('admin.dashboard.stats');
+
     Route::get('categories', [AdminCategoryController::class, 'index'])
         ->middleware('permission:catalog.view,sanctum')
         ->name('admin.categories.index');
@@ -172,6 +186,9 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::patch('stores/{store}', [AdminStoreController::class, 'update'])
         ->middleware('permission:stores.manage,sanctum')
         ->name('admin.stores.update');
+    Route::patch('stores/{store}/banners', [AdminStoreController::class, 'updateBanners'])
+        ->middleware('permission:stores.manage,sanctum')
+        ->name('admin.stores.banners.update');
     Route::post('stores/{store}/duplicate', [AdminStoreController::class, 'duplicate'])
         ->middleware('permission:stores.manage,sanctum')
         ->name('admin.stores.duplicate');
@@ -205,6 +222,80 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::post('influencers/{influencer:public_id}/review', [AdminInfluencerController::class, 'review'])
         ->middleware('permission:influencers.manage,sanctum')
         ->name('admin.influencers.review');
+
+    /* ---------------------------------------------------------------------
+     * Finance (S1) — طلبات السحب: موافقة/دفع/رفض.
+     * ------------------------------------------------------------------- */
+    Route::get('withdrawals', [AdminWithdrawalController::class, 'index'])
+        ->middleware('permission:finance.view,sanctum')
+        ->name('admin.withdrawals.index');
+    Route::post('withdrawals/{withdrawal}/approve', [AdminWithdrawalController::class, 'approve'])
+        ->middleware('permission:finance.manage,sanctum')
+        ->name('admin.withdrawals.approve');
+    Route::post('withdrawals/{withdrawal}/reject', [AdminWithdrawalController::class, 'reject'])
+        ->middleware('permission:finance.manage,sanctum')
+        ->name('admin.withdrawals.reject');
+
+    /* S4 — الفواتير وإشعارات الدائن (أدمن). */
+    Route::get('invoices', [\App\Domain\Billing\Http\Controllers\AdminInvoiceController::class, 'index'])
+        ->middleware('permission:invoices.view,sanctum')
+        ->name('admin.invoices.index');
+    Route::get('invoices/{invoice}', [\App\Domain\Billing\Http\Controllers\AdminInvoiceController::class, 'show'])
+        ->middleware('permission:invoices.view,sanctum')
+        ->name('admin.invoices.show');
+    Route::get('invoices/{invoice}/pdf', [\App\Domain\Billing\Http\Controllers\AdminInvoiceController::class, 'pdf'])
+        ->middleware('permission:invoices.view,sanctum')
+        ->name('admin.invoices.pdf');
+    Route::get('credit-notes', [\App\Domain\Billing\Http\Controllers\AdminInvoiceController::class, 'creditNotes'])
+        ->middleware('permission:invoices.view,sanctum')
+        ->name('admin.credit-notes.index');
+    Route::get('credit-notes/{credit_note}/pdf', [\App\Domain\Billing\Http\Controllers\AdminInvoiceController::class, 'creditNotePdf'])
+        ->middleware('permission:invoices.view,sanctum')
+        ->name('admin.credit-notes.pdf');
+
+    /* S5 — المرتجعات (أدمن، إشراف). */
+    Route::get('returns', [\App\Domain\Returns\Http\Controllers\AdminReturnController::class, 'index'])
+        ->middleware('permission:returns.view,sanctum')
+        ->name('admin.returns.index');
+    Route::get('returns/{return_request}', [\App\Domain\Returns\Http\Controllers\AdminReturnController::class, 'show'])
+        ->middleware('permission:returns.view,sanctum')
+        ->name('admin.returns.show');
+
+    /* ---------------------------------------------------------------------
+     * Coupons (S2) — عرض/إدارة كوبونات المنصة.
+     * ------------------------------------------------------------------- */
+    Route::get('coupons', [AdminCouponController::class, 'index'])
+        ->middleware('permission:coupons.view,sanctum')
+        ->name('admin.coupons.index');
+    Route::get('coupons/{coupon}', [AdminCouponController::class, 'show'])
+        ->middleware('permission:coupons.view,sanctum')
+        ->name('admin.coupons.show');
+    Route::post('coupons', [AdminCouponController::class, 'store'])
+        ->middleware('permission:coupons.manage,sanctum')
+        ->name('admin.coupons.store');
+    Route::put('coupons/{coupon}', [AdminCouponController::class, 'update'])
+        ->middleware('permission:coupons.manage,sanctum')
+        ->name('admin.coupons.update');
+    Route::post('coupons/{coupon}/toggle', [AdminCouponController::class, 'toggle'])
+        ->middleware('permission:coupons.manage,sanctum')
+        ->name('admin.coupons.toggle');
+    Route::delete('coupons/{coupon}', [AdminCouponController::class, 'destroy'])
+        ->middleware('permission:coupons.manage,sanctum')
+        ->name('admin.coupons.destroy');
+
+    /* S10 — الباقات والاشتراكات (أدمن). */
+    Route::get('packages', [AdminPackageController::class, 'index'])
+        ->middleware('permission:packages.view,sanctum')
+        ->name('admin.packages.index');
+    Route::post('packages', [AdminPackageController::class, 'store'])
+        ->middleware('permission:packages.manage,sanctum')
+        ->name('admin.packages.store');
+    Route::put('packages/{package}', [AdminPackageController::class, 'update'])
+        ->middleware('permission:packages.manage,sanctum')
+        ->name('admin.packages.update');
+    Route::delete('packages/{package}', [AdminPackageController::class, 'destroy'])
+        ->middleware('permission:packages.manage,sanctum')
+        ->name('admin.packages.destroy');
 
     /* ---- خطة التطوير (دور developer فقط — dev_plans.*) ---- */
 

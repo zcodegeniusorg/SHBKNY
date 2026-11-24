@@ -163,14 +163,6 @@
             {{ displayPrice(cartStore.total, cartStore.currency) }}
           </span>
         </div>
-        <BaseButton
-          label="إتمام الشراء"
-          color="accent"
-          block
-          :disabled="true"
-          title="يُتاح في النطاق 3.2 (Checkout)"
-          class="mt-2"
-        />
         <NuxtLink to="/cart" class="text-decoration-none" @click="cartStore.closeDrawer()">
           <BaseButton label="عرض السلة الكاملة" variant="outline" color="primary" block class="mt-2" />
         </NuxtLink>

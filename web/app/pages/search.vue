@@ -1,9 +1,8 @@
 <template>
   <div class="shk-search">
     <!-- هيدر البحث -->
-    <section class="search-hero">
-      <VContainer :max-width="'var(--shk-container-max-width)'">
-        <div class="search-hero-inner">
+    <section class="search-hero shk-hero">
+      <div class="search-hero-inner shk-hero-inner">
           <div class="search-hero-content" data-aos="fade-down" data-aos-duration="800">
             <div class="search-hero-badge mb-4">
               <VIcon icon="mdi-magnify" size="15" class="me-1" />
@@ -31,9 +30,6 @@
             </div>
           </div>
         </div>
-      </VContainer>
-      <div class="search-decor search-decor-1" />
-      <div class="search-decor search-decor-2" />
     </section>
 
     <VContainer :max-width="'var(--shk-container-max-width)'" class="py-8">
@@ -358,7 +354,7 @@ useHead({
 /* ─── Hero ─── */
 .search-hero {
   position: relative;
-  background: var(--shk-gradient-hero);
+  background: var(--shk-gradient-primary);
   color: #fff;
   padding-block: 3.5rem 3rem;
   overflow: hidden;
@@ -431,26 +427,7 @@ useHead({
   box-shadow: var(--shk-shadow-accent);
 }
 
-.search-decor {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-}
-.search-decor-1 {
-  width: 420px;
-  height: 420px;
-  top: -160px;
-  inset-inline-end: -120px;
-  background: radial-gradient(circle, rgba(0, 180, 183, 0.30), transparent 65%);
-}
-.search-decor-2 {
-  width: 300px;
-  height: 300px;
-  bottom: -150px;
-  inset-inline-start: -60px;
-  background: radial-gradient(circle, rgba(30, 158, 110, 0.20), transparent 65%);
-}
+
 
 /* ─── Tabs ─── */
 .search-tabs {

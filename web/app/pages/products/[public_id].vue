@@ -86,6 +86,20 @@
 
             <h1 class="text-h4 font-weight-bold text-ink mb-1">{{ product.name }}</h1>
 
+            <div v-if="product.rating != null" class="d-flex align-center ga-2 mb-2">
+              <VRating
+                :model-value="Number(product.rating)"
+                readonly
+                size="18"
+                density="compact"
+                color="warning"
+                half-increments
+              />
+              <span class="text-caption text-slate-600">
+                ({{ product.reviews_count ?? 0 }} تقييم)
+              </span>
+            </div>
+
             <NuxtLink
               v-if="product.store"
               :to="`/stores/${product.store.slug}`"
@@ -154,34 +168,50 @@
             </div>
 
             <!-- Quantity + Actions -->
-            <div class="d-flex align-center flex-wrap gap-3 mb-6">
-              <div class="qty-stepper d-flex align-center">
-                <button type="button" class="qty-btn" :disabled="quantity <= 1" @click="quantity--">
-                  <VIcon size="18">mdi-minus</VIcon>
-                </button>
-                <span class="qty-value text-body-1 font-weight-bold">{{ quantity }}</span>
-                <button type="button" class="qty-btn" :disabled="quantity >= currentStock" @click="quantity++">
-                  <VIcon size="18">mdi-plus</VIcon>
-                </button>
+            <div class="buy-box mb-6">
+              <div class="d-flex align-center gap-3">
+                <div class="qty-stepper d-flex align-center" aria-label="الكمية">
+                  <button type="button" class="qty-btn" :disabled="quantity <= 1" @click="quantity--">
+                    <VIcon size="18">mdi-minus</VIcon>
+                  </button>
+                  <span class="qty-value text-body-1 font-weight-bold">{{ quantity }}</span>
+                  <button type="button" class="qty-btn" :disabled="quantity >= currentStock" @click="quantity++">
+                    <VIcon size="18">mdi-plus</VIcon>
+                  </button>
+                </div>
+                <span class="text-subtitle-2 text-slate-600 d-flex align-center ga-1">
+                  الإجمالي:
+                  <span class="text-primary font-weight-bold text-subtitle-1" dir="ltr">
+                    {{ displayPrice(lineTotal, product.currency) }}
+                  </span>
+                </span>
               </div>
 
-              <BaseButton
-                color="primary"
-                class="product-cta"
-                :disabled="currentStock <= 0"
-                :loading="adding"
-                @click="addToCart"
-              >
-                <VIcon icon="mdi-cart-outline" size="20" class="me-2" />
-                أضف إلى السلة
-              </BaseButton>
-              <BaseButton
-                label="اشترِ الآن"
-                color="accent"
-                class="product-cta"
-                :disabled="currentStock <= 0"
-                @click="notifyComingSoon"
-              />
+              <div class="buy-actions d-flex flex-column ga-2 mt-3">
+                <BaseButton
+                  block
+                  color="accent"
+                  class="product-cta"
+                  :disabled="currentStock <= 0"
+                  :loading="buyingNow"
+                  @click="buyNow"
+                >
+                  <VIcon icon="mdi-lightning-bolt" size="20" class="me-2" />
+                  اشترِ الآن
+                </BaseButton>
+                <BaseButton
+                  block
+                  color="primary"
+                  variant="soft"
+                  class="product-cta"
+                  :disabled="currentStock <= 0"
+                  :loading="adding"
+                  @click="addToCart"
+                >
+                  <VIcon icon="mdi-cart-plus-outline" size="20" class="me-2" />
+                  أضف إلى السلة
+                </BaseButton>
+              </div>
             </div>
 
             <p v-if="product.short_description" class="text-body-1 text-slate-700">
@@ -328,6 +358,7 @@ const zoomOpen = ref(false)
 const snackbar = ref(false)
 const snackbarText = ref('')
 const adding = ref(false)
+const buyingNow = ref(false)
 
 const gallery = computed<string[]>(() => {
   const images = (product.value?.images ?? [])
@@ -393,6 +424,12 @@ const hasDiscount = computed<boolean>(
   () => currentDiscount.value > 0 && currentPricePrevMinor.value !== null,
 )
 
+/** إجمالي السطر (سعر × كمية) من الوحدة الرئيسية — العرض فقط [2.2.6]. */
+const lineTotal = computed<string>(() => {
+  const value = Number(currentPrice.value)
+  return Number.isNaN(value) ? currentPrice.value : String(value * quantity.value)
+})
+
 const dimensionsLabel = computed<string>(() => {
   const d = product.value?.dimensions
   if (!d) return ''
@@ -410,18 +447,28 @@ function selectVariant(variant: ProductVariant): void {
   quantity.value = 1
 }
 
+const VARIANT_KEY_AR: Record<string, string> = {
+  color: 'اللون',
+  size: 'المقاس',
+}
+
 function variantLabel(variant: ProductVariant): string {
   if (variant.attributes && Object.keys(variant.attributes).length > 0) {
-    return Object.entries(variant.attributes).map(([key, value]) => `${key}: ${value}`).join(' — ')
+    return Object.entries(variant.attributes)
+      .map(([key, value]) => `${VARIANT_KEY_AR[key] ?? key}: ${value}`)
+      .join(' — ')
   }
   return `الخيار ${variant.id}`
 }
 
+function requireLogin(): boolean {
+  if (authStore.isAuthenticated) return true
+  router.push({ path: '/login', query: { redirect: route.fullPath } })
+  return false
+}
+
 async function addToCart(): Promise<void> {
-  if (!authStore.isAuthenticated) {
-    await router.push({ path: '/login', query: { redirect: route.fullPath } })
-    return
-  }
+  if (!requireLogin()) return
 
   adding.value = true
   try {
@@ -430,14 +477,32 @@ async function addToCart(): Promise<void> {
       variantId: selectedVariant.value?.id ?? null,
       quantity: quantity.value,
     })
+    cartStore.openDrawer()
   } finally {
     adding.value = false
   }
 }
 
-function notifyComingSoon(): void {
-  snackbarText.value = 'سيتم تفعيل الشراء المباشر في النطاق 3.2 (Checkout).'
-  snackbar.value = true
+/** اشترِ الآن: يُضيف المنتج (بالكمية المختارة) ثم ينتقل مباشرة إلى إتمام الطلب. */
+async function buyNow(): Promise<void> {
+  if (!requireLogin()) return
+
+  buyingNow.value = true
+  snackbarText.value = ''
+  try {
+    await cartStore.add({
+      productId: product.value!.id,
+      variantId: selectedVariant.value?.id ?? null,
+      quantity: quantity.value,
+    })
+  } catch {
+    // رسالة الخطأ تُعرض من السنتور عبر flash() — لا نتنقل للفاتورة.
+    return
+  } finally {
+    buyingNow.value = false
+  }
+  // صفحة الدفع تدير بنفسها مفتاح الإيديمبوتنسي (beginCheckout في onBeforeMount).
+  router.push('/checkout')
 }
 
 const perks = [
@@ -543,14 +608,10 @@ useHead({
 }
 
 /* Summary column */
-.product-summary {
-  height: 100%;
-}
-
 @media (min-width: 960px) {
   .product-summary {
     position: sticky;
-    top: 84px;
+    top: 96px;
   }
 }
 
@@ -591,9 +652,16 @@ useHead({
   text-align: center;
 }
 
-/* CTA buttons */
-.product-cta {
-  min-width: 148px;
+/* Buy box: الصف العلوي (الكمية + الإجمالي) والصف السفلي (زران بعرض كامل) */
+.buy-box {
+  padding: 0.875rem;
+  background: var(--shk-color-surface-soft);
+  border: 1px solid var(--shk-color-gray-200);
+  border-radius: var(--shk-radius-lg);
+}
+
+.buy-box .product-cta {
+  width: 100%;
 }
 
 /* Trust perks */

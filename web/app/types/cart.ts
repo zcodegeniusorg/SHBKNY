@@ -39,6 +39,19 @@ export interface CartStoreGroup {
   items: CartLine[]
 }
 
+/** كوبون مطبَّق على السلة (S2) — أو كائن «غير صالح» عند انتهاء صلاحيته. */
+export interface CartCouponView {
+  code: string
+  invalid?: boolean
+  type?: 'percentage' | 'fixed' | 'free_shipping'
+  value?: number | null
+  value_label?: string
+  discount_minor?: number
+  discount?: string
+  free_shipping?: boolean
+  free_shipping_stores?: number[]
+}
+
 export interface Cart {
   id: number
   items_count: number
@@ -46,9 +59,19 @@ export interface Cart {
   total_minor: number
   total: string
   currency: string
+  coupon: CartCouponView | null
   stores: CartStoreGroup[]
   items: CartLine[]
 }
 
+export interface CouponPreviewPayload {
+  coupon: { code: string; type: string; value: number | null; value_label: string }
+  discount_minor: number
+  discount: string
+  free_shipping: boolean
+  free_shipping_stores: number[]
+}
+
 export type CartEnvelope = ApiEnvelope<Cart>
 export type CartCountEnvelope = ApiEnvelope<{ items_count: number; products_count: number }>
+export type CouponPreviewEnvelope = ApiEnvelope<CouponPreviewPayload>

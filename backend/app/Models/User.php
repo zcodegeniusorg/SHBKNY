@@ -114,7 +114,7 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->hasRole('super_admin');
+        return $this->hasRole('admin');
     }
 
     /**

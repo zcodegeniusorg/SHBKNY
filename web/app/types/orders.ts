@@ -82,8 +82,11 @@ export interface SubOrder {
   discount_minor: number
   total: string
   total_minor: number
+  /* S3 — تاريخ اكتمال دفع الفرع. */
+  paid_at?: string | null
+  /* S4 — فاتورة الطلب الفرعي (إن وُجدت). */
+  invoice?: { id: number; number: string; issued_at: string | null } | null
   notes: string | null
-  order_public_id?: string | null
   customer?: { name: string | null; phone: string | null } | null
   shipping_address?: Record<string, unknown> | null
   items?: OrderItemView[]
@@ -108,8 +111,17 @@ export interface Order {
   discount_minor: number
   total: string
   total_minor: number
+  /* S2 — كوبون الطلب (لقطة عند الشراء). */
+  coupon_id: number | null
+  coupon_code: string | null
+  coupon_discount_minor: number
+  discount_breakdown: Array<Record<string, unknown>> | null
+  loyalty_points_redeemed?: number
+  loyalty_discount_minor?: number
   shipping_address: Record<string, unknown> | null
   notes: string | null
+  /* S3 — تاريخ اكتمال الدفع عند أول احتساب. */
+  paid_at?: string | null
   sub_orders?: SubOrder[]
   items?: OrderItemBrief[] | null
   status_history?: OrderStatusHistoryEntry[]
@@ -121,6 +133,10 @@ export interface PlaceOrderPayload {
   address_id: number
   payment_method: PaymentMethod
   notes?: string | null
+  /** S2 — كود الكوبون الصريح (إن حُذف كوبون السلة فلا يُمرَّر؛ يُفعَّل كوبون السلة تلقائيًا). */
+  coupon_code?: string | null
+  /** S9 — نقاط الولاء (استرداد). */
+  points_to_redeem?: number
 }
 
 export type OrderEnvelope = ApiEnvelope<Order>

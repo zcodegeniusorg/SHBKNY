@@ -1,11 +1,10 @@
 <template>
-  <VContainer
+  <div
     v-if="banners.length"
-    :max-width="'var(--shk-container-max-width)'"
-    class="home-wide-banner"
+    class="shk-page home-wide-banner"
   >
     <BannerSlider :banners="banners" contained :height="height" />
-  </VContainer>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -26,7 +25,7 @@ defineOptions({ name: 'HomeWideBanner' })
 
 <style scoped>
 .home-wide-banner {
-  padding-top: var(--shk-space-3xl);
-  padding-bottom: var(--shk-space-3xl);
+  padding-top: 1.1rem;
+  padding-bottom: 1.1rem;
 }
 </style>

@@ -28,6 +28,12 @@ class Order extends Model
             'shipping_fee_minor' => 'integer',
             'discount_minor' => 'integer',
             'total_minor' => 'integer',
+            'coupon_discount_minor' => 'integer',
+            'discount_breakdown' => 'array',
+            'loyalty_points_redeemed' => 'integer',
+            'loyalty_discount_minor' => 'integer',
+            'paid_at' => 'datetime',
+            'delivered_at' => 'datetime',
         ];
     }
 
@@ -44,6 +50,14 @@ class Order extends Model
     public function subOrders(): HasMany
     {
         return $this->hasMany(SubOrder::class);
+    }
+
+    /**
+     * S4 — الفواتير (واحد لكل طلب فرعي مدفوع).
+     */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
     }
 
     public function statusHistory(): HasMany

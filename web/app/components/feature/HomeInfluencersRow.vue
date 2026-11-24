@@ -1,6 +1,6 @@
 <template>
   <section class="home-influencers-section">
-    <VContainer :max-width="'var(--shk-container-max-width)'">
+    <div class="shk-page">
       <div class="section-head">
         <div class="section-head-title">
           <span class="fire-icon">🔥</span>
@@ -81,7 +81,7 @@
         title="لا يوجد مسوقون حالياً"
         text="قريباً سينضم إلينا نخبة من المسوقين والمؤثرين."
       />
-    </VContainer>
+    </div>
   </section>
 </template>
 
@@ -131,7 +131,7 @@ onMounted(() => { fetchInfluencers() })
 
 <style scoped>
 .home-influencers-section {
-  padding: 1.25rem 0 0.75rem;
+  padding: 1rem 0 0.35rem;
 }
 
 .section-head {

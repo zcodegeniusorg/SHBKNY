@@ -28,8 +28,20 @@
 
       <div v-for="sub in checkout.placedOrder.sub_orders ?? []" :key="sub.id" class="sub-order-row">
         <span class="font-weight-semibold text-ink">{{ sub.store?.name ?? 'متجر' }}</span>
-        <span class="text-body-2 text-slate-600">{{ displayPrice(sub.total, sub.currency) }}</span>
+        <span class="text-body-2" :class="sub.status === 'cancelled' ? 'text-error' : 'text-slate-600'">
+          {{ displayPrice(sub.total, sub.currency) }}
+          <template v-if="sub.status === 'cancelled'">— أُلغي (فشل الدفع)</template>
+        </span>
       </div>
+
+      <p class="text-body-2 mt-3 mb-0" :class="checkout.placedOrder.payment_status === 'paid' ? 'text-success' : 'text-slate-600'">
+        <template v-if="checkout.placedOrder.payment_status === 'paid'">
+          <VIcon icon="mdi-shield-check" size="16" class="me-1" />تم تأكيد الدفع بنجاح.
+        </template>
+        <template v-else>
+          الدفع عند الاستلام — ستدفع عند وصول الطلب.
+        </template>
+      </p>
 
       <VDivider class="my-4" />
 
@@ -109,32 +121,156 @@
               icon="mdi-map-marker-plus-outline"
               title="لا توجد عناوين"
               text="أضف عنوانًا للتوصيل قبل إتمام الطلب."
-              action-text="إضافة عنوان"
+              action-text="أضف عنوان"
               class="my-2"
-              @action="router.push('/account/addresses')"
+              @action="showAddressDialog = true"
             />
-            <VRadioGroup v-else v-model="addressId" color="accent" class="mt-1">
-              <VRadio
-                v-for="addr in account.addresses"
-                :key="addr.id"
-                :value="addr.id"
-                :label="addressLabel(addr)"
-                class="address-radio"
-              />
-            </VRadioGroup>
+            <template v-else>
+              <VRadioGroup v-model="addressId" color="accent" class="mt-1">
+                <VRadio
+                  v-for="addr in account.addresses"
+                  :key="addr.id"
+                  :value="addr.id"
+                  :label="addressLabel(addr)"
+                  class="address-radio"
+                />
+              </VRadioGroup>
+              <div class="mt-2">
+                <BaseButton
+                  label="+ أضف عنوان جديد"
+                  variant="ghost"
+                  size="small"
+                  color="primary"
+                  @click="showAddressDialog = true"
+                />
+              </div>
+            </template>
           </BaseCard>
+
+          <!-- Dialog إضافة عنوان -->
+          <VDialog v-model="showAddressDialog" max-width="560" scrollable>
+            <VCard>
+              <VCardTitle class="d-flex align-center justify-space-between pa-4">
+                <span class="text-h6 font-weight-bold">إضافة عنوان جديد</span>
+                <VBtn icon variant="text" size="small" @click="showAddressDialog = false">
+                  <VIcon>mdi-close</VIcon>
+                </VBtn>
+              </VCardTitle>
+              <VDivider />
+              <VCardText class="pa-4">
+                <VForm ref="addressForm" @submit.prevent="saveAddress">
+                  <VRow dense>
+                    <VCol cols="12" sm="6">
+                      <VTextField
+                        v-model="newAddr.name"
+                        label="الاسم الكامل"
+                        variant="outlined"
+                        density="comfortable"
+                        :rules="[v => !!v || 'مطلوب']"
+                        required
+                      />
+                    </VCol>
+                    <VCol cols="12" sm="6">
+                      <VTextField
+                        v-model="newAddr.phone"
+                        label="رقم الهاتف"
+                        variant="outlined"
+                        density="comfortable"
+                        :rules="[v => !!v || 'مطلوب']"
+                        required
+                      />
+                    </VCol>
+                    <VCol cols="12">
+                      <VTextField
+                        v-model="newAddr.address_line1"
+                        label="العنوان التفصيلي"
+                        variant="outlined"
+                        density="comfortable"
+                        :rules="[v => !!v || 'مطلوب']"
+                        required
+                      />
+                    </VCol>
+                    <VCol cols="12" sm="6">
+                      <VTextField
+                        v-model="newAddr.city"
+                        label="المدينة / المنطقة"
+                        variant="outlined"
+                        density="comfortable"
+                        :rules="[v => !!v || 'مطلوب']"
+                        required
+                      />
+                    </VCol>
+                    <VCol cols="12" sm="6">
+                      <VSelect
+                        v-model="newAddr.label"
+                        :items="[{ title: 'منزل', value: 'home' }, { title: 'مكتب', value: 'office' }, { title: 'أخرى', value: 'other' }]"
+                        label="نوع العنوان"
+                        variant="outlined"
+                        density="comfortable"
+                      />
+                    </VCol>
+                    <VCol cols="12">
+                      <VCheckbox
+                        v-model="newAddr.is_default"
+                        label="تعيين كعنوان افتراضي"
+                        color="accent"
+                        density="comfortable"
+                        hide-details
+                      />
+                    </VCol>
+                  </VRow>
+                  <div v-if="addrSaveError" class="mt-2">
+                    <VAlert type="error" density="compact" :text="addrSaveError" />
+                  </div>
+                </VForm>
+              </VCardText>
+              <VDivider />
+              <VCardActions class="pa-4 d-flex gap-2">
+                <VBtn variant="outlined" @click="showAddressDialog = false">إلغاء</VBtn>
+                <VBtn
+                  color="accent"
+                  :loading="addrSaving"
+                  @click="saveAddress"
+                >
+                  حفظ العنوان
+                </VBtn>
+              </VCardActions>
+            </VCard>
+          </VDialog>
 
           <!-- طريقة الدفع -->
           <BaseCard class="pa-5 mb-4">
             <h2 class="text-h6 font-weight-bold text-ink mb-2">طريقة الدفع</h2>
             <p class="text-caption text-slate-500 mb-3 mb-0">
-              ستدفع عند استلام الطلب أصلًا — الدفع الرقمي قريبًا.
+              البطاقة ومحفظة شبكني تتاحان الآن — ستُدفع فور تأكيد الطلب.
             </p>
             <VRadioGroup v-model="paymentMethod" color="accent" class="mt-2">
               <VRadio value="cod" label="الدفع عند الاستلام (نقدي)" />
-              <VRadio value="card" label="بطاقة بنكية (قريبًا)" disabled />
-              <VRadio value="wallet" label="محفظة شبكني (قريبًا)" disabled />
+              <VRadio value="card" label="بطاقة بنكية" />
+              <VRadio value="wallet" label="محفظة شبكني" />
             </VRadioGroup>
+          </BaseCard>
+
+          <!-- كود الخصم (S2) -->
+          <BaseCard class="pa-5 mb-4">
+            <h2 class="text-h6 font-weight-bold text-ink mb-2">كود الخصم</h2>
+            <CouponField />
+          </BaseCard>
+
+          <!-- نقاط الولاء (S9) -->
+          <BaseCard class="pa-5 mb-4">
+            <h2 class="text-h6 font-weight-bold text-ink mb-2">نقاط الولاء</h2>
+            <p class="text-caption text-slate-500 mb-2">
+              رصيدك: {{ loyaltyBalance }} نقطة. 100 نقطة = 1.000 {{ cartStore.currency }}
+            </p>
+            <VTextField
+              v-model.number="pointsToRedeem"
+              type="number"
+              variant="outlined"
+              density="comfortable"
+              label="نقاط للاسترداد (اختياري)"
+              hide-details
+            />
           </BaseCard>
 
           <!-- ملاحظات -->
@@ -163,6 +299,13 @@
           <div class="summary-row">
             <span class="text-slate-600">الشحن</span>
             <span>تُحتسب عند كل متجر</span>
+          </div>
+
+          <div v-if="cartStore.cart?.coupon && !cartStore.cart.coupon.invalid" class="summary-row">
+            <span class="text-slate-600">الخصم ({{ cartStore.cart.coupon.code }})</span>
+            <span class="font-weight-semibold text-success">
+              −{{ displayPrice(cartStore.cart.coupon.discount ?? '0', cartStore.currency) }}
+            </span>
           </div>
 
           <VDivider class="my-3" />
@@ -196,6 +339,7 @@ import { storeToRefs } from 'pinia'
 import { useAccountStore } from '~/stores/account'
 import { useCartStore } from '~/stores/cart'
 import { useCheckoutStore } from '~/stores/checkout'
+import { api } from '~/utils/http'
 import type { Address } from '~/types/account'
 import type { PaymentMethod } from '~/types/orders'
 import { displayPrice } from '~/utils/money'
@@ -215,6 +359,29 @@ const cartLoading = ref(true)
 const addressId = ref<number | null>(null)
 const paymentMethod = ref<PaymentMethod>('cod')
 const notes = ref('')
+const pointsToRedeem = ref<number>(0)
+const loyaltyBalance = ref(0)
+
+// Address Dialog
+const showAddressDialog = ref(false)
+const addrSaving = ref(false)
+const addrSaveError = ref('')
+const addressForm = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null)
+const newAddr = ref<{
+  name: string
+  phone: string
+  address_line1: string
+  city: string
+  label: 'home' | 'office' | 'other'
+  is_default: boolean
+}>({
+  name: '',
+  phone: '',
+  address_line1: '',
+  city: '',
+  label: 'home',
+  is_default: false,
+})
 
 const canSubmit = computed(() => !!addressId.value && !checkout.placing)
 
@@ -230,6 +397,33 @@ function addressLabel(addr: Address): string {
   return parts.filter(Boolean).join('، ')
 }
 
+async function saveAddress(): Promise<void> {
+  if (addressForm.value) {
+    const { valid } = await addressForm.value.validate()
+    if (!valid) return
+  }
+  addrSaving.value = true
+  addrSaveError.value = ''
+  try {
+    const created = await account.createAddress({
+      label: newAddr.value.label,
+      name: newAddr.value.name,
+      phone: newAddr.value.phone,
+      address_line1: newAddr.value.address_line1,
+      city: newAddr.value.city,
+      is_default: newAddr.value.is_default,
+    })
+    addressId.value = created.id
+    showAddressDialog.value = false
+    // reset form
+    newAddr.value = { name: '', phone: '', address_line1: '', city: '', label: 'home', is_default: false }
+  } catch (e) {
+    addrSaveError.value = (e as Error).message || 'حدث خطأ أثناء الحفظ'
+  } finally {
+    addrSaving.value = false
+  }
+}
+
 async function submit(): Promise<void> {
   if (!addressId.value || checkout.placing) {
     return
@@ -239,6 +433,7 @@ async function submit(): Promise<void> {
       address_id: addressId.value,
       payment_method: paymentMethod.value,
       notes: notes.value.trim() || null,
+      points_to_redeem: pointsToRedeem.value || undefined,
     })
     await cartStore.refresh()
   } catch {
@@ -263,6 +458,13 @@ onMounted(() => {
     .then((list) => {
       const fallback = list.find((a) => a.is_default) ?? list[0]
       addressId.value = fallback?.id ?? null
+    })
+    .catch(() => {})
+
+  // Loyalty balance (S9)
+  api<{ data: { balance: number } }>('/api/v1/account/loyalty')
+    .then((res) => {
+      loyaltyBalance.value = res.data.balance ?? 0
     })
     .catch(() => {})
 })

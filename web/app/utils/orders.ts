@@ -80,6 +80,18 @@ export function paymentStatusLabel(status: PaymentStatus): string {
   return PAYMENT_STATUS_LABELS[status] ?? status
 }
 
+const PAYMENT_STATUS_COLORS: Record<PaymentStatus, string> = {
+  unpaid: 'warning',
+  paid: 'success',
+  failed: 'error',
+  refunded: 'grey-darken-1',
+  partially_refunded: 'grey-darken-1',
+}
+
+export function paymentStatusColor(status: PaymentStatus): string {
+  return PAYMENT_STATUS_COLORS[status] ?? 'info'
+}
+
 /** تنسيق التاريخ والوقت للطلبات. */
 export function formatOrderDate(value: string | null): string {
   if (!value) {

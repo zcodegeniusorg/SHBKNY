@@ -47,6 +47,7 @@ final class OrderStatusMachine
         OrderStatus::Delivered->value => [
             OrderStatus::Completed->value,
             OrderStatus::Disputed->value,
+            OrderStatus::Refunded->value,
         ],
         OrderStatus::Disputed->value => [
             OrderStatus::Completed->value,
@@ -54,7 +55,9 @@ final class OrderStatusMachine
         ],
         OrderStatus::Refunded->value => [],
         OrderStatus::Cancelled->value => [],
-        OrderStatus::Completed->value => [],
+        OrderStatus::Completed->value => [
+            OrderStatus::Refunded->value,
+        ],
     ];
 
     /**
@@ -126,6 +129,49 @@ final class OrderStatusMachine
             if ($paymentStatus !== null && $paymentStatus !== $entity->payment_status) {
                 $updates['payment_status'] = $paymentStatus;
             }
+
+            /*
+             * التسوية المالية (S1):
+             * - تحوّل الدفع إلى paid لأول مرة (بطاقة، أو COD عند التسليم)
+             *   → قيدَا عمولة المنصة + حصّة المتجر.
+             * - إلغاء/استرداد لمدفوع → عكس القيدَين.
+             * القيود idempotent عبر مفتاح الطلب الفرعي فلا تتكرر.
+             */
+            $fromPayment = $entity->payment_status;
+            $toPayment = $updates['payment_status'] ?? $fromPayment;
+            $wasSettled = in_array($fromPayment, [PaymentStatus::Paid, PaymentStatus::PartiallyRefunded], true);
+
+            if ($toPayment === PaymentStatus::Paid
+                && ! $wasSettled
+            ) {
+                \App\Domain\Finance\Services\LedgerService::settleSubOrder($entity, $actor);
+                \App\Domain\Billing\Services\InvoiceService::issueForSubOrder($entity);
+                if ($entity->order?->user instanceof \App\Models\User) {
+                    \App\Domain\Loyalty\Services\LoyaltyService::earnForSubOrder($entity->order->user, $entity);
+                }
+                // Affiliate (influencer) commissions: pending -> payable + credit ledger.
+                \App\Domain\Influencers\Services\CommissionSettlementService::settleForSubOrder($entity, $actor);
+            }
+
+            if ($wasSettled && in_array($to, [OrderStatus::Cancelled, OrderStatus::Refunded, OrderStatus::PartiallyRefunded], true)) {
+                \App\Domain\Finance\Services\LedgerService::reverseSubOrderSettlement($entity, $actor, "عكس التسوية — {$to->value}");
+                \App\Domain\Billing\Services\InvoiceService::issueCreditNoteForRefund($entity, $actor);
+            }
+
+            // Affiliate commissions: payable/paid -> reversed + negative entry;
+            // pending (never credited) -> rejected. Idempotent internally.
+            if (in_array($to, [OrderStatus::Cancelled, OrderStatus::Refunded, OrderStatus::PartiallyRefunded], true)) {
+                \App\Domain\Influencers\Services\CommissionSettlementService::reverseForSubOrder($entity, $actor, "عكس التسوية — {$to->value}");
+            }
+
+            // Loyalty: reverse earned points + restore redeemed points on refund/cancel.
+            if (in_array($to, [OrderStatus::Cancelled, OrderStatus::Refunded, OrderStatus::PartiallyRefunded], true)) {
+                $customer = $entity->order?->user;
+                if ($customer instanceof \App\Models\User) {
+                    \App\Domain\Loyalty\Services\LoyaltyService::reverseEarnForSubOrder($customer, $entity);
+                    \App\Domain\Loyalty\Services\LoyaltyService::restoreRedemptionForSubOrder($customer, $entity);
+                }
+            }
         }
 
         /* تاريخ التسليم على الطلب الأب عند بلوغ delivered/completed — يُثبَّت مرة واحدة. */
@@ -151,6 +197,32 @@ final class OrderStatusMachine
         ]);
 
         AuditService::log('order.status_changed', $entity, ['status' => $from?->value], ['status' => $to->value], 'orders');
+
+        /* S8 — إشعار العميل بتحديث حالة الطلب الفرعي. */
+        if ($entity instanceof SubOrder) {
+            $customer = $entity->order?->user;
+            if ($customer instanceof \App\Models\User) {
+                $type = match ($to) {
+                    OrderStatus::Paid => \App\Support\Notifications\NotificationType::ORDER_PAID,
+                    OrderStatus::Shipped => \App\Support\Notifications\NotificationType::ORDER_SHIPPED,
+                    OrderStatus::Delivered => \App\Support\Notifications\NotificationType::ORDER_DELIVERED,
+                    OrderStatus::Completed => \App\Support\Notifications\NotificationType::ORDER_COMPLETED,
+                    OrderStatus::Cancelled => \App\Support\Notifications\NotificationType::ORDER_CANCELLED,
+                    OrderStatus::Refunded => \App\Support\Notifications\NotificationType::ORDER_REFUNDED,
+                    OrderStatus::PartiallyRefunded => \App\Support\Notifications\NotificationType::ORDER_PARTIALLY_REFUNDED,
+                    default => null,
+                };
+                if ($type !== null) {
+                    \App\Support\Notifications\NotificationService::send(
+                        $customer,
+                        $type,
+                        'تحديث حالة الطلب',
+                        'الطلب #' . $entity->order->order_number . ' — ' . $to->value,
+                        ['order_id' => $entity->order_id, 'sub_order_id' => $entity->id],
+                    );
+                }
+            }
+        }
 
         /* إعادة المخزون عند الإلغاء أو الاسترداد — إغلاق دورة حياة الطلب الفرعي [3.2 تكميل]. */
         if ($entity instanceof SubOrder && in_array($to, [OrderStatus::Cancelled, OrderStatus::Refunded], true)) {
@@ -198,7 +270,7 @@ final class OrderStatusMachine
      */
     private static function reconcileParentOrder(Order $order, ?Model $actor): void
     {
-        $subs = $order->subOrders()->withoutGlobalScopes()->get(['status', 'payment_status']);
+        $subs = $order->subOrders()->withoutGlobalScopes()->get(['status', 'payment_status', 'refunded_minor']);
 
         if ($subs->isEmpty()) {
             return;
@@ -264,7 +336,8 @@ final class OrderStatusMachine
         $allRefunded = $subs->isNotEmpty()
             && $subs->every(fn (SubOrder $subOrder): bool => $subOrder->payment_status->value === PaymentStatus::Refunded->value);
 
-        $someRefunded = $subs->contains(fn (SubOrder $subOrder): bool => $subOrder->payment_status->value === PaymentStatus::Refunded->value);
+        $someRefunded = $subs->contains(fn (SubOrder $subOrder): bool => $subOrder->payment_status->value === PaymentStatus::Refunded->value
+            || (int) $subOrder->refunded_minor > 0);
 
         $payment = match (true) {
             $allRefunded => PaymentStatus::Refunded,

@@ -292,7 +292,7 @@ test('owner can view and update their store only', function () {
 
 test('admin can list, inspect and change store status, and approval grants the store role', function () {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
     $owner = storeOwner();
 
     $store = Store::create([
@@ -330,7 +330,7 @@ test('admin can list, inspect and change store status, and approval grants the s
 
 test('after store approval the owner profile reports the merchant (store) role', function () {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
     $owner = storeOwner();
 
     $store = Store::create([

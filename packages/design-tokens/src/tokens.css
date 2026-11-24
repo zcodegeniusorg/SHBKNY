@@ -43,6 +43,9 @@
   --shk-color-gray-300: #E4E3E1;
   --shk-color-gray-400: #D3D2CF;
   --shk-color-gray-500: #BFBEBB;
+  --shk-color-slate-300: #B0BAC4;
+  --shk-color-slate-400: #8A97A3;
+  --shk-color-slate-500: #6B7885;
   --shk-color-slate-600: #7A8794;
   --shk-color-slate-700: #4C5A66;
   --shk-color-ink: #101828;
@@ -64,11 +67,24 @@
   --shk-color-brown-900: #1B1512;
   --shk-color-brown-800: #28190E;
 
+  /* ═══ Aliases (referenced across the app) ═══ */
+  /* ثانوي = accent (gold) — كان `--shk-color-secondary` مفقودًا */
+  --shk-color-secondary: var(--shk-color-accent);
+  --shk-color-success-soft: #E3F4EC;
+  --shk-color-slate-100: #E4E3E1;
+  --shk-color-slate-400: #D3D2CF;
+  --shk-color-slate-800: #374151;
+  --shk-color-surface-mint: #E7F4EE;
+
   /* ═══ Gradients ═══ */
   --shk-gradient-gold: linear-gradient(135deg, #C9963F 0%, #DFAA59 45%, #F3DB9F 100%);
   --shk-gradient-gold-soft: linear-gradient(135deg, #F3DB9F 0%, #F7E29D 100%);
   --shk-gradient-navy: linear-gradient(135deg, #0A152A 0%, #18284E 100%);
   --shk-gradient-navy-deep: linear-gradient(135deg, #051434 0%, #0A152A 60%, #18284E 100%);
+  /* هوية الصفحات: أساس داكن عميق يُطبَّع فوقه توهج ذهبي (`.shk-hero`) */
+  --shk-gradient-primary: linear-gradient(118deg, #040D1F 0%, #0A152A 52%, #14264D 100%);
+  --shk-gradient-admin: linear-gradient(135deg, #051434 0%, #0A152A 60%, #18284E 100%);
+  --shk-gradient-surface: linear-gradient(180deg, #FFFFFF 0%, #F7F6F4 100%);
   --shk-gradient-footer: linear-gradient(180deg, #091830 0%, #050F21 100%);
   --shk-gradient-hero: linear-gradient(120deg, #0A152A 0%, #18284E 45%, #0A152A 100%);
   --shk-gradient-purple: linear-gradient(135deg, #2A2159 0%, #3B2F7A 55%, #1B1740 100%);
@@ -116,6 +132,9 @@
   --shk-space-md: 0.75rem;
   --shk-space-lg: 1rem;
   --shk-space-xl: 1.25rem;
+  --shk-space-1: 0.25rem;
+  --shk-space-2: 0.5rem;
+  --shk-spacing-xl: 1.25rem;
   --shk-space-2xl: 1.5rem;
   --shk-space-3xl: 2rem;
   --shk-space-4xl: 2.5rem;
@@ -167,6 +186,31 @@
   --shk-topbar-height: 36px;
   --shk-navbar-height: 52px;
 }
+
+/* ─── حاوية الصفحات العامة (بدل VContainer) — نفس سلوكه تمامًا ─── */
+.shk-page {
+  width: 100%;
+  max-width: var(--shk-container-max-width);
+  margin-inline: auto;
+  padding: 1rem;
+}
+
+.shk-page--flush { padding-block: 0; }
+
+/* ─── أدوات gap توافقية (Vuetify 4 يوفر `ga-*` فقط بينما الكود يستخدم `gap-*`) ───
+   القيم مطابقة تمامًا لـ `ga-*` في Vuetify حتى تكون الاستعاضة بينهما آمنة. */
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.gap-5 { gap: 20px; }
+.gap-6 { gap: 24px; }
+.gap-7 { gap: 28px; }
+.gap-8 { gap: 32px; }
+.gap-9 { gap: 36px; }
+.gap-10 { gap: 40px; }
+.gap-11 { gap: 44px; }
+.gap-12 { gap: 48px; }
 
 /* ─── Global base styles ─── */
 html {
@@ -285,4 +329,57 @@ code, kbd, samp, pre {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
+}
+
+/* ═══ Brand Hero — هوية موحّدة لهيدرات كل الصفحات ═══
+   تُضاف إلى عنصر الـ<section> (`.shk-hero`) وتُغلّف المحتوى بـ `.shk-hero-inner`
+   بدل VContainer. الطبقات عبر pseudo-elements لتفادي التعارض مع تنسيقات الصفحة. */
+.shk-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* توهج هوية المنصة: ذهبي + كحلي + نسيج خطي خفيف */
+.shk-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 340px at 88% -8%, rgba(223, 170, 89, 0.24), transparent 60%),
+    radial-gradient(760px 320px at 8% 118%, rgba(24, 40, 78, 0.60), transparent 62%),
+    radial-gradient(520px 240px at 50% -12%, rgba(223, 170, 89, 0.14), transparent 60%),
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 24px);
+  -webkit-mask-image: linear-gradient(#000, #000);
+  animation: shk-hero-glow 9s ease-in-out infinite alternate;
+}
+
+/* خط ذهبي علوي رفيع — طابع ثابت لهوية المنصة */
+.shk-hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 4;
+  background: var(--shk-gradient-gold);
+  box-shadow: 0 0 18px rgba(223, 170, 89, 0.55);
+}
+
+@keyframes shk-hero-glow {
+  from { opacity: 0.85; }
+  to   { opacity: 1; }
+}
+
+/* الحاوية الداخلية: تحل محل VContainer بهامش ثابت بعرض المنصة */
+.shk-hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--shk-container-max-width);
+  margin-inline: auto;
+  padding-inline: 2rem;
 }

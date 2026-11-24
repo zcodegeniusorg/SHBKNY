@@ -27,12 +27,12 @@ final class ConcurrentCheckout
         $user = User::query()->findOrFail($userId);
 
         try {
-            $order = app(PlaceOrderAction::class)->execute($user, [
+            $outcome = app(PlaceOrderAction::class)->execute($user, [
                 'address_id' => $addressId,
                 'payment_method' => 'cod',
             ]);
 
-            return ['ok' => true, 'order_id' => $order->id];
+            return ['ok' => true, 'order_id' => $outcome->order->id];
         } catch (ApiException $e) {
             return ['ok' => false, 'code' => $e->error->value];
         }

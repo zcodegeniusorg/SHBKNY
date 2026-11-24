@@ -74,7 +74,7 @@ test('DemoDataSeeder creates a complete Kuwait marketplace through commerce acti
         ->and(Product::where('stock', '<', 0)->count())->toBe(0)
         ->and(ProductVariant::where('stock', '<', 0)->count())->toBe(0)
         ->and(Order::whereDoesntHave('statusHistory')->count())->toBe(0)
-        ->and(User::where('email', 'admin@shbkny.com')->firstOrFail()->hasRole('super_admin'))->toBeTrue()
+        ->and(User::where('email', 'admin@shbkny.com')->firstOrFail()->hasRole('admin'))->toBeTrue()
         ->and(User::count())->toBe(27)
         ->and(User::whereNull('email_verified_at')->count())->toBe(0)
         ->and(Banner::whereNull('store_id')->where('is_active', true)->count())->toBe(4)

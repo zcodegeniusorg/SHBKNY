@@ -61,6 +61,55 @@
         @submit="onSubmit"
       />
 
+      <!-- ─── بانرات صفحة المتجر (عروض خاصة + هدية فاخرة) ─── -->
+      <BaseCard class="pa-6 mt-6" data-aos="fade-up">
+        <div class="d-flex align-center justify-space-between mb-2">
+          <div>
+            <div class="text-h6 font-weight-bold">بانرات صفحة المتجر</div>
+            <p class="text-body-2 text-slate-600 mb-0">غيّر العنوان والوصف والصورة لكل بانر في صفحة متجرك.</p>
+          </div>
+          <VIcon size="26" color="accent">mdi-image-multiple-outline</VIcon>
+        </div>
+
+        <VDivider class="my-4" />
+
+        <StorePromoBannerEditor
+          ref="offersEditorRef"
+          label="بانر «عروض خاصة»"
+          icon="mdi-sale-outline"
+          :title="offersText.title"
+          :subtitle="offersText.subtitle"
+          :image-url="merchantState.store?.offers_banner?.image_url ?? null"
+          :disabled="bannersSaving"
+          @text="offersText = $event"
+          @image_change="offersImage = $event"
+        />
+
+        <VDivider class="my-4" />
+
+        <StorePromoBannerEditor
+          ref="giftEditorRef"
+          label="بانر «هدية فاخرة»"
+          icon="mdi-gift-outline"
+          :title="giftText.title"
+          :subtitle="giftText.subtitle"
+          :image-url="merchantState.store?.gift_banner?.image_url ?? null"
+          :disabled="bannersSaving"
+          @text="giftText = $event"
+          @image_change="giftImage = $event"
+        />
+
+        <VDivider class="my-4" />
+
+        <div class="d-flex justify-end">
+          <BaseButton
+            label="حفظ البانرات"
+            :loading="bannersSaving"
+            @click="saveBanners"
+          />
+        </div>
+      </BaseCard>
+
       <BaseCard class="pa-6 mt-6" data-aos="fade-up">
         <div class="d-flex align-center justify-space-between mb-2">
           <div>
@@ -135,6 +184,61 @@ const saveAlertType = ref<'success' | 'error'>('error')
 const serverErrors = ref<Record<string, string[]>>({})
 
 const sectionsSaving = ref(false)
+const bannersSaving = ref(false)
+
+// ── حالة محرري بانرات صفحة المتجر (عروض + هدية) ──
+const offersText = ref<{ title: string | null; subtitle: string | null }>({ title: null, subtitle: null })
+const giftText = ref<{ title: string | null; subtitle: string | null }>({ title: null, subtitle: null })
+const offersImage = ref<{ file: File | null; removed: boolean }>({ file: null, removed: false })
+const giftImage = ref<{ file: File | null; removed: boolean }>({ file: null, removed: false })
+const offersEditorRef = ref<{ resetFileState: () => void } | null>(null)
+const giftEditorRef = ref<{ resetFileState: () => void } | null>(null)
+
+// مزامنة نصوص البانرات مع بيانات المتجر عند التحديث (بعد `load` وبعد كل حفظ).
+watch(
+  () => merchantState.store,
+  () => syncBannerTexts(),
+  { immediate: true },
+)
+
+function syncBannerTexts() {
+  const store = merchantState.store
+  offersText.value = { title: store?.offers_banner?.title ?? null, subtitle: store?.offers_banner?.subtitle ?? null }
+  giftText.value = { title: store?.gift_banner?.title ?? null, subtitle: store?.gift_banner?.subtitle ?? null }
+  offersImage.value = { file: null, removed: false }
+  giftImage.value = { file: null, removed: false }
+}
+
+async function saveBanners() {
+  if (!merchantState.store) return
+  bannersSaving.value = true
+  saveAlert.value = ''
+  try {
+    const payload: UpdateStorePayload = {
+      offers_banner_title: offersText.value.title,
+      offers_banner_subtitle: offersText.value.subtitle,
+      gift_banner_title: giftText.value.title,
+      gift_banner_subtitle: giftText.value.subtitle,
+    }
+    if (offersImage.value.file) payload.offers_banner_image = offersImage.value.file
+    if (offersImage.value.removed) payload.offers_banner_image_remove = true
+    if (giftImage.value.file) payload.gift_banner_image = giftImage.value.file
+    if (giftImage.value.removed) payload.gift_banner_image_remove = true
+
+    await merchantState.updateStore(merchantState.store.id, payload)
+    offersEditorRef.value?.resetFileState()
+    giftEditorRef.value?.resetFileState()
+    saveAlertType.value = 'success'
+    saveAlert.value = 'تم حفظ بانرات المتجر بنجاح.'
+  } catch (err) {
+    const mapped = mapFetchError(err)
+    serverErrors.value = { ...mapped.details }
+    saveAlertType.value = 'error'
+    saveAlert.value = mapped.message
+  } finally {
+    bannersSaving.value = false
+  }
+}
 
 const SECTION_TYPES = [
   { type: 'best_sellers', title: 'الأكثر مبيعًا', description: 'المنتجات الأكثر مبيعًا خلال آخر 30 يومًا.' },

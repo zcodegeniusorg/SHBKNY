@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
         $this->call(RolePermissionSeeder::class);
         $this->call(CurrencySeeder::class);
         $this->call(HomeSectionSeeder::class);
+        $this->call(PackageSeeder::class);
 
         $this->seedDefaults();
 
@@ -40,7 +41,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        $admin->syncRoles(['super_admin']);
+        $admin->syncRoles(['admin']);
 
         $test = User::query()->where('email', 'test@example.com')->first();
 
@@ -73,6 +74,26 @@ class DatabaseSeeder extends Seeder
             ['key' => 'affiliate_commission_percent'],
             ['value' => 15, 'group' => 'commission', 'is_public' => true],
         );
+
+        // نصوص هوية المنصة العامة (بانر العروض + بطاقتا الدعوة) — تُدار من لوحة
+        // "الصور والهوية" وتظهر للعملاء عبر `GET /api/v1/settings`.
+        $brandingTextDefaults = [
+            'site.deals_title' => 'عروض اليوم',
+            'site.deals_subtitle' => 'تخفيضات حصرية لفترة محدودة',
+            'site.cta_store_title' => 'أنشئ متجرك الآن',
+            'site.cta_store_subtitle' => 'أطلق متجرك في دقائق وحقق مبيعات أكبر',
+            'site.cta_store_action' => 'افتح متجرك مجانًا',
+            'site.cta_marketer_title' => 'انضم كمسوّق',
+            'site.cta_marketer_subtitle' => 'سوّق منتجات المتاجر واربح عمولة مجزية',
+            'site.cta_marketer_action' => 'ابدأ التسويق الآن',
+        ];
+
+        foreach ($brandingTextDefaults as $key => $value) {
+            Setting::firstOrCreate(
+                ['key' => $key],
+                ['value' => $value, 'group' => 'general', 'is_public' => true],
+            );
+        }
 
         FeatureFlag::firstOrCreate(
             ['key' => 'user.registration'],
@@ -110,6 +131,11 @@ class DatabaseSeeder extends Seeder
         Setting::firstOrCreate(
             ['key' => 'analytics_events_retention_days'],
             ['value' => 365, 'group' => 'analytics', 'is_public' => false],
+        );
+
+        Setting::firstOrCreate(
+            ['key' => 'subscriptions.reminder_days'],
+            ['value' => [30, 7, 3, 1], 'group' => 'subscriptions', 'is_public' => false],
         );
 
         $paginationDefaults = [

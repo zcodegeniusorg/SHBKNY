@@ -12,6 +12,7 @@ export const REDESIGNED_SECTION_TYPES: HomeSectionType[] = [
   'new_products',
   'recommended',
   'features',
+  'services',
 ]
 
 /** يرجّع أول قسم من النوع المطلوب (يتجاهل الأقسام الفارغة). */
@@ -49,6 +50,7 @@ export function productFromHomeItem(item: HomeItem): Product | null {
     store: product.store,
     main_image: product.main_image,
     promoters: product.promoters,
+    variants: product.variants,
   })
 }
 

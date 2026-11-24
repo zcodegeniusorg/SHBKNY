@@ -1,9 +1,8 @@
 <template>
   <div class="shk-categories">
     <!-- هيدر التصنيفات -->
-    <section class="categories-hero">
-      <VContainer :max-width="'var(--shk-container-max-width)'">
-        <div class="categories-hero-inner">
+    <section class="categories-hero shk-hero">
+      <div class="categories-hero-inner shk-hero-inner">
           <div class="categories-hero-content" data-aos="fade-down" data-aos-duration="800">
             <div class="categories-hero-badge mb-4">
               <VIcon icon="mdi-shape-outline" size="15" class="me-1" />
@@ -25,9 +24,6 @@
             </div>
           </div>
         </div>
-      </VContainer>
-      <div class="categories-decor categories-decor-1" />
-      <div class="categories-decor categories-decor-2" />
     </section>
 
     <VContainer :max-width="'var(--shk-container-max-width)'" class="py-8">
@@ -245,26 +241,7 @@ useHead({
   color: rgba(255, 255, 255, 0.65);
 }
 
-.categories-decor {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-}
-.categories-decor-1 {
-  width: 440px;
-  height: 440px;
-  top: -180px;
-  inset-inline-end: -140px;
-  background: radial-gradient(circle, rgba(0, 180, 183, 0.28), transparent 65%);
-}
-.categories-decor-2 {
-  width: 300px;
-  height: 300px;
-  bottom: -150px;
-  inset-inline-start: -60px;
-  background: radial-gradient(circle, rgba(0, 160, 187, 0.18), transparent 65%);
-}
+
 
 /* ─── Groups ─── */
 .category-group {

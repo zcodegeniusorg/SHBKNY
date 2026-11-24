@@ -36,17 +36,17 @@ class AddCartItemRequest extends FormRequest
                 }
 
                 if (! $product->isActive() || ! $product->store->isActive()) {
-                    $validator->errors()->add('product_id', 'The product is not available for purchase.');
+                    $validator->errors()->add('product_id', 'هذا المنتج غير متوفّر للشراء حاليًا.');
                 }
 
                 $variantId = $this->input('variant_id');
 
                 if ($product->variants->isNotEmpty() && $variantId === null) {
-                    $validator->errors()->add('variant_id', 'This product requires selecting a variant.');
+                    $validator->errors()->add('variant_id', 'هذا المنتج له خيارات (مقاس/لون) — اختر الخيار من صفحة المنتج ثم أتمم الإضافة.');
                 }
 
                 if ($product->variants->isEmpty() && $variantId !== null) {
-                    $validator->errors()->add('variant_id', 'This product has no variants.');
+                    $validator->errors()->add('variant_id', 'هذا المنتج بلا تركيبات، لا يمكن تحديد تركيبة له.');
                 }
             },
         ];

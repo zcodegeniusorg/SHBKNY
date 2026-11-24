@@ -16,7 +16,7 @@ uses(RefreshDatabase::class);
 function brandAdmin(): User
 {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     return $admin;
 }

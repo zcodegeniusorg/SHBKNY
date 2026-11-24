@@ -44,6 +44,15 @@ class CatalogProductResource extends JsonResource
                 'name' => $this->brand->name,
             ]),
             'created_at' => $this->created_at?->toISO8601String(),
+            // تركيبات مختصرة «لإضافة سريعة» للسلة من البطاقات العامة (بدون فتح صفحة المنتج).
+            // تُحمَّل كسلسلة (eager-load) في مصادر المقطع العامة فقط، فتظهر هنا عند توفرها.
+            'variants' => $this->whenLoaded('variants', fn () => $this->variants->sortBy('id')->values()->map(fn ($variant) => [
+                'id' => $variant->id,
+                'is_active' => (bool) $variant->is_active,
+                'stock' => (int) $variant->stock,
+                'price_minor' => (int) $variant->price_minor,
+                'has_stock' => $variant->hasStock(),
+            ])),
         ];
     }
 }

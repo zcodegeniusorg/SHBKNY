@@ -6,13 +6,13 @@ use Spatie\Permission\Models\Role;
 
 uses(RefreshDatabase::class);
 
-test('super_admin can read the roles and permissions lists', function () {
+test('admin can read the roles and permissions lists', function () {
     $admin = User::factory()->create();
-    $admin->assignRole('super_admin');
+    $admin->assignRole('admin');
 
     $this->actingAs($admin)->getJson('/api/v1/roles')
         ->assertOk()
-        ->assertJsonPath('data.0.name', 'super_admin');
+        ->assertJsonPath('data.0.name', 'admin');
 
     $this->actingAs($admin)->getJson('/api/v1/permissions')
         ->assertOk()
@@ -41,7 +41,7 @@ test('roles endpoints require authentication', function () {
 
 test('seeder creates the documented roles', function () {
     expect(Role::pluck('name')->all())
-        ->toContain('super_admin')
+        ->toContain('admin')
         ->toContain('finance')
         ->toContain('support')
         ->toContain('moderation')

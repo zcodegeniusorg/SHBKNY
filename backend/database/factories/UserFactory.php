@@ -51,7 +51,7 @@ class UserFactory extends Factory
 
     public function admin(): static
     {
-        return $this->withRoles(['super_admin']);
+        return $this->withRoles(['admin']);
     }
 
     public function unverified(): static

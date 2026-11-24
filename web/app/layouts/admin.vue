@@ -175,7 +175,7 @@ watch(lgAndUp, (val) => {
 })
 
 const roleLabels: Record<string, string> = {
-  super_admin: 'مدير عام',
+  admin: 'مدير',
   finance: 'المالية',
   moderation: 'الإشراف والمحتوى',
   marketing: 'التسويق',
@@ -200,12 +200,20 @@ const initials = computed(() => {
 
 const navItems: Array<{ label: string; to: string; icon: string; permission?: AdminPermission }> = [
   { label: 'نظرة عامة', to: '/admin', icon: 'mdi-view-dashboard-outline', permission: 'reports.manage' },
+  { label: 'إحصائيات المنصة', to: '/admin/stats', icon: 'mdi-chart-box-outline', permission: 'reports.manage' },
+  { label: 'المستخدمون', to: '/admin/users', icon: 'mdi-account-group-outline', permission: 'users.view' },
+  { label: 'الأدوار', to: '/admin/roles', icon: 'mdi-shield-account-outline', permission: 'roles.view' },
+  { label: 'البلاغات', to: '/admin/reports', icon: 'mdi-flag-outline', permission: 'reports.manage' },
+  { label: 'أقسام الصفحة الرئيسية', to: '/admin/home-sections', icon: 'mdi-view-dashboard-outline', permission: 'home_sections.view' },
   { label: 'إدارة المتاجر', to: '/admin/stores', icon: 'mdi-store-cog-outline', permission: 'stores.view' },
   { label: 'إدارة المشاهير', to: '/admin/influencers', icon: 'mdi-account-star-outline', permission: 'influencers.view' },
   { label: 'بانرات المنصة', to: '/admin/banners', icon: 'mdi-image-multiple-outline', permission: 'home_sections.view' },
   { label: 'شرائط الترويج', to: '/admin/promo-strips', icon: 'mdi-message-badge-outline', permission: 'home_sections.view' },
   { label: 'العلامات التجارية', to: '/admin/brands', icon: 'mdi-tag-heart-outline', permission: 'catalog.view' },
+  { label: 'الكوبونات', to: '/admin/coupons', icon: 'mdi-ticket-percent-outline', permission: 'coupons.view' },
+  { label: 'طلبات السحب', to: '/admin/withdrawals', icon: 'mdi-cash-remove', permission: 'finance.view' },
   { label: 'التصنيفات', to: '/admin/categories', icon: 'mdi-shape-outline', permission: 'catalog.view' },
+  { label: 'الصور والهوية', to: '/admin/branding', icon: 'mdi-palette-swatch-outline', permission: 'settings.view' },
   { label: 'الإعدادات', to: '/admin/settings', icon: 'mdi-cog-outline', permission: 'settings.view' },
   { label: 'مفاتيح الميزات', to: '/admin/feature-flags', icon: 'mdi-flag-outline', permission: 'feature_flags.view' },
   { label: 'الصفحات القانونية', to: '/admin/legal-pages', icon: 'mdi-file-document-edit-outline', permission: 'legal_pages.view' },

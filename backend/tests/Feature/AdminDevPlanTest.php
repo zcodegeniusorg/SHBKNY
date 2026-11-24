@@ -129,13 +129,13 @@ test('the text search matches scope and item titles', function () {
 });
 
 test('a role without dev_plans.view is forbidden', function () {
-    foreach (['super_admin', 'customer', 'store', 'marketing'] as $role) {
+    foreach (['admin', 'customer', 'store', 'marketing'] as $role) {
         $user = User::factory()->create();
         $user->assignRole($role);
 
         $this->actingAs($user)
             ->getJson('/api/v1/admin/dev-plans')
-            ->assertStatus($role === 'super_admin' ? 200 : 403);
+            ->assertStatus($role === 'admin' ? 200 : 403);
     }
 });
 

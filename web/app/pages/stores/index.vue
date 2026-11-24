@@ -1,27 +1,23 @@
 <template>
   <div>
     <!-- Hero -->
-    <section class="stores-hero mb-8">
-      <VContainer :max-width="'var(--shk-container-max-width)'">
-        <div class="stores-hero-inner" data-aos="fade-down" data-aos-duration="800">
-          <div class="stores-hero-badge mb-3">
-            <VIcon icon="mdi-storefront-outline" size="15" class="me-1" />
-            متاجر موثوقة
-          </div>
-          <h1 class="stores-hero-title mb-2">اكتشف المتاجر</h1>
-          <p class="stores-hero-sub mb-0">
-            تصفّح أفضل المتاجر والماركات في مكان واحد — المتاجر الموثوقة فقط.
-          </p>
-          <div v-if="canBecomeMerchant" class="stores-hero-actions mt-5">
-            <VBtn color="accent" size="x-large" rounded="lg" class="hero-btn-primary" elevation="0" to="/store/create">
-              <VIcon icon="mdi-storefront-plus-outline" class="me-2" />
-              افتح متجرك على شبكني
-            </VBtn>
-          </div>
+    <section class="stores-hero mb-8 shk-hero">
+      <div class="stores-hero-inner shk-hero-inner" data-aos="fade-down" data-aos-duration="800">
+        <div class="stores-hero-badge mb-3">
+          <VIcon icon="mdi-storefront-outline" size="15" class="me-1" />
+          متاجر موثوقة
         </div>
-      </VContainer>
-      <div class="stores-decor stores-decor-1" />
-      <div class="stores-decor stores-decor-2" />
+        <h1 class="stores-hero-title mb-2">اكتشف المتاجر</h1>
+        <p class="stores-hero-sub mb-0">
+          تصفّح أفضل المتاجر والماركات في مكان واحد — المتاجر الموثوقة فقط.
+        </p>
+        <div v-if="canBecomeMerchant" class="stores-hero-actions mt-5">
+          <VBtn color="accent" size="x-large" rounded="lg" class="hero-btn-primary" elevation="0" to="/store/create">
+            <VIcon icon="mdi-storefront-plus-outline" class="me-2" />
+            افتح متجرك على شبكني
+          </VBtn>
+        </div>
+      </div>
     </section>
 
     <FilterRailLayout>
@@ -259,7 +255,7 @@ function resetFilters() {
 /* ─── Hero ─── */
 .stores-hero {
   position: relative;
-  background: var(--shk-gradient-hero);
+  background: var(--shk-gradient-primary);
   color: #fff;
   padding-block: 3.5rem 3rem;
   overflow: hidden;
@@ -301,26 +297,7 @@ function resetFilters() {
   line-height: 1.7;
 }
 
-.stores-decor {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-}
-.stores-decor-1 {
-  width: 420px;
-  height: 420px;
-  top: -180px;
-  inset-inline-end: -120px;
-  background: radial-gradient(circle, rgba(0, 180, 183, 0.30), transparent 65%);
-}
-.stores-decor-2 {
-  width: 280px;
-  height: 280px;
-  bottom: -140px;
-  inset-inline-start: -50px;
-  background: radial-gradient(circle, rgba(0, 160, 187, 0.18), transparent 65%);
-}
+
 
 /* ─── Filters / Toolbar ─── */
 .filter-sidebar {
