@@ -2,6 +2,7 @@
 
 namespace App\Domain\Billing\Http\Resources;
 
+use App\Support\Commerce\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,7 +17,7 @@ class CreditNoteResource extends JsonResource
             'invoice_number' => $this->whenLoaded('invoice', fn () => $this->invoice->number),
             'sub_order_id' => $this->sub_order_id,
             'amount_minor' => (int) $this->amount_minor,
-            'amount' => \App\Support\Commerce\Money::toMajor((int) $this->amount_minor),
+            'amount' => Money::toMajor((int) $this->amount_minor),
             'currency' => $this->currency,
             'reason' => $this->reason,
             'issued_at' => $this->issued_at?->toIso8601String(),

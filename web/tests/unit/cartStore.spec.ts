@@ -6,7 +6,7 @@ const { api, auth } = vi.hoisted(() => ({ api: vi.fn(), auth: { isAuthenticated:
 vi.mock('~/stores/auth', () => ({ useAuthStore: () => auth }))
 vi.mock('~/utils/http', () => ({
   api,
-  mapFetchError: () => ({ message: 'failed' }),
+  mapFetchError: () => ({ message: 'failed', details: {} }),
 }))
 
 describe('cart add feedback', () => {

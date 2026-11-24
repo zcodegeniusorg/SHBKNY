@@ -2,17 +2,18 @@
 
 namespace App\Domain\Billing\Http\Controllers;
 
+use App\Domain\Billing\Http\Resources\CreditNoteResource;
+use App\Domain\Billing\Http\Resources\InvoiceResource;
 use App\Domain\Billing\Services\InvoicePdfService;
-use App\Domain\Billing\Services\InvoiceService;
 use App\Http\Controllers\Controller;
 use App\Models\CreditNote;
 use App\Models\Invoice;
 use App\Support\Api\ApiException;
+use App\Support\Api\ApiResponse;
 use App\Support\Api\ErrorCode;
 use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * S4 — فواتير العميل وإشعارات الدائن (عرض + تنزيل PDF).
@@ -27,14 +28,14 @@ class InvoiceController extends Controller
             ->latest('id')
             ->paginate(Pagination::perPage($request));
 
-        return \App\Support\Api\ApiResponse::paginate(\App\Domain\Billing\Http\Resources\InvoiceResource::collection($invoices));
+        return ApiResponse::paginate(InvoiceResource::collection($invoices));
     }
 
     public function show(Request $request, Invoice $invoice): JsonResponse
     {
         $this->authorizeOwner($request, $invoice);
 
-        return \App\Support\Api\ApiResponse::success(new \App\Domain\Billing\Http\Resources\InvoiceResource($invoice->load('store', 'creditNotes')));
+        return ApiResponse::success(new InvoiceResource($invoice->load('store', 'creditNotes')));
     }
 
     public function pdf(Request $request, Invoice $invoice)
@@ -57,7 +58,7 @@ class InvoiceController extends Controller
             ->latest('id')
             ->paginate(Pagination::perPage($request));
 
-        return \App\Support\Api\ApiResponse::paginate(\App\Domain\Billing\Http\Resources\CreditNoteResource::collection($notes));
+        return ApiResponse::paginate(CreditNoteResource::collection($notes));
     }
 
     public function creditNotePdf(Request $request, CreditNote $creditNote)

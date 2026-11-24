@@ -4,16 +4,12 @@ namespace App\Domain\Marketing\Http\Controllers;
 
 use App\Domain\Marketing\Http\Requests\UpsertCouponRequest;
 use App\Domain\Marketing\Http\Resources\CouponResource;
-use App\Models\Category;
-use App\Models\Coupon;
-use App\Models\Product;
-use App\Models\Store;
 use App\Http\Controllers\Controller;
+use App\Models\Coupon;
 use App\Support\Api\ApiException;
 use App\Support\Api\ApiResponse;
 use App\Support\Api\ErrorCode;
 use App\Support\Api\Pagination;
-use App\Support\Commerce\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -139,6 +135,7 @@ class AdminCouponController extends Controller
      * @authenticated
      *
      * @urlParam coupon int required معرف الكوبون.
+     *
      * @bodyParam is_active boolean required الحالة المطلوبة.
      *
      * @response 200 scenario="حُدِّث" {"data":{},"meta":{},"errors":[]}
@@ -170,9 +167,6 @@ class AdminCouponController extends Controller
         return ApiResponse::success(['deleted' => true]);
     }
 
-    /**
-     * @return Coupon
-     */
     private function saveCoupon(UpsertCouponRequest $request, ?Coupon $coupon): Coupon
     {
         $data = $request->validated();

@@ -7,6 +7,7 @@ use App\Models\Store;
 use App\Models\User;
 use App\Support\Commerce\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 
 uses(RefreshDatabase::class);
 
@@ -14,7 +15,6 @@ uses(RefreshDatabase::class);
  * S9 — نقاط الولاء: كسب عند الدفع، استرداد عند الطلب،
  * إعادة عند فشل الدفع، ومنع التجاوز.
  */
-
 function loyaltyUser(): User
 {
     return User::factory()->create();
@@ -56,7 +56,7 @@ function loyaltyProduct(Store $store, float $price = 100): Product
     ]);
 }
 
-function loyaltyCheckout(User $user, Product $product, array $extra = []): \Illuminate\Testing\TestResponse
+function loyaltyCheckout(User $user, Product $product, array $extra = []): TestResponse
 {
     test()->actingAs($user)->postJson('/api/v1/account/cart/items', ['product_id' => $product->id])->assertStatus(201);
 

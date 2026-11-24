@@ -2,15 +2,22 @@
 
 namespace App\Support\Commerce;
 
+use App\Domain\Billing\Services\InvoiceService;
+use App\Domain\Finance\Services\LedgerService;
+use App\Domain\Influencers\Services\CommissionSettlementService;
+use App\Domain\Loyalty\Services\LoyaltyService;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\SubOrder;
+use App\Models\User;
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
 use App\Support\Audit\AuditService;
+use App\Support\Notifications\NotificationService;
+use App\Support\Notifications\NotificationType;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -144,32 +151,32 @@ final class OrderStatusMachine
             if ($toPayment === PaymentStatus::Paid
                 && ! $wasSettled
             ) {
-                \App\Domain\Finance\Services\LedgerService::settleSubOrder($entity, $actor);
-                \App\Domain\Billing\Services\InvoiceService::issueForSubOrder($entity);
-                if ($entity->order?->user instanceof \App\Models\User) {
-                    \App\Domain\Loyalty\Services\LoyaltyService::earnForSubOrder($entity->order->user, $entity);
+                LedgerService::settleSubOrder($entity, $actor);
+                InvoiceService::issueForSubOrder($entity);
+                if ($entity->order?->user instanceof User) {
+                    LoyaltyService::earnForSubOrder($entity->order->user, $entity);
                 }
                 // Affiliate (influencer) commissions: pending -> payable + credit ledger.
-                \App\Domain\Influencers\Services\CommissionSettlementService::settleForSubOrder($entity, $actor);
+                CommissionSettlementService::settleForSubOrder($entity, $actor);
             }
 
             if ($wasSettled && in_array($to, [OrderStatus::Cancelled, OrderStatus::Refunded, OrderStatus::PartiallyRefunded], true)) {
-                \App\Domain\Finance\Services\LedgerService::reverseSubOrderSettlement($entity, $actor, "عكس التسوية — {$to->value}");
-                \App\Domain\Billing\Services\InvoiceService::issueCreditNoteForRefund($entity, $actor);
+                LedgerService::reverseSubOrderSettlement($entity, $actor, "عكس التسوية — {$to->value}");
+                InvoiceService::issueCreditNoteForRefund($entity, $actor);
             }
 
             // Affiliate commissions: payable/paid -> reversed + negative entry;
             // pending (never credited) -> rejected. Idempotent internally.
             if (in_array($to, [OrderStatus::Cancelled, OrderStatus::Refunded, OrderStatus::PartiallyRefunded], true)) {
-                \App\Domain\Influencers\Services\CommissionSettlementService::reverseForSubOrder($entity, $actor, "عكس التسوية — {$to->value}");
+                CommissionSettlementService::reverseForSubOrder($entity, $actor, "عكس التسوية — {$to->value}");
             }
 
             // Loyalty: reverse earned points + restore redeemed points on refund/cancel.
             if (in_array($to, [OrderStatus::Cancelled, OrderStatus::Refunded, OrderStatus::PartiallyRefunded], true)) {
                 $customer = $entity->order?->user;
-                if ($customer instanceof \App\Models\User) {
-                    \App\Domain\Loyalty\Services\LoyaltyService::reverseEarnForSubOrder($customer, $entity);
-                    \App\Domain\Loyalty\Services\LoyaltyService::restoreRedemptionForSubOrder($customer, $entity);
+                if ($customer instanceof User) {
+                    LoyaltyService::reverseEarnForSubOrder($customer, $entity);
+                    LoyaltyService::restoreRedemptionForSubOrder($customer, $entity);
                 }
             }
         }
@@ -201,23 +208,23 @@ final class OrderStatusMachine
         /* S8 — إشعار العميل بتحديث حالة الطلب الفرعي. */
         if ($entity instanceof SubOrder) {
             $customer = $entity->order?->user;
-            if ($customer instanceof \App\Models\User) {
+            if ($customer instanceof User) {
                 $type = match ($to) {
-                    OrderStatus::Paid => \App\Support\Notifications\NotificationType::ORDER_PAID,
-                    OrderStatus::Shipped => \App\Support\Notifications\NotificationType::ORDER_SHIPPED,
-                    OrderStatus::Delivered => \App\Support\Notifications\NotificationType::ORDER_DELIVERED,
-                    OrderStatus::Completed => \App\Support\Notifications\NotificationType::ORDER_COMPLETED,
-                    OrderStatus::Cancelled => \App\Support\Notifications\NotificationType::ORDER_CANCELLED,
-                    OrderStatus::Refunded => \App\Support\Notifications\NotificationType::ORDER_REFUNDED,
-                    OrderStatus::PartiallyRefunded => \App\Support\Notifications\NotificationType::ORDER_PARTIALLY_REFUNDED,
+                    OrderStatus::Paid => NotificationType::ORDER_PAID,
+                    OrderStatus::Shipped => NotificationType::ORDER_SHIPPED,
+                    OrderStatus::Delivered => NotificationType::ORDER_DELIVERED,
+                    OrderStatus::Completed => NotificationType::ORDER_COMPLETED,
+                    OrderStatus::Cancelled => NotificationType::ORDER_CANCELLED,
+                    OrderStatus::Refunded => NotificationType::ORDER_REFUNDED,
+                    OrderStatus::PartiallyRefunded => NotificationType::ORDER_PARTIALLY_REFUNDED,
                     default => null,
                 };
                 if ($type !== null) {
-                    \App\Support\Notifications\NotificationService::send(
+                    NotificationService::send(
                         $customer,
                         $type,
                         'تحديث حالة الطلب',
-                        'الطلب #' . $entity->order->order_number . ' — ' . $to->value,
+                        'الطلب #'.$entity->order->order_number.' — '.$to->value,
                         ['order_id' => $entity->order_id, 'sub_order_id' => $entity->id],
                     );
                 }

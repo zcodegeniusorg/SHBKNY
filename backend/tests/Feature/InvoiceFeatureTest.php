@@ -1,9 +1,10 @@
 <?php
 
-use App\Domain\Billing\Services\DocumentNumberService;
 use App\Domain\Billing\Services\InvoiceService;
 use App\Models\CreditNote;
 use App\Models\Invoice;
+use App\Models\Product;
+use App\Models\Store;
 use App\Models\SubOrder;
 use App\Models\User;
 use App\Support\Commerce\Money;
@@ -13,7 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-function invProduct(\App\Models\Store $store, float $price = 100, int $stock = 10): \App\Models\Product
+function invProduct(Store $store, float $price = 100, int $stock = 10): Product
 {
     return $store->products()->create([
         'name' => 'بضاعة فاتورة',
@@ -163,7 +164,7 @@ test('refunding a paid sub-order issues a credit note (idempotent)', function ()
         ->and($note->amount_minor)->toBe(Money::toMinor(100))
         ->and($note->idempotency_key)->toBe('refund_full_'.$subId);
 
-    \App\Domain\Billing\Services\InvoiceService::issueCreditNoteForRefund(SubOrder::query()->find($subId));
+    InvoiceService::issueCreditNoteForRefund(SubOrder::query()->find($subId));
     expect(CreditNote::query()->where('sub_order_id', $subId)->count())->toBe(1);
 
     $pdf = test()->actingAs($user)->get("/api/v1/account/credit-notes/{$note->id}/pdf");

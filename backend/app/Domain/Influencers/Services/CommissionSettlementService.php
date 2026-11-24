@@ -10,8 +10,10 @@ use App\Models\User;
 use App\Support\Audit\AuditService;
 use App\Support\Commerce\LedgerAccount;
 use App\Support\Commerce\LedgerEntryType;
+use App\Support\Commerce\Money;
 use App\Support\Notifications\NotificationService;
 use App\Support\Notifications\NotificationType;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * دورة حياة عمولات المسوّق (Affiliate Commissions) — ربطها بالدفتر المالي.
@@ -25,7 +27,7 @@ use App\Support\Notifications\NotificationType;
  */
 final class CommissionSettlementService
 {
-    public static function settleForSubOrder(SubOrder $subOrder, ?\Illuminate\Database\Eloquent\Model $actor = null): void
+    public static function settleForSubOrder(SubOrder $subOrder, ?Model $actor = null): void
     {
         $commissions = Commission::query()
             ->where('sub_order_id', $subOrder->id)
@@ -51,11 +53,11 @@ final class CommissionSettlementService
                     $influencer,
                     LedgerEntryType::AffiliateCommission,
                     $commission->value_minor,
-                    'affiliate:commission:' . $commission->id . ':credit',
+                    'affiliate:commission:'.$commission->id.':credit',
                     $commission->order_id,
                     $commission->sub_order_id,
                     $actor,
-                    'عمولة مسوّق — حملة «' . ($commission->campaign?->name ?? '—') . '» — الطلب الفرعي #' . $subOrder->id,
+                    'عمولة مسوّق — حملة «'.($commission->campaign?->name ?? '—').'» — الطلب الفرعي #'.$subOrder->id,
                 );
             });
 
@@ -73,14 +75,14 @@ final class CommissionSettlementService
                     $influencer->user,
                     NotificationType::COMMISSION_PAYABLE,
                     'عمولة مستحقة',
-                    'صارت عمولتك (' . number_format($commission->value_minor / 100, 2) . ' ' . \App\Support\Commerce\Money::code() . ') قابلة للسحب — حملة «' . ($commission->campaign?->name ?? '—') . '».',
+                    'صارت عمولتك ('.number_format($commission->value_minor / 100, 2).' '.Money::code().') قابلة للسحب — حملة «'.($commission->campaign?->name ?? '—').'».',
                     ['commission_id' => $commission->id, 'sub_order_id' => $subOrder->id, 'order_id' => $commission->order_id],
                 );
             }
         }
     }
 
-    public static function reverseForSubOrder(SubOrder $subOrder, ?\Illuminate\Database\Eloquent\Model $actor = null, ?string $note = null): void
+    public static function reverseForSubOrder(SubOrder $subOrder, ?Model $actor = null, ?string $note = null): void
     {
         $commissions = Commission::query()
             ->where('sub_order_id', $subOrder->id)
@@ -91,7 +93,7 @@ final class CommissionSettlementService
             return;
         }
 
-        $baseNote = ($note ?? 'استرداد') . ' — عكس عمولة مسوّق — الطلب الفرعي #' . $subOrder->id;
+        $baseNote = ($note ?? 'استرداد').' — عكس عمولة مسوّق — الطلب الفرعي #'.$subOrder->id;
 
         foreach ($commissions as $commission) {
             $influencer = $commission->influencer;
@@ -106,7 +108,7 @@ final class CommissionSettlementService
                         $influencer,
                         LedgerEntryType::AffiliateCommissionReversed,
                         -$commission->value_minor,
-                        'affiliate:commission:' . $commission->id . ':reversal',
+                        'affiliate:commission:'.$commission->id.':reversal',
                         $commission->order_id,
                         $commission->sub_order_id,
                         $actor,
@@ -119,7 +121,7 @@ final class CommissionSettlementService
                         $influencer->user,
                         NotificationType::COMMISSION_REVERSED,
                         'عمولة ملغاة',
-                        'أُلغيت عمولتك (' . number_format($commission->value_minor / 100, 2) . ' ' . \App\Support\Commerce\Money::code() . ') بسبب إلغاء/استرداد الطلب.',
+                        'أُلغيت عمولتك ('.number_format($commission->value_minor / 100, 2).' '.Money::code().') بسبب إلغاء/استرداد الطلب.',
                         ['commission_id' => $commission->id, 'sub_order_id' => $subOrder->id, 'order_id' => $commission->order_id],
                     );
                 }

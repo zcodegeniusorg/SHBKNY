@@ -6,6 +6,7 @@ use App\Models\CreditNote;
 use App\Models\Invoice;
 use Illuminate\Support\Facades\File;
 use Mpdf\Mpdf;
+use Mpdf\Output\Destination;
 
 /**
  * S4 — توليد PDF للفواتير وإشعارات الدائن (mPDF، Arabic RTL).
@@ -59,6 +60,6 @@ final class InvoicePdfService
         $html = view($view, $data)->render();
         $mpdf->WriteHTML($html);
 
-        return $mpdf->Output('', \Mpdf\Output\Destination::STRING_RETURN);
+        return $mpdf->Output('', Destination::STRING_RETURN);
     }
 }

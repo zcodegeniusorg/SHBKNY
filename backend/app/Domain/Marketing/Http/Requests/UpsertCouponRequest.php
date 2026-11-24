@@ -20,7 +20,7 @@ class UpsertCouponRequest extends FormRequest
     {
         return [
             'code' => ['required', 'string', 'min:3', 'max:40', 'regex:/^[A-Za-z0-9_-]+$/',
-                Rule::unique('coupons', 'code')->ignore($this->route('coupon')??null),
+                Rule::unique('coupons', 'code')->ignore($this->route('coupon') ?? null),
             ],
             'type' => ['required', 'string', Rule::in(Coupon::TYPES)],
             'value' => ['required', 'integer', 'min:1', 'max:1000000000'],

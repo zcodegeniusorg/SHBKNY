@@ -4,6 +4,7 @@ namespace App\Domain\Cart\Services;
 
 use App\Domain\Checkout\Actions\CalculateTotalsAction;
 use App\Domain\Checkout\Actions\ValidateCheckoutAction;
+use App\Domain\Checkout\Data\CheckoutGroup;
 use App\Domain\Checkout\Services\CouponService;
 use App\Models\Cart;
 use App\Models\Coupon;
@@ -11,6 +12,7 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use App\Support\Api\ApiException;
+use App\Support\Commerce\Money;
 
 /**
  * كوبون السلة (S2) — معاينة/تطبيق/إزالة على سلة المستخدم الحالية.
@@ -30,8 +32,9 @@ final class CartCouponService
     /**
      * معاينة الكوبون على سلة المستخدم — بلا أي كتابة.
      *
-     * @throws ApiException
      * @return array{coupon: array, discount_minor: int, discount: string, free_shipping: bool, free_shipping_stores: array<int, int>}
+     *
+     * @throws ApiException
      */
     public function preview(User $user, string $code): array
     {
@@ -49,7 +52,7 @@ final class CartCouponService
                 'value_label' => $coupon->valueLabel(),
             ],
             'discount_minor' => $applied['discountMinor'],
-            'discount' => \App\Support\Commerce\Money::toMajor($applied['discountMinor']),
+            'discount' => Money::toMajor($applied['discountMinor']),
             'free_shipping' => $coupon->type === Coupon::TYPE_FREE_SHIPPING,
             'free_shipping_stores' => $coupon->type === Coupon::TYPE_FREE_SHIPPING
                 ? $this->freeShippingStoreIds($coupon, $groups)
@@ -109,7 +112,7 @@ final class CartCouponService
     }
 
     /**
-     * @param  array<int, \App\Domain\Checkout\Data\CheckoutGroup>  $groups
+     * @param  array<int, CheckoutGroup>  $groups
      * @return array<int, int>
      */
     private function freeShippingStoreIds(Coupon $coupon, array $groups): array
@@ -149,7 +152,7 @@ final class CartCouponService
     /**
      * مجموعات سلة المستخدم كنماذج CheckoutGroup (بلا أقفال).
      *
-     * @return array<int, \App\Domain\Checkout\Data\CheckoutGroup>
+     * @return array<int, CheckoutGroup>
      */
     private function checkoutGroups(User $user): array
     {

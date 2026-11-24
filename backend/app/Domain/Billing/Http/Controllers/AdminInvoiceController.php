@@ -2,10 +2,13 @@
 
 namespace App\Domain\Billing\Http\Controllers;
 
+use App\Domain\Billing\Http\Resources\CreditNoteResource;
+use App\Domain\Billing\Http\Resources\InvoiceResource;
 use App\Domain\Billing\Services\InvoicePdfService;
 use App\Http\Controllers\Controller;
 use App\Models\CreditNote;
 use App\Models\Invoice;
+use App\Support\Api\ApiResponse;
 use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,12 +25,12 @@ class AdminInvoiceController extends Controller
             ->latest('id')
             ->paginate(Pagination::perPage($request));
 
-        return \App\Support\Api\ApiResponse::paginate(\App\Domain\Billing\Http\Resources\InvoiceResource::collection($invoices));
+        return ApiResponse::paginate(InvoiceResource::collection($invoices));
     }
 
     public function show(Invoice $invoice): JsonResponse
     {
-        return \App\Support\Api\ApiResponse::success(new \App\Domain\Billing\Http\Resources\InvoiceResource($invoice->load('store', 'order', 'creditNotes')));
+        return ApiResponse::success(new InvoiceResource($invoice->load('store', 'order', 'creditNotes')));
     }
 
     public function pdf(Invoice $invoice)
@@ -47,7 +50,7 @@ class AdminInvoiceController extends Controller
             ->latest('id')
             ->paginate(Pagination::perPage($request));
 
-        return \App\Support\Api\ApiResponse::paginate(\App\Domain\Billing\Http\Resources\CreditNoteResource::collection($notes));
+        return ApiResponse::paginate(CreditNoteResource::collection($notes));
     }
 
     public function creditNotePdf(CreditNote $creditNote)

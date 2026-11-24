@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class LoyaltyAccount extends Model
 {
     protected $primaryKey = 'user_id';
+
     public $incrementing = false;
+
     protected $keyType = 'int';
 
     protected $guarded = [];

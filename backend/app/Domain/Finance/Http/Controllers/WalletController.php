@@ -5,10 +5,10 @@ namespace App\Domain\Finance\Http\Controllers;
 use App\Domain\Finance\Http\Resources\LedgerEntryResource;
 use App\Domain\Finance\Services\LedgerService;
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Support\Api\ApiResponse;
 use App\Support\Api\Pagination;
 use App\Support\Commerce\LedgerAccount;
+use App\Support\Commerce\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -36,8 +36,8 @@ class WalletController extends Controller
 
         return ApiResponse::success([
             'balance_minor' => $balance,
-            'balance' => \App\Support\Commerce\Money::toMajor($balance),
-            'currency' => \App\Support\Commerce\Money::code(),
+            'balance' => Money::toMajor($balance),
+            'currency' => Money::code(),
             'recent' => LedgerEntryResource::collection($recent),
         ]);
     }

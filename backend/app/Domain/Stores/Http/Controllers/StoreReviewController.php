@@ -21,6 +21,7 @@ class StoreReviewController extends Controller
      * يغذّي تبويب «التقييمات» في صفحة المتجر.
      *
      * @urlParam slug string required رابط المتجر.
+     *
      * @queryParam page int رقم الصفحة.
      * @queryParam per_page int حجم الصفحة.
      *

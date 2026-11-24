@@ -1,14 +1,13 @@
 <?php
 
-use App\Models\Order;
 use App\Models\Product;
-use App\Models\User;
+use App\Models\Store;
 use App\Support\Commerce\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-function roProduct(\App\Models\Store $store, float $price = 100, int $stock = 5): \App\Models\Product
+function roProduct(Store $store, float $price = 100, int $stock = 5): Product
 {
     return $store->products()->create([
         'name' => 'بضاعة reorder',

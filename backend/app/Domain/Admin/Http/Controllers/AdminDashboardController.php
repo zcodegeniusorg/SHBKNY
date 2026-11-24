@@ -18,11 +18,12 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Models\WithdrawalRequest;
 use App\Support\Api\ApiResponse;
-use App\Support\Commerce\StoreStatus;
 use App\Support\Commerce\ProductStatus;
+use App\Support\Commerce\StoreStatus;
 use App\Support\Commerce\SubscriptionStatus;
 use App\Support\Influencers\InfluencerStatus;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class AdminDashboardController extends Controller
@@ -130,7 +131,7 @@ class AdminDashboardController extends Controller
      * @response 200 scenario="تم" {"data":{"period":"30","sales":"0","orders_count":0},"meta":{},"errors":[]}
      * @response 422 scenario="فترة غير صالحة"
      */
-    public function stats(\Illuminate\Http\Request $request): JsonResponse
+    public function stats(Request $request): JsonResponse
     {
         $period = (string) $request->query('period', '30');
 

@@ -9,7 +9,6 @@ use App\Domain\Finance\Services\LedgerService;
 use App\Http\Controllers\Controller;
 use App\Models\Influencer;
 use App\Models\Store;
-use App\Models\User;
 use App\Models\WithdrawalRequest;
 use App\Support\Api\ApiException;
 use App\Support\Api\ApiResponse;
@@ -185,6 +184,7 @@ class FinanceController extends Controller
      * @authenticated
      *
      * @urlParam store int required متجر مملوك للمستخدم.
+     *
      * @bodyParam amount float required المبلغ بالوحدة الرئيسية (مثال 25.500).
      * @bodyParam method string nullable bank|wallet|other.
      * @bodyParam notes string nullable ملاحظات.

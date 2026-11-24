@@ -31,6 +31,7 @@ final class CouponService
      * تحقق من الكود على سلة المستخدم وإرجاع الكوبون صالحًا.
      *
      * @param  array<int, CheckoutGroup>  $groups
+     *
      * @throws ApiException
      */
     public function validateCode(string $code, User $user, array $groups, bool $locked = false): Coupon

@@ -15,6 +15,7 @@ function ntfUser(): User
         'label' => 'home', 'name' => $u->name, 'phone' => '1000000000',
         'address_line1' => 'شارع', 'city' => 'مدينة', 'country' => 'EG', 'is_default' => true,
     ]);
+
     return $u;
 }
 
@@ -22,6 +23,7 @@ function ntfMerchantStore(): array
 {
     $m = User::factory()->create();
     $s = Store::create(['user_id' => $m->id, 'name' => 'متجر', 'slug' => 'st-'.uniqid(), 'status' => 'active']);
+
     return [$m, $s];
 }
 

@@ -4,15 +4,19 @@ namespace App\Domain\Admin\Services;
 
 use App\Models\AnalyticsEvent;
 use App\Models\Commission;
+use App\Models\Influencer;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\SubOrder;
+use App\Models\User;
 use App\Support\Analytics\AnalyticsEventType;
 use App\Support\Commerce\Money;
 use App\Support\Commerce\OrderStatus;
 use App\Support\Commerce\StoreScope;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * إحصائيات لوحة تحكم الإدارة (الفترة: 7|30|month) — نسخة «منصّة» من
@@ -290,15 +294,15 @@ final class AdminStatsService
             ->limit(5)
             ->get();
 
-        $influencers = \App\Models\Influencer::query()->whereIn('id', $rows->pluck('influencer_id')->all())->get()->keyBy('id');
-        $users = \App\Models\User::query()->whereIn('id', $influencers->pluck('user_id')->filter()->all())->get()->keyBy('id');
+        $influencers = Influencer::query()->whereIn('id', $rows->pluck('influencer_id')->all())->get()->keyBy('id');
+        $users = User::query()->whereIn('id', $influencers->pluck('user_id')->filter()->all())->get()->keyBy('id');
 
         return $rows->map(function ($row) use ($influencers, $users, $from, $to): array {
             $influencer = $influencers[$row->influencer_id] ?? null;
             $user = $influencer?->user_id !== null ? ($users[$influencer->user_id] ?? null) : null;
             $avatar = $influencer?->avatar_path
-                ? \Illuminate\Support\Facades\Storage::disk('public')->url($influencer->avatar_path)
-                : ($user?->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($user->avatar_path) : null);
+                ? Storage::disk('public')->url($influencer->avatar_path)
+                : ($user?->avatar_path ? Storage::disk('public')->url($user->avatar_path) : null);
 
             $sales = (int) SubOrder::query()
                 ->withoutGlobalScope(StoreScope::class)
@@ -340,7 +344,7 @@ final class AdminStatsService
             ->limit(5)
             ->get();
 
-        $images = \App\Models\Product::query()
+        $images = Product::query()
             ->whereIn('id', $rows->pluck('product_id')->all())
             ->pluck('main_image', 'id');
 
@@ -350,7 +354,7 @@ final class AdminStatsService
             return [
                 'product_id' => (int) $row->product_id,
                 'name' => (string) $row->name,
-                'image' => $path ? \Illuminate\Support\Facades\Storage::disk('public')->url($path) : null,
+                'image' => $path ? Storage::disk('public')->url($path) : null,
                 'quantity' => (int) $row->quantity,
                 'sales' => Money::toMajor((int) $row->sales_minor),
             ];

@@ -4,15 +4,23 @@ namespace App\Domain\Returns\Services;
 
 use App\Domain\Billing\Services\InvoiceService;
 use App\Domain\Finance\Services\LedgerService;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\ReturnRequest;
 use App\Models\SubOrder;
 use App\Models\User;
+use App\Support\Api\ApiException;
+use App\Support\Api\ErrorCode;
+use App\Support\Audit\AuditService;
 use App\Support\Commerce\LedgerAccount;
 use App\Support\Commerce\LedgerEntryType;
 use App\Support\Commerce\Money;
 use App\Support\Commerce\OrderStatus;
 use App\Support\Commerce\OrderStatusMachine;
-use App\Support\Commerce\PaymentStatus;
+use App\Support\Commerce\StoreScope;
+use App\Support\Notifications\NotificationService;
+use App\Support\Notifications\NotificationType;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -26,17 +34,17 @@ final class ReturnService
     public static function create(User $customer, SubOrder $sub, array $data): ReturnRequest
     {
         if ((int) $sub->order->user_id !== (int) $customer->id) {
-            throw new \App\Support\Api\ApiException(\App\Support\Api\ErrorCode::FORBIDDEN, 'لا يمكنك إرجاع طلب غيرك.');
+            throw new ApiException(ErrorCode::FORBIDDEN, 'لا يمكنك إرجاع طلب غيرك.');
         }
 
         if (! in_array($sub->status->value, [OrderStatus::Delivered->value, OrderStatus::Completed->value], true)) {
-            throw new \App\Support\Api\ApiException(\App\Support\Api\ErrorCode::CONFLICT, 'الإرجاع متاح فقط للطلبات المُسلَّمة/المكتملة.');
+            throw new ApiException(ErrorCode::CONFLICT, 'الإرجاع متاح فقط للطلبات المُسلَّمة/المكتملة.');
         }
 
         $type = in_array($data['type'] ?? 'return', ['return', 'exchange'], true) ? $data['type'] : 'return';
         $items = $data['items'] ?? [];
         if (! is_array($items) || $items === []) {
-            throw new \App\Support\Api\ApiException(\App\Support\Api\ErrorCode::VALIDATION_ERROR, 'حدد أصنافًا للإرجاع.');
+            throw new ApiException(ErrorCode::VALIDATION_ERROR, 'حدد أصنافًا للإرجاع.');
         }
 
         $refundAmount = 0;
@@ -60,7 +68,7 @@ final class ReturnService
         }
 
         if ($normalized === []) {
-            throw new \App\Support\Api\ApiException(\App\Support\Api\ErrorCode::VALIDATION_ERROR, 'الأصناف المحددة غير صالحة.');
+            throw new ApiException(ErrorCode::VALIDATION_ERROR, 'الأصناف المحددة غير صالحة.');
         }
 
         $maxRefundable = (int) $sub->total_minor - (int) $sub->refunded_minor;
@@ -82,12 +90,12 @@ final class ReturnService
         ]);
 
         $owner = $sub->store?->owner;
-        if ($owner instanceof \App\Models\User) {
-            \App\Support\Notifications\NotificationService::send(
+        if ($owner instanceof User) {
+            NotificationService::send(
                 $owner,
-                \App\Support\Notifications\NotificationType::RETURN_REQUESTED,
+                NotificationType::RETURN_REQUESTED,
                 'طلب مرتجع جديد',
-                'طلب مرتجع #' . $rr->id . ' على الطلب #' . $sub->order->order_number,
+                'طلب مرتجع #'.$rr->id.' على الطلب #'.$sub->order->order_number,
                 ['return_request_id' => $rr->id, 'sub_order_id' => $sub->id],
             );
         }
@@ -98,12 +106,12 @@ final class ReturnService
     /**
      * موافقة + إكمال (تاجر/أدمن).
      */
-    public static function approve(ReturnRequest $rr, int $refundAmount, ?\Illuminate\Database\Eloquent\Model $actor = null, ?string $note = null): ReturnRequest
+    public static function approve(ReturnRequest $rr, int $refundAmount, ?Model $actor = null, ?string $note = null): ReturnRequest
     {
         $sub = $rr->subOrder;
         $maxRefundable = (int) $sub->total_minor - (int) $sub->refunded_minor;
         if ($refundAmount <= 0 || $refundAmount > $maxRefundable) {
-            throw new \App\Support\Api\ApiException(\App\Support\Api\ErrorCode::VALIDATION_ERROR, 'مبلغ الاسترداد غير صالح.');
+            throw new ApiException(ErrorCode::VALIDATION_ERROR, 'مبلغ الاسترداد غير صالح.');
         }
 
         $isFull = ($rr->refund_amount_minor >= $maxRefundable && (int) $sub->refunded_minor === 0 && $refundAmount === (int) $sub->total_minor);
@@ -119,14 +127,14 @@ final class ReturnService
                 if ($qty <= 0) {
                     continue;
                 }
-                \App\Models\Product::withoutGlobalScope(\App\Support\Commerce\StoreScope::class)
+                Product::withoutGlobalScope(StoreScope::class)
                     ->whereKey($orderItem->product_id)
                     ->increment('stock', $qty);
-                \App\Models\Product::withoutGlobalScope(\App\Support\Commerce\StoreScope::class)
+                Product::withoutGlobalScope(StoreScope::class)
                     ->whereKey($orderItem->product_id)
                     ->decrement('sold_count', $qty);
                 if ($orderItem->product_variant_id) {
-                    \App\Models\ProductVariant::query()
+                    ProductVariant::query()
                         ->whereKey($orderItem->product_variant_id)
                         ->increment('stock', $qty);
                 }
@@ -143,9 +151,9 @@ final class ReturnService
                 $merchant = $refundAmount - $platform;
 
                 LedgerService::record(
-                    \App\Support\Commerce\LedgerAccount::Platform,
+                    LedgerAccount::Platform,
                     null,
-                    \App\Support\Commerce\LedgerEntryType::PlatformCommission,
+                    LedgerEntryType::PlatformCommission,
                     -$platform,
                     'return:platform:'.$rr->id,
                     (int) $sub->order_id,
@@ -154,9 +162,9 @@ final class ReturnService
                     'عكس عمولة — مرتجع #'.$rr->id,
                 );
                 LedgerService::record(
-                    \App\Support\Commerce\LedgerAccount::Store,
+                    LedgerAccount::Store,
                     $store,
-                    \App\Support\Commerce\LedgerEntryType::MerchantPayout,
+                    LedgerEntryType::MerchantPayout,
                     -$merchant,
                     'return:merchant:'.$rr->id,
                     (int) $sub->order_id,
@@ -165,9 +173,9 @@ final class ReturnService
                     'عكس حصة المتجر — مرتجع #'.$rr->id,
                 );
                 LedgerService::record(
-                    \App\Support\Commerce\LedgerAccount::Customer,
+                    LedgerAccount::Customer,
                     $rr->user,
-                    \App\Support\Commerce\LedgerEntryType::Refund,
+                    LedgerEntryType::Refund,
                     $refundAmount,
                     'return:customer:'.$rr->id,
                     (int) $sub->order_id,
@@ -177,7 +185,7 @@ final class ReturnService
                 );
 
                 // credit note جزئي
-                \App\Domain\Billing\Services\InvoiceService::issueCreditNoteForReturn($rr, $refundAmount);
+                InvoiceService::issueCreditNoteForReturn($rr, $refundAmount);
 
                 $sub->refunded_minor = (int) $sub->refunded_minor + $refundAmount;
                 $sub->save();
@@ -186,9 +194,9 @@ final class ReturnService
             // exchange → رصيد متجر (top-up) بدل استرداد نقدي
             if ($rr->type === 'exchange') {
                 LedgerService::record(
-                    \App\Support\Commerce\LedgerAccount::Customer,
+                    LedgerAccount::Customer,
                     $rr->user,
-                    \App\Support\Commerce\LedgerEntryType::TopUp,
+                    LedgerEntryType::TopUp,
                     $refundAmount,
                     'exchange:credit:'.$rr->id,
                     (int) $sub->order_id,
@@ -205,7 +213,7 @@ final class ReturnService
             $rr->resolution_note = $note;
             $rr->save();
 
-            \App\Support\Audit\AuditService::log('return.approved', $rr, [], [
+            AuditService::log('return.approved', $rr, [], [
                 'refund_amount_minor' => $refundAmount,
                 'type' => $rr->type,
             ], 'returns');
@@ -213,14 +221,14 @@ final class ReturnService
 
         $rr = $rr->fresh();
         $customer = $rr->user;
-        if ($customer instanceof \App\Models\User) {
-            \App\Support\Notifications\NotificationService::send(
+        if ($customer instanceof User) {
+            NotificationService::send(
                 $customer,
                 $rr->type === 'exchange'
-                    ? \App\Support\Notifications\NotificationType::RETURN_COMPLETED
-                    : \App\Support\Notifications\NotificationType::RETURN_APPROVED,
+                    ? NotificationType::RETURN_COMPLETED
+                    : NotificationType::RETURN_APPROVED,
                 'تمت معالجة مرتجعك',
-                'مرتجع #' . $rr->id . ' — ' . ($rr->type === 'exchange' ? 'استبدال' : 'استرداد') . ' ' . \App\Support\Commerce\Money::toMajor($refundAmount) . ' ' . $rr->currency,
+                'مرتجع #'.$rr->id.' — '.($rr->type === 'exchange' ? 'استبدال' : 'استرداد').' '.Money::toMajor($refundAmount).' '.$rr->currency,
                 ['return_request_id' => $rr->id],
             );
         }
@@ -228,7 +236,7 @@ final class ReturnService
         return $rr;
     }
 
-    public static function reject(ReturnRequest $rr, ?\Illuminate\Database\Eloquent\Model $actor = null, ?string $note = null): ReturnRequest
+    public static function reject(ReturnRequest $rr, ?Model $actor = null, ?string $note = null): ReturnRequest
     {
         $rr->status = 'rejected';
         $rr->resolved_at = now();
@@ -236,15 +244,15 @@ final class ReturnService
         $rr->resolution_note = $note;
         $rr->save();
 
-        \App\Support\Audit\AuditService::log('return.rejected', $rr, [], ['note' => $note], 'returns');
+        AuditService::log('return.rejected', $rr, [], ['note' => $note], 'returns');
 
         $customer = $rr->user;
-        if ($customer instanceof \App\Models\User) {
-            \App\Support\Notifications\NotificationService::send(
+        if ($customer instanceof User) {
+            NotificationService::send(
                 $customer,
-                \App\Support\Notifications\NotificationType::RETURN_REJECTED,
+                NotificationType::RETURN_REJECTED,
                 'تم رفض مرتجعك',
-                'مرتجع #' . $rr->id . ($note ? ' — ' . $note : ''),
+                'مرتجع #'.$rr->id.($note ? ' — '.$note : ''),
                 ['return_request_id' => $rr->id],
             );
         }
@@ -255,10 +263,10 @@ final class ReturnService
     public static function cancel(ReturnRequest $rr, User $customer): ReturnRequest
     {
         if ((int) $rr->user_id !== (int) $customer->id) {
-            throw new \App\Support\Api\ApiException(\App\Support\Api\ErrorCode::FORBIDDEN, 'لا يمكنك إلغاء طلب غيرك.');
+            throw new ApiException(ErrorCode::FORBIDDEN, 'لا يمكنك إلغاء طلب غيرك.');
         }
         if ($rr->status !== 'requested') {
-            throw new \App\Support\Api\ApiException(\App\Support\Api\ErrorCode::CONFLICT, 'لا يمكن إلغاء طلب تمت معالجته.');
+            throw new ApiException(ErrorCode::CONFLICT, 'لا يمكن إلغاء طلب تمت معالجته.');
         }
         $rr->status = 'cancelled';
         $rr->save();

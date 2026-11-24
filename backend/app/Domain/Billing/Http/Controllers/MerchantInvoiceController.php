@@ -2,10 +2,12 @@
 
 namespace App\Domain\Billing\Http\Controllers;
 
+use App\Domain\Billing\Http\Resources\InvoiceResource;
 use App\Domain\Billing\Services\InvoicePdfService;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Support\Api\ApiException;
+use App\Support\Api\ApiResponse;
 use App\Support\Api\ErrorCode;
 use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
@@ -36,14 +38,14 @@ class MerchantInvoiceController extends Controller
             ->latest('id')
             ->paginate(Pagination::perPage($request));
 
-        return \App\Support\Api\ApiResponse::paginate(\App\Domain\Billing\Http\Resources\InvoiceResource::collection($invoices));
+        return ApiResponse::paginate(InvoiceResource::collection($invoices));
     }
 
     public function show(Request $request, Invoice $invoice): JsonResponse
     {
         $this->authorizeStore($request, $invoice);
 
-        return \App\Support\Api\ApiResponse::success(new \App\Domain\Billing\Http\Resources\InvoiceResource($invoice->load('store', 'creditNotes')));
+        return ApiResponse::success(new InvoiceResource($invoice->load('store', 'creditNotes')));
     }
 
     public function pdf(Request $request, Invoice $invoice)

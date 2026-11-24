@@ -7,6 +7,7 @@ use App\Domain\Cart\Services\CartService;
 use App\Domain\Catalog\Services\CategoryStorage;
 use App\Domain\Checkout\Actions\PlaceOrderAction;
 use App\Domain\Content\Services\BannerStorage;
+use App\Domain\Finance\Services\LedgerService;
 use App\Domain\Identity\Actions\RegisterUserAction;
 use App\Domain\Identity\Actions\VerifyOtpAction;
 use App\Domain\Products\Actions\CreateProductAction;
@@ -29,6 +30,7 @@ use App\Support\Audit\AuditService;
 use App\Support\Commerce\Money;
 use App\Support\Commerce\OrderStatus;
 use App\Support\Commerce\OrderStatusMachine;
+use App\Support\Commerce\PaymentStatus;
 use App\Support\Commerce\StoreStatus;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
@@ -300,12 +302,12 @@ final class DemoDataSeeder extends Seeder
                                التسوية تٌقفل بعدها يدويًا بمفتاح الفرع. */
                             $subOrder->forceFill([
                                 'status' => OrderStatus::Paid,
-                                'payment_status' => \App\Support\Commerce\PaymentStatus::Paid,
+                                'payment_status' => PaymentStatus::Paid,
                                 'paid_at' => now(),
                             ])->save();
 
                             /* التسوية idempotent عبر مفتاح الفرع — تتكرر بأمان. */
-                            \App\Domain\Finance\Services\LedgerService::settleSubOrder($subOrder, $customer);
+                            LedgerService::settleSubOrder($subOrder, $customer);
 
                             continue;
                         }

@@ -421,15 +421,15 @@ final class FinanceDataSeeder extends Seeder
                 ->update(['last_number' => $cnSeq, 'updated_at' => $now]);
             // ── 4) سجل تغيّر حالة الطلبات (سلسلة منطقية لكل طلب فرعي) ──
             $chains = [
-                'pending_payment'    => ['pending_payment'],
-                'cancelled'          => ['pending_payment', 'cancelled'],
-                'paid'               => ['pending_payment', 'paid'],
-                'processing'         => ['pending_payment', 'paid', 'processing'],
-                'shipped'            => ['pending_payment', 'paid', 'processing', 'shipped'],
-                'delivered'          => ['pending_payment', 'paid', 'processing', 'shipped', 'delivered'],
-                'completed'          => ['pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'completed'],
+                'pending_payment' => ['pending_payment'],
+                'cancelled' => ['pending_payment', 'cancelled'],
+                'paid' => ['pending_payment', 'paid'],
+                'processing' => ['pending_payment', 'paid', 'processing'],
+                'shipped' => ['pending_payment', 'paid', 'processing', 'shipped'],
+                'delivered' => ['pending_payment', 'paid', 'processing', 'shipped', 'delivered'],
+                'completed' => ['pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'completed'],
                 'partially_refunded' => ['pending_payment', 'paid', 'processing', 'shipped', 'delivered', 'partially_refunded'],
-                'disputed'           => ['pending_payment', 'paid', 'processing', 'disputed'],
+                'disputed' => ['pending_payment', 'paid', 'processing', 'disputed'],
             ];
             $historyRows = [];
             $historyFlush = function (array $rows) use (&$historyRows): void {
@@ -524,7 +524,7 @@ final class FinanceDataSeeder extends Seeder
                     'tracking_link_id' => $linkIds[array_rand($linkIds)],
                     'session_id' => (string) Str::ulid(),
                     'user_id' => random_int(1, 100) <= 60 ? $customerIds[array_rand($customerIds)] : null,
-                    'ip_address' => random_int(41, 200) . '.' . random_int(0, 255) . '.' . random_int(0, 255) . '.' . random_int(2, 254),
+                    'ip_address' => random_int(41, 200).'.'.random_int(0, 255).'.'.random_int(0, 255).'.'.random_int(2, 254),
                     'user_agent' => $uaPool[array_rand($uaPool)],
                     'referer' => $refPool[array_rand($refPool)],
                     'created_at' => $at,

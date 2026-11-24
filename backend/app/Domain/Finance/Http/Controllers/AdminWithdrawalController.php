@@ -2,7 +2,6 @@
 
 namespace App\Domain\Finance\Http\Controllers;
 
-use App\Domain\Finance\Http\Requests\RequestWithdrawalRequest;
 use App\Domain\Finance\Http\Resources\WithdrawalResource;
 use App\Domain\Finance\Services\LedgerService;
 use App\Http\Controllers\Controller;
@@ -57,6 +56,7 @@ class AdminWithdrawalController extends Controller
      * @authenticated
      *
      * @urlParam withdrawal int required معرف طلب السحب.
+     *
      * @bodyParam note string nullable ملاحظة.
      *
      * @response 200 scenario="دُفع" {"data":{"id":1,"status":"paid"},"meta":{},"errors":[]}
@@ -83,6 +83,7 @@ class AdminWithdrawalController extends Controller
      * @authenticated
      *
      * @urlParam withdrawal int required معرف طلب السحب.
+     *
      * @bodyParam reason string required سبب الرفض.
      *
      * @response 200 scenario="رُفض" {"data":{"id":1,"status":"rejected"},"meta":{},"errors":[]}

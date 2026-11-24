@@ -1,12 +1,12 @@
 <?php
 
-use App\Domain\Billing\Services\InvoiceService;
+use App\Domain\Finance\Services\LedgerService;
 use App\Models\CreditNote;
-use App\Models\Invoice;
-use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\ReturnRequest;
+use App\Models\Store;
 use App\Models\SubOrder;
-use App\Models\User;
 use App\Support\Commerce\LedgerAccount;
 use App\Support\Commerce\Money;
 use App\Support\Commerce\OrderStatus;
@@ -14,7 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-function retProduct(\App\Models\Store $store, float $price = 100, int $stock = 10): \App\Models\Product
+function retProduct(Store $store, float $price = 100, int $stock = 10): Product
 {
     return $store->products()->create([
         'name' => 'بضاعة مرتجع',
@@ -45,7 +45,7 @@ test('customer can create a return request on a delivered order', function () {
         test()->actingAs($merchant)->postJson("/api/v1/account/store/orders/{$subId}/transition", ['status' => $st])->assertOk();
     }
 
-    $orderItem = \App\Models\OrderItem::query()->where('sub_order_id', $subId)->first();
+    $orderItem = OrderItem::query()->where('sub_order_id', $subId)->first();
 
     $rr = test()->actingAs($user)->postJson('/api/v1/account/returns', [
         'order_id' => $orderId,
@@ -81,7 +81,7 @@ test('merchant approving a partial refund restores stock, credits customer, issu
 
     $stockBefore = $product->fresh()->stock;
 
-    $orderItem = \App\Models\OrderItem::query()->where('sub_order_id', $subId)->first();
+    $orderItem = OrderItem::query()->where('sub_order_id', $subId)->first();
     $rrRes = test()->actingAs($user)->postJson('/api/v1/account/returns', [
         'order_id' => $orderId,
         'sub_order_id' => $subId,
@@ -109,7 +109,7 @@ test('merchant approving a partial refund restores stock, credits customer, issu
     expect(CreditNote::query()->where('sub_order_id', $subId)->count())->toBe(1);
 
     // customer wallet credited
-    expect(\App\Domain\Finance\Services\LedgerService::balance(\App\Support\Commerce\LedgerAccount::Customer, $user))
+    expect(LedgerService::balance(LedgerAccount::Customer, $user))
         ->toBe(Money::toMinor(100));
 });
 
@@ -132,7 +132,7 @@ test('merchant can reject a return request', function () {
         test()->actingAs($merchant)->postJson("/api/v1/account/store/orders/{$subId}/transition", ['status' => $st])->assertOk();
     }
 
-    $orderItem = \App\Models\OrderItem::query()->where('sub_order_id', $subId)->first();
+    $orderItem = OrderItem::query()->where('sub_order_id', $subId)->first();
     $rrRes = test()->actingAs($user)->postJson('/api/v1/account/returns', [
         'order_id' => $orderId,
         'sub_order_id' => $subId,
@@ -167,7 +167,7 @@ test('customer can cancel a requested return', function () {
         test()->actingAs($merchant)->postJson("/api/v1/account/store/orders/{$subId}/transition", ['status' => $st])->assertOk();
     }
 
-    $orderItem = \App\Models\OrderItem::query()->where('sub_order_id', $subId)->first();
+    $orderItem = OrderItem::query()->where('sub_order_id', $subId)->first();
     $rrRes = test()->actingAs($user)->postJson('/api/v1/account/returns', [
         'order_id' => $orderId,
         'sub_order_id' => $subId,
@@ -199,7 +199,7 @@ test('full return transitions sub to refunded and issues full credit note', func
         test()->actingAs($merchant)->postJson("/api/v1/account/store/orders/{$subId}/transition", ['status' => $st])->assertOk();
     }
 
-    $orderItem = \App\Models\OrderItem::query()->where('sub_order_id', $subId)->first();
+    $orderItem = OrderItem::query()->where('sub_order_id', $subId)->first();
     $rrRes = test()->actingAs($user)->postJson('/api/v1/account/returns', [
         'order_id' => $orderId,
         'sub_order_id' => $subId,
@@ -236,7 +236,7 @@ test('non-merchant cannot approve a return (403)', function () {
         test()->actingAs($merchant)->postJson("/api/v1/account/store/orders/{$subId}/transition", ['status' => $st])->assertOk();
     }
 
-    $orderItem = \App\Models\OrderItem::query()->where('sub_order_id', $subId)->first();
+    $orderItem = OrderItem::query()->where('sub_order_id', $subId)->first();
     $rrRes = test()->actingAs($user)->postJson('/api/v1/account/returns', [
         'order_id' => $orderId,
         'sub_order_id' => $subId,

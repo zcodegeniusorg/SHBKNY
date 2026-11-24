@@ -8,6 +8,7 @@ use App\Domain\Packages\Http\Resources\PackageResource;
 use App\Http\Controllers\Controller;
 use App\Models\Package;
 use App\Support\Api\ApiResponse;
+use App\Support\Api\ErrorCode;
 use App\Support\Api\Pagination;
 use App\Support\Audit\AuditService;
 use Illuminate\Http\JsonResponse;
@@ -94,7 +95,7 @@ class AdminPackageController extends Controller
     public function destroy(Package $package): JsonResponse
     {
         if ($package->subscriptions()->exists()) {
-            return ApiResponse::error(\App\Support\Api\ErrorCode::CONFLICT, 'لا يمكن حذف باقة لها اشتراكات.');
+            return ApiResponse::error(ErrorCode::CONFLICT, 'لا يمكن حذف باقة لها اشتراكات.');
         }
 
         $id = $package->id;

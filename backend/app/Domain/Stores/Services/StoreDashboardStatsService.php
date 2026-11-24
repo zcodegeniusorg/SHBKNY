@@ -4,7 +4,10 @@ namespace App\Domain\Stores\Services;
 
 use App\Models\AnalyticsEvent;
 use App\Models\Commission;
+use App\Models\Influencer;
+use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\Store;
 use App\Models\SubOrder;
@@ -13,6 +16,7 @@ use App\Support\Commerce\Money;
 use App\Support\Commerce\OrderStatus;
 use App\Support\Commerce\StoreScope;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * إحصائيات لوحة تحكم المتجر (الفترة: 7|30|month) — كل الأرقام من قاعدة البيانات
@@ -326,10 +330,10 @@ final class StoreDashboardStatsService
             ->get();
 
         return $rows->map(function ($row) use ($storeId, $from, $to): array {
-            $influencer = \App\Models\Influencer::query()->find($row->influencer_id);
+            $influencer = Influencer::query()->find($row->influencer_id);
             $avatar = $influencer?->avatar_path !== null && $influencer->avatar_path !== ''
-                ? \Illuminate\Support\Facades\Storage::disk('public')->url($influencer->avatar_path)
-                : ($influencer?->user?->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($influencer->user->avatar_path) : null);
+                ? Storage::disk('public')->url($influencer->avatar_path)
+                : ($influencer?->user?->avatar_path ? Storage::disk('public')->url($influencer->user->avatar_path) : null);
 
             $sales = (int) SubOrder::query()
                 ->withoutGlobalScope(StoreScope::class)
@@ -357,7 +361,7 @@ final class StoreDashboardStatsService
      */
     private function topProducts(int $storeId, Carbon $from, Carbon $to): array
     {
-        $productIds = \App\Models\Product::query()
+        $productIds = Product::query()
             ->where('store_id', $storeId)
             ->pluck('id');
 
@@ -382,7 +386,7 @@ final class StoreDashboardStatsService
             ->limit(5)
             ->get();
 
-        $images = \App\Models\Product::query()
+        $images = Product::query()
             ->whereIn('id', $rows->pluck('product_id')->all())
             ->pluck('main_image', 'id');
 
@@ -392,7 +396,7 @@ final class StoreDashboardStatsService
             return [
                 'product_id' => (int) $row->product_id,
                 'name' => (string) $row->name,
-                'image' => $path ? \Illuminate\Support\Facades\Storage::disk('public')->url($path) : null,
+                'image' => $path ? Storage::disk('public')->url($path) : null,
                 'quantity' => (int) $row->quantity,
                 'sales' => Money::toMajor((int) $row->sales_minor),
             ];
@@ -418,7 +422,7 @@ final class StoreDashboardStatsService
             return [];
         }
 
-        $orders = \App\Models\Order::query()
+        $orders = Order::query()
             ->whereIn('orders.id', $orderIds)
             ->get(['shipping_address']);
 
@@ -498,7 +502,7 @@ final class StoreDashboardStatsService
      */
     private function ratingSummary(int $storeId): array
     {
-        $productIds = \App\Models\Product::query()
+        $productIds = Product::query()
             ->where('store_id', $storeId)
             ->pluck('id');
 

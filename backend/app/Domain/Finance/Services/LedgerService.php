@@ -2,6 +2,7 @@
 
 namespace App\Domain\Finance\Services;
 
+use App\Domain\Influencers\Services\CommissionSettlementService;
 use App\Models\Influencer;
 use App\Models\LedgerEntry;
 use App\Models\Setting;
@@ -17,6 +18,8 @@ use App\Support\Commerce\LedgerAccount;
 use App\Support\Commerce\LedgerEntryType;
 use App\Support\Commerce\Money;
 use App\Support\Commerce\WithdrawalStatus;
+use App\Support\Notifications\NotificationService;
+use App\Support\Notifications\NotificationType;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -230,7 +233,7 @@ final class LedgerService
                 $subOrder->order_id,
                 $subOrder->id,
                 $actor,
-                'عمولة المنصة (' . $bps . ' bps) على الطلب الفرعي #' . $subOrder->id,
+                'عمولة المنصة ('.$bps.' bps) على الطلب الفرعي #'.$subOrder->id,
             );
 
             self::record(
@@ -242,7 +245,7 @@ final class LedgerService
                 $subOrder->order_id,
                 $subOrder->id,
                 $actor,
-                'حصّة المتجر الصافية — الطلب الفرعي #' . $subOrder->id,
+                'حصّة المتجر الصافية — الطلب الفرعي #'.$subOrder->id,
             );
 
             AuditService::log(
@@ -270,7 +273,7 @@ final class LedgerService
             $platform = (int) round($total * $bps / 10000);
             $merchant = $total - $platform;
 
-            $base = ($note ?? 'استرداد') . ' — عكس تسوية الطلب الفرعي #' . $subOrder->id;
+            $base = ($note ?? 'استرداد').' — عكس تسوية الطلب الفرعي #'.$subOrder->id;
 
             self::record(
                 LedgerAccount::Platform,
@@ -308,7 +311,7 @@ final class LedgerService
             $influencer,
             LedgerEntryType::AffiliateCommission,
             $amountMinor,
-            'affiliate:' . $influencer->id . ':' . ($subOrderId ?? 'ad-hoc') . ':credit',
+            'affiliate:'.$influencer->id.':'.($subOrderId ?? 'ad-hoc').':credit',
             null,
             $subOrderId,
             $actor,
@@ -367,7 +370,7 @@ final class LedgerService
                 $accountable,
                 LedgerEntryType::Withdrawal,
                 -$amountMinor,
-                'withdrawal:' . $request->id,
+                'withdrawal:'.$request->id,
                 null,
                 null,
                 $requester,
@@ -397,18 +400,18 @@ final class LedgerService
             AuditService::log('withdrawal.approved', $request, ['status' => 'pending'], ['status' => 'approved'], 'withdrawals', $approver);
 
             if ($note !== null) {
-                \App\Support\Audit\AuditService::log('withdrawal.note', $request, [], ['note' => $note], 'withdrawals', $approver);
+                AuditService::log('withdrawal.note', $request, [], ['note' => $note], 'withdrawals', $approver);
             }
 
             $result = self::payWithdrawal($request, $approver);
 
             $requester = $request->requester;
-            if ($requester instanceof \App\Models\User) {
-                \App\Support\Notifications\NotificationService::send(
+            if ($requester instanceof User) {
+                NotificationService::send(
                     $requester,
-                    \App\Support\Notifications\NotificationType::WITHDRAWAL_PAID,
+                    NotificationType::WITHDRAWAL_PAID,
                     'تم صرف سحبك',
-                    'طلب السحب #' . $request->id . ' — ' . \App\Support\Commerce\Money::toMajor($request->amount_minor) . ' ' . $request->currency,
+                    'طلب السحب #'.$request->id.' — '.Money::toMajor($request->amount_minor).' '.$request->currency,
                     ['withdrawal_id' => $request->id],
                 );
             }
@@ -438,8 +441,8 @@ final class LedgerService
             AuditService::log('withdrawal.paid', $request, [], ['status' => 'paid'], 'withdrawals', $actor);
 
             // Affiliate: عند صرف سحب مسوّق، تحويل العمولات payable -> paid (FIFO).
-            if ($request->account === LedgerAccount::Influencer && $request->accountable instanceof \App\Models\Influencer) {
-                \App\Domain\Influencers\Services\CommissionSettlementService::markPaidForWithdrawal(
+            if ($request->account === LedgerAccount::Influencer && $request->accountable instanceof Influencer) {
+                CommissionSettlementService::markPaidForWithdrawal(
                     $request->accountable,
                     $request->amount_minor,
                 );
@@ -464,11 +467,11 @@ final class LedgerService
                 $request->accountable,
                 LedgerEntryType::WithdrawalReversed,
                 $request->amount_minor,
-                'reversal:withdrawal:' . $request->id,
+                'reversal:withdrawal:'.$request->id,
                 null,
                 null,
                 $actor,
-                'رفض طلب سحب: ' . $reason,
+                'رفض طلب سحب: '.$reason,
             );
 
             $request->update([
@@ -481,12 +484,12 @@ final class LedgerService
             AuditService::log('withdrawal.rejected', $request, ['status' => 'pending'], ['status' => 'rejected'], 'withdrawals', $actor);
 
             $requester = $request->requester;
-            if ($requester instanceof \App\Models\User) {
-                \App\Support\Notifications\NotificationService::send(
+            if ($requester instanceof User) {
+                NotificationService::send(
                     $requester,
-                    \App\Support\Notifications\NotificationType::WITHDRAWAL_REJECTED,
+                    NotificationType::WITHDRAWAL_REJECTED,
                     'تم رفض طلب السحب',
-                    'طلب السحب #' . $request->id . ' — ' . $reason,
+                    'طلب السحب #'.$request->id.' — '.$reason,
                     ['withdrawal_id' => $request->id],
                 );
             }

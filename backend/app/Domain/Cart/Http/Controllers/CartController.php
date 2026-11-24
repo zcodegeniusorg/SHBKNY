@@ -2,8 +2,8 @@
 
 namespace App\Domain\Cart\Http\Controllers;
 
-use App\Domain\Cart\Http\Requests\ApplyCartCouponRequest;
 use App\Domain\Cart\Http\Requests\AddCartItemRequest;
+use App\Domain\Cart\Http\Requests\ApplyCartCouponRequest;
 use App\Domain\Cart\Http\Requests\UpdateCartItemRequest;
 use App\Domain\Cart\Http\Resources\CartResource;
 use App\Domain\Cart\Services\CartCouponService;
@@ -11,6 +11,7 @@ use App\Domain\Cart\Services\CartService;
 use App\Http\Controllers\Controller;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\User;
 use App\Support\Analytics\Analytics;
 use App\Support\Analytics\AnalyticsEventType;
 use App\Support\Api\ApiResponse;
@@ -250,9 +251,9 @@ class CartController extends Controller
     }
 
     /**
-     * @param  \App\Models\User  $owner  مالك السلة (للمعاينة الآمنة للكوبون على السلة).
+     * @param  User  $owner  مالك السلة (للمعاينة الآمنة للكوبون على السلة).
      */
-    private function cartResponse(mixed $cart, \App\Models\User $owner, int $status = 200): JsonResponse
+    private function cartResponse(mixed $cart, User $owner, int $status = 200): JsonResponse
     {
         return ApiResponse::success(
             (new CartResource($cart->setRelation(

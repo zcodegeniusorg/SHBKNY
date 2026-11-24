@@ -1,8 +1,11 @@
 <?php
 
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\Store;
+use App\Models\SubOrder;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -55,7 +58,7 @@ test('a user can create, edit and delete their review of a product', function ()
     $product = reviewTestProduct($store);
 
     // شراء: طلب مدفوع يحتوي المنتج (حتى يُسمح بالتقييم).
-    $order = \App\Models\Order::create([
+    $order = Order::create([
         'user_id' => $user->id,
         'order_number' => 'ORD-'.uniqid(),
         'status' => 'completed',
@@ -63,14 +66,14 @@ test('a user can create, edit and delete their review of a product', function ()
         'shipping_address' => [],
         'paid_at' => now(),
     ]);
-    $sub = \App\Models\SubOrder::create([
+    $sub = SubOrder::create([
         'order_id' => $order->id,
         'store_id' => $store->id,
         'status' => 'completed',
         'payment_status' => 'paid',
         'total_minor' => $product->price_minor,
     ]);
-    \App\Models\OrderItem::create([
+    OrderItem::create([
         'order_id' => $order->id,
         'sub_order_id' => $sub->id,
         'store_id' => $store->id,

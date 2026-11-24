@@ -6,6 +6,7 @@ use App\Domain\Checkout\Policies\OrderPolicy;
 use App\Domain\Checkout\Policies\SubOrderPolicy;
 use App\Domain\Influencers\Policies\InfluencerPolicy;
 use App\Domain\Influencers\Policies\StoreInfluencerPolicy;
+use App\Domain\Payments\Gateways\SimulatedGateway;
 use App\Domain\Products\Policies\ProductPolicy;
 use App\Domain\Stores\Policies\StorePolicy;
 use App\Domain\Users\Models\UserAddress;
@@ -19,7 +20,6 @@ use App\Models\StoreInfluencer;
 use App\Models\SubOrder;
 use App\Models\User;
 use App\Support\Commerce\PaymentGateway;
-use App\Domain\Payments\Gateways\SimulatedGateway;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 

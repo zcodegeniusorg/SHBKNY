@@ -11,7 +11,6 @@ use App\Support\Api\ApiResponse;
 use App\Support\Api\ErrorCode;
 use App\Support\Api\Pagination;
 use App\Support\Commerce\OrderStatus;
-use App\Support\Commerce\StoreScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

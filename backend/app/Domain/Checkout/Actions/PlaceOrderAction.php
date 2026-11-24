@@ -16,9 +16,9 @@ use App\Models\InfluencerCampaign;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
-use App\Models\SubOrder;
 use App\Models\ProductVariant;
 use App\Models\Store;
+use App\Models\SubOrder;
 use App\Models\TrackingLink;
 use App\Models\User;
 use App\Support\Api\ApiException;
@@ -27,6 +27,8 @@ use App\Support\Commerce\Money;
 use App\Support\Commerce\OrderStatus;
 use App\Support\Commerce\PaymentMethod;
 use App\Support\Commerce\PaymentStatus;
+use App\Support\Notifications\NotificationService;
+use App\Support\Notifications\NotificationType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -481,12 +483,12 @@ final class PlaceOrderAction
         $threshold = 5;
         if ($before > $threshold && (int) $product->stock <= $threshold) {
             $owner = $product->store?->owner;
-            if ($owner instanceof \App\Models\User) {
-                \App\Support\Notifications\NotificationService::send(
+            if ($owner instanceof User) {
+                NotificationService::send(
                     $owner,
-                    \App\Support\Notifications\NotificationType::LOW_STOCK,
+                    NotificationType::LOW_STOCK,
                     'مخزون منخفض',
-                    'المنتج «' . $product->name . '» وصل إلى ' . (int) $product->stock . ' وحدة.',
+                    'المنتج «'.$product->name.'» وصل إلى '.(int) $product->stock.' وحدة.',
                     ['product_id' => $product->id, 'stock' => (int) $product->stock],
                 );
             }

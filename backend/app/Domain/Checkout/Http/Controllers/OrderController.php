@@ -10,16 +10,20 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\SubOrder;
-use App\Support\Commerce\StoreScope;
-use App\Support\Api\ApiException;
+use App\Models\User;
 use App\Support\Analytics\Analytics;
 use App\Support\Analytics\AnalyticsEventType;
+use App\Support\Api\ApiException;
 use App\Support\Api\ApiResponse;
 use App\Support\Api\ErrorCode;
 use App\Support\Api\Pagination;
 use App\Support\Audit\AuditService;
+use App\Support\Commerce\Money;
 use App\Support\Commerce\OrderStatus;
 use App\Support\Commerce\OrderStatusMachine;
+use App\Support\Commerce\StoreScope;
+use App\Support\Notifications\NotificationService;
+use App\Support\Notifications\NotificationType;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -110,12 +114,12 @@ class OrderController extends Controller
         // إشعار كل متجر بطلب جديد (S8).
         foreach ($active as $subOrder) {
             $owner = $subOrder->store?->owner;
-            if ($owner instanceof \App\Models\User) {
-                \App\Support\Notifications\NotificationService::send(
+            if ($owner instanceof User) {
+                NotificationService::send(
                     $owner,
-                    \App\Support\Notifications\NotificationType::ORDER_PLACED,
+                    NotificationType::ORDER_PLACED,
                     'طلب جديد',
-                    'طلب جديد #' . $order->order_number . ' بقيمة ' . \App\Support\Commerce\Money::toMajor((int) $subOrder->total_minor) . ' ' . $subOrder->currency,
+                    'طلب جديد #'.$order->order_number.' بقيمة '.Money::toMajor((int) $subOrder->total_minor).' '.$subOrder->currency,
                     ['order_id' => $order->id, 'sub_order_id' => $subOrder->id],
                 );
             }
@@ -209,6 +213,7 @@ class OrderController extends Controller
                     'product_name' => $item->product_name,
                     'reason' => 'unavailable',
                 ];
+
                 continue;
             }
 
@@ -218,8 +223,9 @@ class OrderController extends Controller
                 $skipped[] = [
                     'product_id' => $item->product_id,
                     'product_name' => $item->product_name,
-                    'reason' => 'unavailable (found=' . ($product ? 'yes' : 'no') . ', status=' . ($product?->status?->value ?? 'n/a') . ', stock=' . ($product?->stock ?? 'n/a') . ')',
+                    'reason' => 'unavailable (found='.($product ? 'yes' : 'no').', status='.($product?->status?->value ?? 'n/a').', stock='.($product?->stock ?? 'n/a').')',
                 ];
+
                 continue;
             }
 

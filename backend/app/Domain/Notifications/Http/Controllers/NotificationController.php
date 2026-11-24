@@ -2,9 +2,13 @@
 
 namespace App\Domain\Notifications\Http\Controllers;
 
+use App\Domain\Notifications\Http\Resources\NotificationResource;
 use App\Http\Controllers\Controller;
 use App\Models\AppNotification;
 use App\Models\NotificationPreference;
+use App\Support\Api\ApiException;
+use App\Support\Api\ApiResponse;
+use App\Support\Api\ErrorCode;
 use App\Support\Api\Pagination;
 use App\Support\Notifications\NotificationService;
 use App\Support\Notifications\NotificationType;
@@ -20,7 +24,7 @@ class NotificationController extends Controller
             ->latest('id')
             ->paginate(Pagination::perPage($request));
 
-        return \App\Support\Api\ApiResponse::paginate(\App\Domain\Notifications\Http\Resources\NotificationResource::collection($rows));
+        return ApiResponse::paginate(NotificationResource::collection($rows));
     }
 
     public function unreadCount(Request $request): JsonResponse
@@ -30,13 +34,13 @@ class NotificationController extends Controller
             ->whereNull('read_at')
             ->count();
 
-        return \App\Support\Api\ApiResponse::success(['count' => $count]);
+        return ApiResponse::success(['count' => $count]);
     }
 
     public function markRead(Request $request, AppNotification $notification): JsonResponse
     {
         if ((int) $notification->user_id !== (int) $request->user()->id) {
-            throw new \App\Support\Api\ApiException(\App\Support\Api\ErrorCode::FORBIDDEN, 'لا يمكنك تعديل إشعار غيرك.');
+            throw new ApiException(ErrorCode::FORBIDDEN, 'لا يمكنك تعديل إشعار غيرك.');
         }
 
         if ($notification->read_at === null) {
@@ -44,7 +48,7 @@ class NotificationController extends Controller
             $notification->save();
         }
 
-        return \App\Support\Api\ApiResponse::success(new \App\Domain\Notifications\Http\Resources\NotificationResource($notification));
+        return ApiResponse::success(new NotificationResource($notification));
     }
 
     public function markAllRead(Request $request): JsonResponse
@@ -54,7 +58,7 @@ class NotificationController extends Controller
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
 
-        return \App\Support\Api\ApiResponse::success(['ok' => true]);
+        return ApiResponse::success(['ok' => true]);
     }
 
     public function preferences(Request $request): JsonResponse
@@ -75,7 +79,7 @@ class NotificationController extends Controller
             $data[] = ['event_type' => $type, 'channels' => $channels];
         }
 
-        return \App\Support\Api\ApiResponse::success($data);
+        return ApiResponse::success($data);
     }
 
     public function updatePreferences(Request $request): JsonResponse
@@ -92,6 +96,6 @@ class NotificationController extends Controller
             NotificationService::setPreference($user, $p['event_type'], $p['channel'], (bool) $p['enabled']);
         }
 
-        return \App\Support\Api\ApiResponse::success(['ok' => true]);
+        return ApiResponse::success(['ok' => true]);
     }
 }

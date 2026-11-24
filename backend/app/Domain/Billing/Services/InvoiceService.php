@@ -2,12 +2,11 @@
 
 namespace App\Domain\Billing\Services;
 
-use App\Domain\Finance\Services\LedgerService;
 use App\Models\CreditNote;
 use App\Models\Invoice;
-use App\Models\Order;
+use App\Models\ReturnRequest;
 use App\Models\SubOrder;
-use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -79,7 +78,7 @@ final class InvoiceService
         });
     }
 
-    public static function issueCreditNoteForReturn(\App\Models\ReturnRequest $rr, int $amountMinor): ?CreditNote
+    public static function issueCreditNoteForReturn(ReturnRequest $rr, int $amountMinor): ?CreditNote
     {
         $invoice = Invoice::query()->where('sub_order_id', $rr->sub_order_id)->first();
         if ($invoice === null) {
@@ -115,7 +114,8 @@ final class InvoiceService
             ]);
         });
     }
-    public static function issueCreditNoteForRefund(SubOrder $sub, ?\Illuminate\Database\Eloquent\Model $actor = null): ?CreditNote
+
+    public static function issueCreditNoteForRefund(SubOrder $sub, ?Model $actor = null): ?CreditNote
     {
         $invoice = Invoice::query()->where('sub_order_id', $sub->id)->first();
         if ($invoice === null) {

@@ -3,9 +3,11 @@
 use App\Domain\Users\Models\UserAddress;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Store;
+use App\Models\SubOrder;
 use App\Models\User;
 use App\Support\Commerce\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,7 +23,6 @@ uses(RefreshDatabase::class);
  * - الإدارة: CRUD + صلاحيات `coupons.view/manage`.
  * - حدود: max_uses / uses_per_user / min_subtotal / انتهاء زمني / كوبون شخصي.
  */
-
 function couponUser(): User
 {
     return User::factory()->create();
@@ -121,7 +122,7 @@ test('percentage coupon is prorated per store at checkout', function () {
         ->assertJsonPath('data.total_minor', Money::toMinor(270))
         ->assertJsonPath('data.coupon_code', $coupon->code);
 
-    $order = \App\Models\Order::find($res->json('data.id'));
+    $order = Order::find($res->json('data.id'));
     expect($order->coupon_id)->toBe($coupon->id);
     expect($order->coupon_discount_minor)->toBe(Money::toMinor(30));
     expect($order->discount_breakdown)->toHaveCount(2);
@@ -206,7 +207,7 @@ test('free_shipping coupon zeroes shipping only for matching stores', function (
     ], ['Idempotency-Key' => 'fs'.uniqid()])->assertStatus(201)
         ->assertJsonPath('data.shipping_fee_minor', Money::toMinor(5)); // فقط B
 
-    $subOrders = \App\Models\SubOrder::where('order_id', $res->json('data.id'))->get();
+    $subOrders = SubOrder::where('order_id', $res->json('data.id'))->get();
     $subA = $subOrders->firstWhere('store_id', $storeA->id);
     $subB = $subOrders->firstWhere('store_id', $storeB->id);
 

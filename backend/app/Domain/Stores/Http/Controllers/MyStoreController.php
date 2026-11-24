@@ -133,6 +133,7 @@ class MyStoreController extends Controller
      * @authenticated
      *
      * @urlParam store int required معرف المتجر.
+     *
      * @queryParam period string الفترة: 7|30|month (الافتراضي 30).
      *
      * @response 200 scenario="تم" {"data":{"period":"30","net_profit":"0","sales":"0","orders_count":0},"meta":{},"errors":[]}

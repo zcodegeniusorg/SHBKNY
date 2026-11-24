@@ -79,6 +79,7 @@ class StoreProductController extends Controller
             if (! $owns) {
                 return null;
             }
+
             return $store;
         }
 

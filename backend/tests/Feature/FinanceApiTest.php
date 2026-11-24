@@ -2,9 +2,9 @@
 
 use App\Domain\Finance\Services\LedgerService;
 use App\Models\Influencer;
-use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
+use App\Models\WithdrawalRequest;
 use App\Support\Commerce\LedgerAccount;
 use App\Support\Commerce\LedgerEntryType;
 use App\Support\Commerce\Money;
@@ -17,7 +17,6 @@ uses(RefreshDatabase::class);
  * customer wallet, merchant finance (ownership-scoped), influencer finance,
  * withdrawal requests (merchant + influencer) and admin approval/rejection.
  */
-
 function financeAdmin(): User
 {
     $admin = User::factory()->create();
@@ -172,7 +171,7 @@ test('admin can approve a pending withdrawal and it becomes paid', function () {
         ->postJson("/api/v1/account/finance/store/{$store->id}/withdrawals", ['amount' => '10.000'])
         ->assertCreated();
 
-    $withdrawalId = \App\Models\WithdrawalRequest::first()->id;
+    $withdrawalId = WithdrawalRequest::first()->id;
     $balanceBeforeApproval = LedgerService::balance(LedgerAccount::Store, $store);
 
     $this->actingAs(financeAdmin())
@@ -193,7 +192,7 @@ test('admin can reject a pending withdrawal and the reserved amount is restored'
         ->postJson("/api/v1/account/finance/store/{$store->id}/withdrawals", ['amount' => '10.000'])
         ->assertCreated();
 
-    $withdrawalId = \App\Models\WithdrawalRequest::first()->id;
+    $withdrawalId = WithdrawalRequest::first()->id;
     $reservedBalance = LedgerService::balance(LedgerAccount::Store, $store);
     expect($reservedBalance)->toBe(Money::toMinor(490));
 
@@ -212,7 +211,7 @@ test('admin withdrawal endpoints are permission-guarded', function () {
 
     // طلب سحب حقيقي حتى تمرّ الـ approve بمسار الصلاحية لا الـ 404
     LedgerService::requestWithdrawal($store, LedgerAccount::Store, Money::toMinor(10), $merchant);
-    $withdrawalId = \App\Models\WithdrawalRequest::first()->id;
+    $withdrawalId = WithdrawalRequest::first()->id;
 
     $plain = User::factory()->create();
 

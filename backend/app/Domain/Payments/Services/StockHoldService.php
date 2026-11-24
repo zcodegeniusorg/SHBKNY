@@ -105,7 +105,7 @@ final class StockHoldService
                 continue;
             }
 
-            DB::transaction(function () use ($sub, $hold, &$processed): void {
+            DB::transaction(function () use ($sub, &$processed): void {
                 $locked = SubOrder::query()
                     ->withoutGlobalScopes()
                     ->whereKey($sub->id)

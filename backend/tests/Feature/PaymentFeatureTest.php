@@ -19,6 +19,7 @@ use App\Support\Commerce\OrderStatus;
 use App\Support\Commerce\PaymentState;
 use App\Support\Commerce\PaymentStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 
 uses(RefreshDatabase::class);
 
@@ -33,7 +34,6 @@ uses(RefreshDatabase::class);
  * - انتهاء مهلة الحجز: `payments:release-expired` يلغي الفرع المعلق ويعيد المخزون.
  * - Webhook: توقيع HMAC إلزامي (فشل آمن بلا سر)، معالجة succeeded، idempotency.
  */
-
 function paymentUser(): User
 {
     return User::factory()->create();
@@ -138,7 +138,7 @@ function paymentPendingFixture(Product $product, string $method = 'card'): array
  *
  * @param  array<string, mixed>  $data
  */
-function paymentWebhook(string $gateway, array $data, string $signature, ?string $secret = null): \Illuminate\Testing\TestResponse
+function paymentWebhook(string $gateway, array $data, string $signature, ?string $secret = null): TestResponse
 {
     $body = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 

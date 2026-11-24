@@ -2,6 +2,7 @@
 
 namespace App\Domain\Billing\Http\Resources;
 
+use App\Support\Commerce\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,14 +26,14 @@ class InvoiceResource extends JsonResource
             'buyer_address' => $this->buyer_address,
             'items' => $this->items,
             'subtotal_minor' => (int) $this->subtotal_minor,
-            'subtotal' => \App\Support\Commerce\Money::toMajor((int) $this->subtotal_minor),
+            'subtotal' => Money::toMajor((int) $this->subtotal_minor),
             'shipping_fee_minor' => (int) $this->shipping_fee_minor,
-            'shipping_fee' => \App\Support\Commerce\Money::toMajor((int) $this->shipping_fee_minor),
+            'shipping_fee' => Money::toMajor((int) $this->shipping_fee_minor),
             'discount_minor' => (int) $this->discount_minor,
-            'discount' => \App\Support\Commerce\Money::toMajor((int) $this->discount_minor),
+            'discount' => Money::toMajor((int) $this->discount_minor),
             'coupon_code' => $this->coupon_code,
             'total_minor' => (int) $this->total_minor,
-            'total' => \App\Support\Commerce\Money::toMajor((int) $this->total_minor),
+            'total' => Money::toMajor((int) $this->total_minor),
             'currency' => $this->currency,
             'payment_method' => $this->payment_method,
             'issued_at' => $this->issued_at?->toIso8601String(),

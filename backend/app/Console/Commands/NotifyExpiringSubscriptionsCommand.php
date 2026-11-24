@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domain\Packages\Services\SubscriptionService;
+use App\Models\Setting;
 use Illuminate\Console\Command;
 
 /**
@@ -16,7 +17,7 @@ class NotifyExpiringSubscriptionsCommand extends Command
 
     public function handle(SubscriptionService $subscriptions): int
     {
-        $configured = \App\Models\Setting::query()->where('key', 'subscriptions.reminder_days')->value('value')
+        $configured = Setting::query()->where('key', 'subscriptions.reminder_days')->value('value')
             ?? config('subscriptions.reminder_days', [30, 7, 3, 1]);
         $days = array_values(array_filter(
             array_map('intval', (array) $configured),

@@ -1,21 +1,21 @@
 <?php
 
 use App\Domain\Finance\Services\LedgerService;
-use App\Models\Influencer;
 use App\Models\LedgerEntry;
 use App\Models\Order;
-use App\Models\Product;
 use App\Models\Store;
 use App\Models\StorePlatformCommission;
 use App\Models\SubOrder;
 use App\Models\User;
-use App\Models\WithdrawalRequest;
+use App\Support\Api\ApiException;
 use App\Support\Commerce\LedgerAccount;
 use App\Support\Commerce\Money;
 use App\Support\Commerce\OrderStatus;
 use App\Support\Commerce\OrderStatusMachine;
 use App\Support\Commerce\PaymentMethod;
+use App\Support\Commerce\PaymentStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
@@ -26,7 +26,6 @@ uses(RefreshDatabase::class);
  * - idempotency (double transition does not re-post)
  * - balance is always derived from the immutable entries
  */
-
 function ledgerUser(): User
 {
     return User::factory()->create();
@@ -67,10 +66,10 @@ function placedSubOrder(float $total = 100.0, ?array $overrides = []): array
     ]);
 
     $order = $customer->orders()->create([
-        'public_id' => (string) \Illuminate\Support\Str::ulid(),
-        'order_number' => 'LGD-'.strtoupper(\Illuminate\Support\Str::random(10)),
+        'public_id' => (string) Str::ulid(),
+        'order_number' => 'LGD-'.strtoupper(Str::random(10)),
         'status' => OrderStatus::PendingPayment,
-        'payment_status' => \App\Support\Commerce\PaymentStatus::Unpaid,
+        'payment_status' => PaymentStatus::Unpaid,
         'payment_method' => PaymentMethod::Card,
         'subtotal_minor' => Money::toMinor($total),
         'shipping_fee_minor' => 0,
@@ -84,7 +83,7 @@ function placedSubOrder(float $total = 100.0, ?array $overrides = []): array
     $subOrder = $order->subOrders()->create([
         'store_id' => $store->id,
         'status' => OrderStatus::PendingPayment,
-        'payment_status' => \App\Support\Commerce\PaymentStatus::Unpaid,
+        'payment_status' => PaymentStatus::Unpaid,
         'subtotal_minor' => Money::toMinor($total),
         'shipping_fee_minor' => 0,
         'discount_minor' => 0,
@@ -133,10 +132,10 @@ it('respects store-specific commission override', function (): void {
     ]);
 
     $order = $customer->orders()->create([
-        'public_id' => (string) \Illuminate\Support\Str::ulid(),
-        'order_number' => 'LGDX-' . strtoupper(\Illuminate\Support\Str::random(10)),
+        'public_id' => (string) Str::ulid(),
+        'order_number' => 'LGDX-'.strtoupper(Str::random(10)),
         'status' => OrderStatus::PendingPayment,
-        'payment_status' => \App\Support\Commerce\PaymentStatus::Unpaid,
+        'payment_status' => PaymentStatus::Unpaid,
         'payment_method' => PaymentMethod::Card,
         'subtotal_minor' => Money::toMinor(100),
         'shipping_fee_minor' => 0, 'discount_minor' => 0, 'total_minor' => Money::toMinor(100),
@@ -147,7 +146,7 @@ it('respects store-specific commission override', function (): void {
     $subOrder = $order->subOrders()->create([
         'store_id' => $store->id,
         'status' => OrderStatus::PendingPayment,
-        'payment_status' => \App\Support\Commerce\PaymentStatus::Unpaid,
+        'payment_status' => PaymentStatus::Unpaid,
         'subtotal_minor' => Money::toMinor(100),
         'shipping_fee_minor' => 0, 'discount_minor' => 0, 'total_minor' => Money::toMinor(100),
         'currency' => Money::code(),
@@ -209,7 +208,7 @@ it('balance is derived from entries and refuses negatives without a source', fun
     [, $store] = ledgerOwnerWithStore();
 
     // try to post a withdrawal without funds → conflict
-    $this->expectException(\App\Support\Api\ApiException::class);
+    $this->expectException(ApiException::class);
 
     LedgerService::requestWithdrawal(
         $store,

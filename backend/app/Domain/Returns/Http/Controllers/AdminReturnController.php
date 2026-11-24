@@ -2,8 +2,10 @@
 
 namespace App\Domain\Returns\Http\Controllers;
 
+use App\Domain\Returns\Http\Resources\ReturnRequestResource;
 use App\Http\Controllers\Controller;
 use App\Models\ReturnRequest;
+use App\Support\Api\ApiResponse;
 use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,11 +22,11 @@ class AdminReturnController extends Controller
             ->latest('id')
             ->paginate(Pagination::perPage($request));
 
-        return \App\Support\Api\ApiResponse::paginate(\App\Domain\Returns\Http\Resources\ReturnRequestResource::collection($rows));
+        return ApiResponse::paginate(ReturnRequestResource::collection($rows));
     }
 
     public function show(ReturnRequest $returnRequest): JsonResponse
     {
-        return \App\Support\Api\ApiResponse::success(new \App\Domain\Returns\Http\Resources\ReturnRequestResource($returnRequest->load('subOrder.store', 'user')));
+        return ApiResponse::success(new ReturnRequestResource($returnRequest->load('subOrder.store', 'user')));
     }
 }

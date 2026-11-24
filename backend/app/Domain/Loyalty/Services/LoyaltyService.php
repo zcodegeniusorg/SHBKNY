@@ -107,7 +107,7 @@ final class LoyaltyService
             return ['points' => 0, 'discount' => 0];
         }
 
-        DB::transaction(function () use ($user, $acct, $points, $discount): void {
+        DB::transaction(function () use ($user, $acct, $points): void {
             $acct->balance = (int) $acct->balance - $points;
             $acct->save();
 

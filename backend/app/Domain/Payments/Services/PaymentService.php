@@ -18,7 +18,6 @@ use App\Support\Commerce\PaymentGateway;
 use App\Support\Commerce\PaymentMethod;
 use App\Support\Commerce\PaymentResult;
 use App\Support\Commerce\PaymentState;
-use App\Support\Commerce\PaymentStatus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -61,7 +60,6 @@ final class PaymentService
      * بمفتاح idempotent لكل فرع.
      *
      * @param  array<string, mixed>  $context  خيارات المحاكاة (simulate_failure...).
-     *
      * @return array{order: Order, failed: bool, failure: string|null}
      */
     public function payOrder(Order $order, User $user, array $context = []): array
@@ -182,7 +180,6 @@ final class PaymentService
      * idempotency: الأحداث المكررة (معاملة بحالة نهائية) تُتجاهل.
      *
      * @param  array<int, array<string, mixed>>  $events
-     *
      * @return int عدد الأحداث المعالجة.
      */
     public function processWebhookEvents(string $gatewayName, array $events): int

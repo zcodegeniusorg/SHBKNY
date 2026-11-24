@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Package;
 use App\Support\Commerce\Money;
 use Illuminate\Database\Seeder;
 
@@ -58,7 +59,7 @@ class PackageSeeder extends Seeder
             $features = $item['features'];
             unset($item['features']);
 
-            $package = \App\Models\Package::firstOrCreate(
+            $package = Package::firstOrCreate(
                 ['slug' => $item['slug']],
                 $item,
             );

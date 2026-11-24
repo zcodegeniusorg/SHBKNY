@@ -2,10 +2,12 @@
 
 namespace App\Domain\Returns\Http\Controllers;
 
+use App\Domain\Returns\Http\Resources\ReturnRequestResource;
 use App\Domain\Returns\Services\ReturnService;
 use App\Http\Controllers\Controller;
 use App\Models\ReturnRequest;
 use App\Support\Api\ApiException;
+use App\Support\Api\ApiResponse;
 use App\Support\Api\ErrorCode;
 use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
@@ -36,7 +38,7 @@ class MerchantReturnController extends Controller
             ->latest('id')
             ->paginate(Pagination::perPage($request));
 
-        return \App\Support\Api\ApiResponse::paginate(\App\Domain\Returns\Http\Resources\ReturnRequestResource::collection($rows));
+        return ApiResponse::paginate(ReturnRequestResource::collection($rows));
     }
 
     public function show(Request $request, ReturnRequest $returnRequest): JsonResponse
@@ -45,7 +47,7 @@ class MerchantReturnController extends Controller
             throw new ApiException(ErrorCode::FORBIDDEN, 'لا يمكنك الوصول لهذا الطلب.');
         }
 
-        return \App\Support\Api\ApiResponse::success(new \App\Domain\Returns\Http\Resources\ReturnRequestResource($returnRequest->load('subOrder.store', 'user')));
+        return ApiResponse::success(new ReturnRequestResource($returnRequest->load('subOrder.store', 'user')));
     }
 
     public function approve(Request $request, ReturnRequest $returnRequest): JsonResponse
@@ -61,7 +63,7 @@ class MerchantReturnController extends Controller
 
         $rr = ReturnService::approve($returnRequest, (int) $data['refund_amount_minor'], $request->user(), $data['note'] ?? null);
 
-        return \App\Support\Api\ApiResponse::success(new \App\Domain\Returns\Http\Resources\ReturnRequestResource($rr->load('subOrder.store', 'user')));
+        return ApiResponse::success(new ReturnRequestResource($rr->load('subOrder.store', 'user')));
     }
 
     public function reject(Request $request, ReturnRequest $returnRequest): JsonResponse
@@ -76,6 +78,6 @@ class MerchantReturnController extends Controller
 
         $rr = ReturnService::reject($returnRequest, $request->user(), $data['note'] ?? null);
 
-        return \App\Support\Api\ApiResponse::success(new \App\Domain\Returns\Http\Resources\ReturnRequestResource($rr->load('subOrder.store', 'user')));
+        return ApiResponse::success(new ReturnRequestResource($rr->load('subOrder.store', 'user')));
     }
 }

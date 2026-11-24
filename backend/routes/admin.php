@@ -6,6 +6,7 @@ use App\Domain\Admin\Http\Controllers\AdminFeatureFlagController;
 use App\Domain\Admin\Http\Controllers\AdminLegalPageController;
 use App\Domain\Admin\Http\Controllers\AdminSettingController;
 use App\Domain\Admin\Http\Controllers\AdminUserController;
+use App\Domain\Billing\Http\Controllers\AdminInvoiceController;
 use App\Domain\Catalog\Http\Controllers\AdminBrandController;
 use App\Domain\Catalog\Http\Controllers\AdminCategoryController;
 use App\Domain\Content\Http\Controllers\AdminBannerController;
@@ -14,10 +15,11 @@ use App\Domain\Content\Http\Controllers\AdminPromoStripController;
 use App\Domain\Content\Http\Controllers\AdminSiteBrandingController;
 use App\Domain\Developer\Http\Controllers\AdminDevPlanController;
 use App\Domain\Finance\Http\Controllers\AdminWithdrawalController;
-use App\Domain\Marketing\Http\Controllers\AdminCouponController;
 use App\Domain\Influencers\Http\Controllers\AdminInfluencerController;
+use App\Domain\Marketing\Http\Controllers\AdminCouponController;
 use App\Domain\Moderation\Http\Controllers\AdminReportController;
 use App\Domain\Packages\Http\Controllers\AdminPackageController;
+use App\Domain\Returns\Http\Controllers\AdminReturnController;
 use App\Domain\Stores\Http\Controllers\AdminStoreController;
 use App\Domain\Users\Http\Controllers\PermissionController;
 use App\Domain\Users\Http\Controllers\RoleController;
@@ -237,27 +239,27 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
         ->name('admin.withdrawals.reject');
 
     /* S4 — الفواتير وإشعارات الدائن (أدمن). */
-    Route::get('invoices', [\App\Domain\Billing\Http\Controllers\AdminInvoiceController::class, 'index'])
+    Route::get('invoices', [AdminInvoiceController::class, 'index'])
         ->middleware('permission:invoices.view,sanctum')
         ->name('admin.invoices.index');
-    Route::get('invoices/{invoice}', [\App\Domain\Billing\Http\Controllers\AdminInvoiceController::class, 'show'])
+    Route::get('invoices/{invoice}', [AdminInvoiceController::class, 'show'])
         ->middleware('permission:invoices.view,sanctum')
         ->name('admin.invoices.show');
-    Route::get('invoices/{invoice}/pdf', [\App\Domain\Billing\Http\Controllers\AdminInvoiceController::class, 'pdf'])
+    Route::get('invoices/{invoice}/pdf', [AdminInvoiceController::class, 'pdf'])
         ->middleware('permission:invoices.view,sanctum')
         ->name('admin.invoices.pdf');
-    Route::get('credit-notes', [\App\Domain\Billing\Http\Controllers\AdminInvoiceController::class, 'creditNotes'])
+    Route::get('credit-notes', [AdminInvoiceController::class, 'creditNotes'])
         ->middleware('permission:invoices.view,sanctum')
         ->name('admin.credit-notes.index');
-    Route::get('credit-notes/{credit_note}/pdf', [\App\Domain\Billing\Http\Controllers\AdminInvoiceController::class, 'creditNotePdf'])
+    Route::get('credit-notes/{credit_note}/pdf', [AdminInvoiceController::class, 'creditNotePdf'])
         ->middleware('permission:invoices.view,sanctum')
         ->name('admin.credit-notes.pdf');
 
     /* S5 — المرتجعات (أدمن، إشراف). */
-    Route::get('returns', [\App\Domain\Returns\Http\Controllers\AdminReturnController::class, 'index'])
+    Route::get('returns', [AdminReturnController::class, 'index'])
         ->middleware('permission:returns.view,sanctum')
         ->name('admin.returns.index');
-    Route::get('returns/{return_request}', [\App\Domain\Returns\Http\Controllers\AdminReturnController::class, 'show'])
+    Route::get('returns/{return_request}', [AdminReturnController::class, 'show'])
         ->middleware('permission:returns.view,sanctum')
         ->name('admin.returns.show');
 

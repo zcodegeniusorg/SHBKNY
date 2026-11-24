@@ -6,12 +6,17 @@ use App\Domain\Products\Http\Requests\StoreProductReviewRequest;
 use App\Domain\Products\Http\Resources\ProductReviewResource;
 use App\Events\CacheInvalidated;
 use App\Http\Controllers\Controller;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductReview;
+use App\Models\User;
 use App\Support\Api\ApiResponse;
 use App\Support\Api\ErrorCode;
 use App\Support\Api\Pagination;
 use App\Support\Cache\CacheTags;
+use App\Support\Commerce\PaymentStatus;
+use App\Support\Notifications\NotificationService;
+use App\Support\Notifications\NotificationType;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,6 +28,7 @@ class ProductReviewController extends Controller
      * قائمة تقييمات منتج عامة (مرتبة الأحدث أولًا) مع ملخص التقييم.
      *
      * @urlParam public_id string required المعرّف العام للمنتج.
+     *
      * @queryParam page int رقم الصفحة.
      * @queryParam per_page int حجم الصفحة.
      *
@@ -51,6 +57,7 @@ class ProductReviewController extends Controller
      * إنشاء تقييم المستخدم للمنتج أو تعديل تقييمه السابق (تقييم واحد لكل مستخدم).
      *
      * @urlParam public_id string required المعرّف العام للمنتج.
+     *
      * @bodyParam rating int required التقييم (1..5).
      * @bodyParam comment string|null تعليق اختياري (حتى 2000 حرف).
      *
@@ -65,16 +72,16 @@ class ProductReviewController extends Controller
         $userId = $request->user()->id;
 
         // التقييم مسموح فقط لمن اشترى المنتج (طلب مدفوع).
-        $purchased = \App\Models\OrderItem::query()
+        $purchased = OrderItem::query()
             ->where('product_id', $product->id)
             ->whereHas('subOrder', function ($q) use ($userId) {
-                $q->where('payment_status', \App\Support\Commerce\PaymentStatus::Paid)
+                $q->where('payment_status', PaymentStatus::Paid)
                     ->whereHas('order', fn ($o) => $o->where('user_id', $userId));
             })
             ->exists();
 
         if (! $purchased) {
-            return ApiResponse::error(\App\Support\Api\ErrorCode::FORBIDDEN, 'يجب شراء المنتج قبل تقييمه.', 403);
+            return ApiResponse::error(ErrorCode::FORBIDDEN, 'يجب شراء المنتج قبل تقييمه.', 403);
         }
 
         $existed = ProductReview::query()
@@ -97,12 +104,12 @@ class ProductReviewController extends Controller
         // إشعار تاجر المتجر بتقييم جديد (فقط للتقييمات الجديدة).
         if (! $existed) {
             $owner = $product->store?->owner;
-            if ($owner instanceof \App\Models\User) {
-                \App\Support\Notifications\NotificationService::send(
+            if ($owner instanceof User) {
+                NotificationService::send(
                     $owner,
-                    \App\Support\Notifications\NotificationType::REVIEW_RECEIVED,
+                    NotificationType::REVIEW_RECEIVED,
                     'تقييم جديد',
-                    'حصل منتجك «' . $product->name . '» على تقييم ' . $request->integer('rating') . ' نجوم.',
+                    'حصل منتجك «'.$product->name.'» على تقييم '.$request->integer('rating').' نجوم.',
                     ['product_id' => $product->id, 'rating' => $request->integer('rating')],
                 );
             }
