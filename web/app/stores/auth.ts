@@ -62,7 +62,8 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const cart = useCartStore()
       cart.reset()
-      cart.refresh().catch(() => {})
+      // ما أضافه الزائر قبل الدخول يُنقل إلى سلة حسابه، ثم تُحدَّث السلة (#71)
+      cart.mergeGuestCart().catch(() => cart.refresh().catch(() => {}))
     } catch {
       /* خارج سياق بينيا — تُقلَّع السلة لاحقًا عند فتحها */
     }
@@ -110,12 +111,17 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function register(payload: RegisterPayload): Promise<OtpPayload> {
+  /** Returns the OTP to verify, or null when the server signed the user in directly (testing phase, no SMS). */
+  async function register(payload: RegisterPayload): Promise<OtpPayload | null> {
     await fetchCsrfCookie()
-    const res = await api<ApiEnvelope<{ user: AuthUser; otp: OtpPayload; contact: string }>>(
+    const res = await api<ApiEnvelope<{ user: AuthUser; otp: OtpPayload | null; contact: string; token?: string }>>(
       '/api/v1/auth/register',
       { method: 'POST', body: payload },
     )
+    if (res.data.token) {
+      setAuthenticated(res.data.token, res.data.user)
+      return null
+    }
     pendingPurpose.value = 'register'
     pendingContact.value = payload.email ?? payload.phone ?? null
     return res.data.otp

@@ -4,6 +4,7 @@ namespace App\Domain\Identity\Actions;
 
 use App\Domain\Identity\Services\ContactHasher;
 use App\Domain\Identity\Services\OtpService;
+use App\Domain\Identity\Services\TokenIssuer;
 use App\Domain\Users\Services\ConsentService;
 use App\Models\User;
 use App\Support\Api\ApiException;
@@ -16,6 +17,7 @@ final class RegisterUserAction
     public function __construct(
         private readonly OtpService $otp,
         private readonly ConsentService $consents,
+        private readonly TokenIssuer $tokens,
     ) {}
 
     /**
@@ -56,6 +58,19 @@ final class RegisterUserAction
         }
 
         AuditService::log('user.register', $user, [], ['roles' => $user->getRoleNames()->values()->all()], 'identity');
+
+        if (! config('identity.verification_required')) {
+            $user->forceFill(['last_login_at' => now()])->save();
+            $issued = $this->tokens->issue($user);
+            AuditService::log('auth.login', $user, [], ['via' => 'register', 'verification' => 'skipped'], 'identity');
+
+            return [
+                'user' => $user,
+                'otp' => null,
+                'contact' => $contact,
+                'token' => $issued['token'],
+            ];
+        }
 
         return [
             'user' => $user,

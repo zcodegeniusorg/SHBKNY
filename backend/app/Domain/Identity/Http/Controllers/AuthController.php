@@ -43,11 +43,14 @@ class AuthController extends Controller
             ? ContactHasher::maskEmail($result['contact'])
             : ContactHasher::maskPhone($result['contact']);
 
-        return ApiResponse::success([
+        return ApiResponse::success(array_filter([
             'user' => new UserResource($result['user']),
             'otp' => $result['otp'],
             'contact' => $contactMasked,
-        ], [], 201);
+            // Present only while verification is switched off (testing phase).
+            'token' => $result['token'] ?? null,
+            'token_type' => isset($result['token']) ? 'Bearer' : null,
+        ], fn ($value, $key) => $key === 'otp' || $value !== null, ARRAY_FILTER_USE_BOTH), [], 201);
     }
 
     /**

@@ -10,7 +10,10 @@
             </div>
             <h1 class="search-hero-title mb-3">نتائج البحث عن «{{ q }}»</h1>
             <p class="search-hero-sub mb-6">
-              {{ pending ? 'جارٍ البحث...' : error ? errorMessage : totalCount === 0 ? 'لم نعثر على ما يطابق بحثك — جرّب كلمات أخرى أو أقل تحديدًا.' : `عثرنا على <strong class="search-hero-strong">${totalCount}</strong> نتيجة موزعة على الأقسام التالية` }}
+              <template v-if="pending">جارٍ البحث...</template>
+              <template v-else-if="error">{{ errorMessage }}</template>
+              <template v-else-if="totalCount === 0">لم نعثر على ما يطابق بحثك — جرّب كلمات أخرى أو أقل تحديدًا.</template>
+              <template v-else>عثرنا على <strong class="search-hero-strong">{{ totalCount }}</strong> نتيجة موزعة على الأقسام التالية</template>
             </p>
             <div class="search-refine d-flex flex-wrap ga-2">
               <BaseTextField

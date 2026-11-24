@@ -3,7 +3,6 @@
     class="store-card d-flex flex-column"
     :class="[viewMode === 'list' ? 'flex-sm-row' : '']"
     :to="`/stores/${store.slug}`"
-    hover
   >
     <!-- Cover & Logo -->
     <div
@@ -13,15 +12,16 @@
       <VImg
         :src="coverSrc"
         cover
+        loading="lazy"
         class="store-cover"
         height="120"
       />
       <VAvatar
-        class="store-logo elevation-2 bg-surface"
-        size="64"
+        class="store-logo bg-surface"
+        size="48"
         :class="[viewMode === 'list' ? 'logo-list' : 'logo-grid']"
       >
-        <VImg v-if="logoSrc" :src="logoSrc" />
+        <VImg v-if="logoSrc" :src="logoSrc" loading="lazy" />
         <VIcon v-else size="32" class="text-slate-600">mdi-store-outline</VIcon>
       </VAvatar>
     </div>
@@ -63,7 +63,7 @@
             <img
               v-if="promoterAvatar(promoter)"
               :src="promoterAvatar(promoter)"
-              class="promoter-avatar-img"
+              class="promoter-avatar-img" loading="lazy"
               :alt="promoter.display_name"
               @error="onAvatarError"
             />
@@ -78,14 +78,14 @@
       </div>
 
       <div class="store-stats-pills mt-auto pt-4 border-t d-flex flex-wrap gap-2">
-        <div class="stat-pill">
+        <div v-if="store.products_count" class="stat-pill">
           <VIcon size="14" color="primary" class="me-1">mdi-package-variant-closed</VIcon>
-          <span class="stat-val">{{ store.products_count ?? 0 }}</span> منتج
+          <span class="stat-val">{{ formatCount(store.products_count, 'product') }}</span>
         </div>
         
-        <div class="stat-pill">
+        <div v-if="store.followers_count" class="stat-pill">
           <VIcon size="14" color="accent" class="me-1">mdi-account-group-outline</VIcon>
-          <span class="stat-val">{{ store.followers_count ?? 0 }}</span> متابع
+          <span class="stat-val">{{ formatCount(store.followers_count, 'follower') }}</span>
         </div>
         
         <div class="stat-pill ms-auto bg-warning-light">
@@ -98,6 +98,8 @@
 </template>
 
 <script setup lang="ts">
+import { countryTitle } from '~/utils/countries'
+import { formatCount } from '~/utils/plural'
 import type { StoreCardData } from '~/types/merchant'
 import type { InfluencerCardRef } from '~/types/influencer'
 import { computed } from 'vue'
@@ -111,9 +113,9 @@ const props = withDefaults(defineProps<{
 
 const locationLabel = computed(() => {
   if (props.store.region && props.store.country) {
-    return `${props.store.region}، ${props.store.country}`
+    return `${props.store.region}، ${countryTitle(props.store.country)}`
   }
-  return props.store.country || props.store.region || 'غير محدد'
+  return countryTitle(props.store.country ?? null) || props.store.region || 'غير محدد'
 })
 
 const assetUrl = useAssetUrl()
@@ -261,4 +263,10 @@ function onAvatarError(e: Event) {
   background: rgba(255, 171, 0, 0.1) !important;
   border-color: rgba(255, 171, 0, 0.2);
 }
+
+.store-card, .store-card:hover { background: white; border: 1px solid #E7ECEF; border-radius: 14px !important; box-shadow: none; transform: none; }
+.store-logo { width: 48px; height: 48px; box-shadow: none; }
+.logo-grid { bottom: -24px; }
+.store-cover-container { overflow: visible; background: #F7F9FA; }
+.store-cover { overflow: hidden; }
 </style>

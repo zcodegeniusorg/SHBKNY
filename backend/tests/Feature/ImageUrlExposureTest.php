@@ -84,3 +84,31 @@ test('public category browse includes the product image url', function () {
 
     ApiContract::assertValid($this->getJson('/api/v1/categories/browse-shoes'));
 });
+
+test('category browse falls back to the gallery image and reports the real discount', function () {
+    $owner = User::factory()->create();
+    $store = Store::create(['user_id' => $owner->id, 'name' => 'متجر', 'slug' => 'gallery-store', 'status' => 'active']);
+    $category = Category::create(['name' => 'بولو', 'slug' => 'gallery-polo', 'is_active' => true, 'image_path' => 'categories/demo/polo.png']);
+    $product = Product::create([
+        'store_id' => $store->id,
+        'name' => 'بولو',
+        'slug' => 'polo',
+        'price_minor' => 7250,
+        'price_prev_minor' => 9250,
+        'status' => 'active',
+    ]);
+    $product->images()->create(['path' => 'products/demo/second.png', 'order' => 0, 'is_main' => false]);
+    $product->images()->create(['path' => 'products/demo/main.png', 'order' => 1, 'is_main' => true]);
+    $category->products()->attach($product);
+
+    $this->getJson('/api/v1/categories/gallery-polo')
+        ->assertOk()
+        ->assertJsonPath('data.0.main_image', url('/storage/products/demo/main.png'))
+        ->assertJsonPath('data.0.discount_percent', 22)
+        ->assertJsonPath('meta.category.image_url', url('/storage/categories/demo/polo.png'));
+
+    $product->load('images');
+
+    expect((new SearchProductResource($product))->toArray(Request::create('/'))['main_image'])
+        ->toBe(url('/storage/products/demo/main.png'));
+});

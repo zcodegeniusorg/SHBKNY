@@ -33,7 +33,7 @@ function mountBar(props: { strips: HomePromoStrip[]; scope?: number | string | n
     props,
     global: {
       stubs: {
-        NuxtLink: { props: ['to'], template: '<a><slot /></a>' },
+        NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
       },
     },
   })
@@ -60,6 +60,17 @@ describe('PromoStripBar', () => {
     const wrapper = mountBar({ strips: [strip()] })
 
     expect(wrapper.text()).toContain('خصم 20% هذا الأسبوع')
+  })
+
+  it('renders internal, external and absent links correctly', async () => {
+    const wrapper = mountBar({ strips: [strip()] })
+    expect(wrapper.find('.promo-strip-text').attributes('href')).toBe('/products')
+
+    await wrapper.setProps({ strips: [strip({ link: 'https://example.com' })] })
+    expect(wrapper.find('.promo-strip-text').attributes('href')).toBe('https://example.com')
+
+    await wrapper.setProps({ strips: [strip({ link: null })] })
+    expect(wrapper.find('.promo-strip-text').element.tagName).toBe('SPAN')
   })
 
   it('rotates to the next strip every four seconds', async () => {
@@ -90,7 +101,7 @@ describe('PromoStripBar', () => {
       strips: [strip({ id: 1 }), strip({ id: 2, text_ar: 'شحن مجاني' })],
     })
 
-    await wrapper.find('button[aria-label="إخفاء الشريط"]').trigger('click')
+    await wrapper.find('button[aria-label="إغلاق"]').trigger('click')
     await wrapper.vm.$nextTick()
 
     expect(wrapper.text()).not.toContain('خصم 20% هذا الأسبوع')
@@ -134,7 +145,7 @@ describe('PromoStripBar', () => {
     // المفتاح الافتراضي (المنصة) مُغلق، لكن نطاق المتجر 7 مستقل عنه
     expect(wrapper.text()).toContain('خصم 20% هذا الأسبوع')
 
-    await wrapper.find('button[aria-label="إخفاء الشريط"]').trigger('click')
+    await wrapper.find('button[aria-label="إغلاق"]').trigger('click')
     await wrapper.vm.$nextTick()
 
     expect(window.localStorage.getItem('shbkny.promo_strips.store.7')).toBe('[1]')

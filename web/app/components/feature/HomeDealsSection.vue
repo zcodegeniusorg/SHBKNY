@@ -1,16 +1,10 @@
 <template>
-  <HomeSectionBox :title="title" :subtitle="subtitle" :to="to" :label="label">
-    <template #aside>
-      <HomeCountdown :ends-at="endsAt" :icon="countdownIcon" />
-    </template>
-
+  <HomeSectionBox :title="title" :subtitle="subtitle" :to="to" :label="label" tone="coral">
     <HorizontalScroller :to="to" :label="label">
       <div
         v-for="(product, index) in products"
         :key="product.public_id || product.id"
         class="home-box-item"
-        data-aos="fade-left"
-        :data-aos-delay="index * 100"
       >
         <ProductCard :product="product" :badge="badge" badge-tone="discount" />
       </div>
@@ -21,7 +15,7 @@
 <script setup lang="ts">
 import type { Product } from '~/types/products'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     products: Product[]
     title?: string
@@ -30,18 +24,13 @@ const props = withDefaults(
     label?: string
     /** نص شارة الخصم فوق كل بطاقة. */
     badge?: string | null
-    /** نهاية العدّاد؛ الافتراضي نهاية اليوم. */
-    endsAt?: string | null
-    countdownIcon?: string
   }>(),
   {
     title: 'عروض اليوم',
-    subtitle: 'خصومات محدودة بوقت — بادر بالشراء',
+    subtitle: 'أفضل الخصومات من متاجر الكويت',
     to: '/products?sort=offers',
     label: 'كل العروض',
     badge: 'عرض اليوم',
-    endsAt: null,
-    countdownIcon: 'mdi-timer-sand',
   },
 )
 

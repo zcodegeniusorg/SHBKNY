@@ -5,6 +5,8 @@ namespace App\Domain\Identity\Services;
 use App\Models\OtpCode;
 use App\Support\Api\ApiException;
 use App\Support\Api\ErrorCode;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -12,26 +14,55 @@ final class OtpService
 {
     public function issue(string $purpose, string $destination): array
     {
-        $cooldown = $this->cooldownRemaining($purpose, $destination);
-        if ($cooldown > 0) {
-            throw new ApiException(
-                ErrorCode::RATE_LIMITED,
-                'تم إرسال رمز تحقق حديثًا، انتظر قليلًا قبل الطلب مجددًا.',
-                ['retry_after' => $cooldown],
-            );
-        }
+        $digest = ContactHasher::digest($destination);
 
-        $code = $this->generate();
-        $expiresAt = now()->addSeconds((int) config('identity.otp.ttl'));
+        // One issuer at a time per purpose+destination, so the cooldown and the
+        // daily cap cannot be raced by parallel requests (#79).
+        [$code, $expiresAt] = Cache::lock('otp-issue:'.$purpose.':'.$digest, 10)
+            ->block(5, function () use ($purpose, $destination, $digest) {
+                $cooldown = $this->cooldownRemaining($purpose, $destination);
+                if ($cooldown > 0) {
+                    throw new ApiException(
+                        ErrorCode::RATE_LIMITED,
+                        'تم إرسال رمز تحقق حديثًا، انتظر قليلًا قبل الطلب مجددًا.',
+                        ['retry_after' => $cooldown],
+                    );
+                }
 
-        OtpCode::create([
-            'purpose' => $purpose,
-            'destination_hash' => ContactHasher::digest($destination),
-            'code_hash' => hash((string) config('identity.otp.digest'), $code),
-            'expires_at' => $expiresAt,
-            'attempts' => 0,
-            'ip' => request()->ip(),
-        ]);
+                $issuedToday = OtpCode::query()
+                    ->where('purpose', $purpose)
+                    ->where('destination_hash', $digest)
+                    ->where('created_at', '>=', now()->subDay())
+                    ->count();
+
+                if ($issuedToday >= (int) config('identity.otp.daily_cap')) {
+                    throw new ApiException(
+                        ErrorCode::RATE_LIMITED,
+                        'تجاوزت الحد اليومي لرموز التحقق لهذه الجهة، حاول غدًا.',
+                    );
+                }
+
+                // A new code replaces every earlier unused one (#79).
+                OtpCode::query()
+                    ->where('purpose', $purpose)
+                    ->where('destination_hash', $digest)
+                    ->whereNull('consumed_at')
+                    ->update(['consumed_at' => now()]);
+
+                $code = $this->generate();
+                $expiresAt = now()->addSeconds((int) config('identity.otp.ttl'));
+
+                OtpCode::create([
+                    'purpose' => $purpose,
+                    'destination_hash' => $digest,
+                    'code_hash' => $this->codeHash($purpose, $digest, $code),
+                    'expires_at' => $expiresAt,
+                    'attempts' => 0,
+                    'ip' => request()->ip(),
+                ]);
+
+                return [$code, $expiresAt];
+            });
 
         $this->send($code, $destination);
 
@@ -51,39 +82,58 @@ final class OtpService
      */
     public function verify(string $purpose, string $destination, string $code): void
     {
-        $record = OtpCode::query()
-            ->where('purpose', $purpose)
-            ->where('destination_hash', ContactHasher::digest($destination))
-            ->whereNull('consumed_at')
-            ->latest('id')
-            ->first();
-
-        if (! $record) {
-            throw new ApiException(ErrorCode::VALIDATION_ERROR, 'رمز التحقق غير صحيح أو لم يُرسل.', ['otp' => ['التحقق فشل']]);
-        }
-
-        if ($record->isExpired()) {
-            throw new ApiException(ErrorCode::VALIDATION_ERROR, 'انتهت صلاحية رمز التحقق، اطلب رمزًا جديدًا.', ['otp' => ['انتهت الصلاحية']]);
-        }
-
+        $digest = ContactHasher::digest($destination);
         $maxAttempts = (int) config('identity.otp.max_attempts');
-        if ($record->attempts >= $maxAttempts) {
-            throw new ApiException(ErrorCode::VALIDATION_ERROR, 'استُهلكت محاولات التحقق، اطلب رمزًا جديدًا.', ['otp' => ['استهلكت المحاولات']]);
-        }
 
-        $matches = hash_equals($record->code_hash, hash((string) config('identity.otp.digest'), $code));
+        // Read, compare and consume under a row lock so a code is used once and
+        // failed attempts cannot be raced past the cap (#79). The outcome is
+        // returned, not thrown, so the attempt increment commits.
+        $outcome = DB::transaction(function () use ($purpose, $digest, $code, $maxAttempts) {
+            $record = OtpCode::query()
+                ->where('purpose', $purpose)
+                ->where('destination_hash', $digest)
+                ->whereNull('consumed_at')
+                ->latest('id')
+                ->lockForUpdate()
+                ->first();
 
-        if (! $matches) {
-            $record->increment('attempts');
+            if (! $record) {
+                return ['missing', 0];
+            }
+            if ($record->isExpired()) {
+                return ['expired', 0];
+            }
+            if ($record->attempts >= $maxAttempts) {
+                return ['exhausted', 0];
+            }
 
-            throw new ApiException(
-                ErrorCode::VALIDATION_ERROR,
-                'رمز التحقق غير صحيح.',
-                ['otp' => ['رمز غير صحيح'], 'attempts_left' => max(0, $maxAttempts - $record->attempts)],
-            );
-        }
+            if (! hash_equals($record->code_hash, $this->codeHash($purpose, $digest, $code))) {
+                $record->increment('attempts');
 
-        $record->forceFill(['consumed_at' => now()])->save();
+                return ['wrong', max(0, $maxAttempts - $record->attempts)];
+            }
+
+            $record->forceFill(['consumed_at' => now()])->save();
+
+            return ['ok', 0];
+        });
+
+        match ($outcome[0]) {
+            'ok' => null,
+            'missing' => throw new ApiException(ErrorCode::VALIDATION_ERROR, 'رمز التحقق غير صحيح أو لم يُرسل.', ['otp' => ['التحقق فشل']]),
+            'expired' => throw new ApiException(ErrorCode::VALIDATION_ERROR, 'انتهت صلاحية رمز التحقق، اطلب رمزًا جديدًا.', ['otp' => ['انتهت الصلاحية']]),
+            'exhausted' => throw new ApiException(ErrorCode::VALIDATION_ERROR, 'استُهلكت محاولات التحقق، اطلب رمزًا جديدًا.', ['otp' => ['استهلكت المحاولات']]),
+            'wrong' => throw new ApiException(ErrorCode::VALIDATION_ERROR, 'رمز التحقق غير صحيح.', ['otp' => ['رمز غير صحيح'], 'attempts_left' => $outcome[1]]),
+        };
+    }
+
+    /**
+     * Keyed hash: a leaked otp_codes table cannot be brute-forced offline
+     * without the app key, and a code is bound to its purpose and contact (#79).
+     */
+    private function codeHash(string $purpose, string $destinationDigest, string $code): string
+    {
+        return hash_hmac('sha256', $purpose.'|'.$destinationDigest.'|'.$code, (string) config('app.key'));
     }
 
     private function generate(): string

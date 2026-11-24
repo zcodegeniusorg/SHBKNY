@@ -32,6 +32,11 @@ function productItem(id: number | null, name = `منتج ${id}`): HomeItem {
       slug: `p-${id}`,
       name,
       price: 15,
+      price_prev: '20.000',
+      price_minor: 15000,
+      price_prev_minor: 20000,
+      discount_percent: 25,
+      currency: 'KWD',
       stock: 4,
       main_image: null,
       store: { id: 1, name: 'متجر', slug: 'store' },
@@ -74,9 +79,16 @@ describe('home-items utils', () => {
   it('converts a home product reference into a full product', () => {
     const product = productFromHomeItem(productItem(12, 'ساعة ذكية'))
 
+    expect(product?.price_prev).toBe('20.000')
     expect(product?.public_id).toBe('PRD12')
     expect(product?.name).toBe('ساعة ذكية')
     expect(product?.store?.slug).toBe('store')
+  })
+
+  it('preserves a null previous major price even when minor units exist', () => {
+    const item = productItem(1)
+    item.product!.price_prev = null
+    expect(productFromHomeItem(item)?.price_prev).toBeNull()
   })
 
   it('returns null for items without a product reference', () => {

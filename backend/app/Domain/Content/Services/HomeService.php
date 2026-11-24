@@ -123,7 +123,7 @@ final class HomeService
             'stores' => Store::query()
                 ->whereIn('id', $storeIds)
                 ->where('status', StoreStatus::Active)
-                ->withCount('products')
+                ->withCount(['products', 'followers'])
                 ->with('promoters.influencer.user')
                 ->get()
                 ->keyBy('id'),
@@ -179,6 +179,7 @@ final class HomeService
             'name' => $product->name,
             'price' => (float) $product->price,
             'price_minor' => (int) $product->price_minor,
+            'price_prev' => $product->pricePrev(),
             'price_prev_minor' => $product->price_prev_minor !== null ? (int) $product->price_prev_minor : null,
             'discount_percent' => (int) $product->discount_percent,
             'currency' => Money::code(),
@@ -219,6 +220,7 @@ final class HomeService
             'country' => $store->country,
             'region' => $store->region,
             'products_count' => $store->products_count,
+            'followers_count' => $store->followers_count,
             'logo_path' => $store->logo_path,
             'cover_path' => $store->cover_path,
             'logo_url' => $this->storeStorage->url($store->logo_path),
@@ -332,7 +334,7 @@ final class HomeService
     {
         return Store::query()
             ->where('status', StoreStatus::Active)
-            ->withCount('products')
+            ->withCount(['products', 'followers'])
             ->with('promoters.influencer.user')
             ->orderByDesc('id')
             ->limit(10)

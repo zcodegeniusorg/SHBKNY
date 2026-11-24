@@ -55,7 +55,8 @@
             <div class="category-group-header pa-4">
               <div class="d-flex align-center ga-3">
                 <div class="category-group-icon">
-                  <VIcon :icon="group.category.icon ?? 'mdi-shape-outline'" size="26" />
+                  <img v-if="group.category.image_url" :src="group.category.image_url" alt="" class="category-thumb" loading="lazy" >
+                  <VIcon v-else :icon="group.category.icon ?? 'mdi-shape-outline'" size="26" />
                 </div>
                 <div>
                   <h2 class="text-h6 font-weight-bold text-on-surface mb-0">{{ group.category.name }}</h2>
@@ -86,7 +87,8 @@
                   <NuxtLink :to="`/categories/${child.slug}`" class="text-decoration-none">
                     <div class="child-card h-100">
                       <div class="child-icon d-flex align-center justify-center mx-auto mb-2">
-                        <VIcon :icon="child.icon ?? group.category.icon ?? 'mdi-shape-outline'" size="20" />
+                        <img v-if="child.image_url" :src="child.image_url" alt="" class="category-thumb" loading="lazy" >
+                        <VIcon v-else :icon="child.icon ?? group.category.icon ?? 'mdi-shape-outline'" size="20" />
                       </div>
                       <div class="text-caption font-weight-semibold text-center text-on-surface">{{ child.name }}</div>
                     </div>
@@ -97,7 +99,8 @@
                 <NuxtLink :to="`/categories/${group.category.slug}`" class="text-decoration-none">
                   <div class="child-card h-100">
                     <div class="child-icon d-flex align-center justify-center mx-auto mb-2">
-                      <VIcon :icon="group.category.icon ?? 'mdi-shape-outline'" size="20" />
+                      <img v-if="group.category.image_url" :src="group.category.image_url" alt="" class="category-thumb" loading="lazy" >
+                      <VIcon v-else :icon="group.category.icon ?? 'mdi-shape-outline'" size="20" />
                     </div>
                     <div class="text-caption font-weight-semibold text-center text-on-surface">{{ group.category.name }}</div>
                   </div>
@@ -308,5 +311,26 @@ useHead({
 
 .child-card:hover .child-icon {
   transform: scale(1.12) rotate(-6deg);
+}
+
+.category-group-icon,
+.child-icon {
+  overflow: hidden;
+}
+
+.child-icon:has(.category-thumb) {
+  width: 64px;
+  height: 64px;
+}
+
+.child-card:hover .child-icon:has(.category-thumb) {
+  transform: scale(1.06);
+}
+
+.category-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 </style>

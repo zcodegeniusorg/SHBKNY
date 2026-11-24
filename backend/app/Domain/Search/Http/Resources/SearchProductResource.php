@@ -15,7 +15,7 @@ class SearchProductResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'price' => (float) $this->price,
-            'main_image' => app(ProductImageStorage::class)->url($this->main_image),
+            'main_image' => app(ProductImageStorage::class)->url($this->mainImagePath()),
             'store_name' => $this->store?->name,
             'brand_name' => $this->brand?->name,
         ];

@@ -58,7 +58,7 @@
             <VCard>
               <VCardText>
                 <div class="text-caption text-medium-emphasis mb-1">العمولات المعلقة</div>
-                <div class="text-h5 font-weight-bold">{{ formatMoney(commissionSummary.pending_minor) }}</div>
+                <div class="text-h5 font-weight-bold">{{ formatMoney(commissionSummary.pending) }}</div>
               </VCardText>
             </VCard>
           </VCol>
@@ -66,7 +66,7 @@
             <VCard>
               <VCardText>
                 <div class="text-caption text-medium-emphasis mb-1">العمولات القابلة للسحب</div>
-                <div class="text-h5 font-weight-bold text-success">{{ formatMoney(commissionSummary.payable_minor) }}</div>
+                <div class="text-h5 font-weight-bold text-success">{{ formatMoney(commissionSummary.payable) }}</div>
               </VCardText>
             </VCard>
           </VCol>
@@ -168,7 +168,7 @@
           <VList v-else lines="two">
             <VListItem v-for="c in commissions" :key="c.id" class="border-b">
               <template #title>
-                <div class="font-weight-medium">{{ formatMoney(c.value_minor) }}</div>
+                <div class="font-weight-medium">{{ formatMoney(c.value) }}</div>
               </template>
               <template #subtitle>
                 <div class="mt-1 d-flex ga-3 align-center">
@@ -261,6 +261,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { api, mapFetchError } from '~/utils/http'
+import { displayPrice } from '~/utils/money'
 import { INFLUENCER_STATUS_LABEL, type InfluencerStatus } from '~/utils/influencers'
 
 definePageMeta({
@@ -348,7 +349,9 @@ const loadingLinks = ref(false)
 
 // Commissions
 const commissions = ref<any[]>([])
-const commissionSummary = ref({ pending_minor: 0, payable_minor: 0, paid_minor: 0 })
+const commissionSummary = ref({ pending: '0', payable: '0', paid: '0' })
+/* عملة المنصة من الـAPI — المبالغ تصل بالوحدة الرئيسية ولا تُحوَّل هنا [2.2.6]. */
+const commissionCurrency = ref('KWD')
 const loadingCommissions = ref(false)
 
 const totalClicks = computed(() => trackingLinks.value.reduce((sum, l) => sum + (l.clicks || 0), 0))
@@ -429,7 +432,8 @@ async function loadAll() {
        * كان `commRes.value.summary` — أي من أصل `data`، فكان الحقل دايماً
        * undefined والبطاقات التلاتة بتعرض صفر.
        */
-      commissionSummary.value = commRes.value.meta?.summary ?? { pending_minor: 0, payable_minor: 0, paid_minor: 0 }
+      commissionSummary.value = commRes.value.meta?.summary ?? { pending: '0', payable: '0', paid: '0' }
+      commissionCurrency.value = commRes.value.meta?.currency ?? commissionCurrency.value
     } else {
       failures.push(`العمولات: ${mapFetchError(commRes.reason).message}`)
     }
@@ -494,14 +498,14 @@ async function copyLink(url: string) {
   snackbar.value = { show: true, text: 'تم نسخ الرابط!', color: 'success' }
 }
 
-function formatMoney(minor: number) {
-  return ((minor || 0) / 100).toFixed(2) + ' ر.س'
+function formatMoney(amount: string | number | null | undefined, currency = commissionCurrency.value) {
+  return displayPrice(amount ?? '0', currency)
 }
 
 function formatCommission(campaign: any) {
   return campaign.commission_type === 'percentage'
     ? (campaign.commission_value_minor / 100) + '%'
-    : formatMoney(campaign.commission_value_minor)
+    : formatMoney(campaign.commission_amount, campaign.currency)
 }
 
 function statusColor(status: string) {

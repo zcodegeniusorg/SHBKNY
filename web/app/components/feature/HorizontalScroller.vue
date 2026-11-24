@@ -235,7 +235,7 @@ watch(smAndDown, () => measure())
 }
 
 .scroller-view-all-card:hover .scroller-view-all-icon {
-  background: var(--shk-gradient-accent);
+  background: var(--shk-color-accent, #007F91);
   color: #fff;
   border-color: transparent;
   box-shadow: 0 4px 12px rgba(0, 160, 187, 0.3);
@@ -246,5 +246,8 @@ watch(smAndDown, () => measure())
   font-weight: 700;
   color: var(--shk-color-accent);
   text-align: center;
+}
+@media (max-width: 839.98px) {
+  .shk-scroller-btn { display: none; }
 }
 </style>

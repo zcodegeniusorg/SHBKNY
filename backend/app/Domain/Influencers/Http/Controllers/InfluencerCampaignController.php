@@ -45,6 +45,7 @@ class InfluencerCampaignController extends Controller
             'name' => $c->name,
             'commission_type' => $c->commission_type,
             'commission_value_minor' => $c->commission_value_minor,
+            ...$c->commissionDisplay(),
             'starts_at' => $c->starts_at?->toIso8601String(),
             'ends_at' => $c->ends_at?->toIso8601String(),
             'terms' => $c->terms,

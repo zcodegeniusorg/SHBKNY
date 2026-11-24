@@ -32,7 +32,7 @@
           </template>
           <template #subtitle>
             <div class="mt-1 d-flex align-center ga-2">
-              <span>العمولة: {{ campaign.commission_type === 'percentage' ? (campaign.commission_value_minor / 100) + '%' : formatMoney(campaign.commission_value_minor) }}</span>
+              <span>العمولة: {{ campaign.commission_type === 'percentage' ? (campaign.commission_value_minor / 100) + '%' : displayPrice(campaign.commission_amount ?? '0', campaign.currency) }}</span>
               <span>&bull;</span>
               <VChip :color="campaign.status === 'active' ? 'success' : 'grey'" size="small">
                 {{ campaign.status === 'active' ? 'نشطة' : 'مسودة' }}
@@ -82,7 +82,7 @@
                   v-model="form.commission_value_minor"
                   type="number"
                   min="1"
-                  label="القيمة (بالهللة أو نسبة×100)"
+                  label="القيمة (المبلغ بأصغر وحدة للعملة، أو النسبة×100)"
                   variant="outlined"
                   required
                 />
@@ -145,6 +145,7 @@
 import { ref, computed, watch } from 'vue'
 import { useMerchantStoreState } from '~/stores/merchant'
 import { api, mapFetchError } from '~/utils/http'
+import { displayPrice } from '~/utils/money'
 
 definePageMeta({
   layout: 'merchant',
@@ -248,7 +249,4 @@ async function publishCampaign(id: string) {
   }
 }
 
-function formatMoney(minor: number) {
-  return (minor / 100).toFixed(2) + ' SAR'
-}
 </script>

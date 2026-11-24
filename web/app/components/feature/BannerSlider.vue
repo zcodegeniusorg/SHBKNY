@@ -6,8 +6,9 @@
       class="px-md-0"
     >
       <VCarousel
-        v-if="banners.length > 1"
-        :show-arrows="true"
+        v-model="activeSlide"
+        v-if="visibleBanners.length > 1"
+        :show-arrows="!contained || width >= 1024"
         :cycle="true"
         :interval="6000"
         :height="carouselHeight"
@@ -16,15 +17,18 @@
         :prev-icon="'mdi-chevron-right'"
         :next-icon="'mdi-chevron-left'"
       >
-        <template v-for="banner in banners" :key="banner.id">
+        <template v-for="(banner, index) in visibleBanners" :key="banner.id">
           <VCarouselItem>
-            <BannerSlide :banner="banner" :height="carouselHeight" />
+            <BannerSlide :banner="banner" :height="carouselHeight" :eager="index === 0" />
           </VCarouselItem>
         </template>
       </VCarousel>
 
       <div v-else class="rounded-xl overflow-hidden">
-        <BannerSlide :banner="firstBanner" :height="carouselHeight" />
+        <BannerSlide :banner="firstBanner" :height="carouselHeight" eager />
+      </div>
+      <div v-if="visibleBanners.length > 1" class="banner-dots" aria-label="شرائح البانر">
+        <button v-for="(banner, index) in visibleBanners" :key="banner.id" type="button" :aria-label="`الشريحة ${index + 1}`" :aria-current="activeSlide === index ? 'true' : undefined" class="banner-dot" :class="{ 'banner-dot--active': activeSlide === index }" @click="activeSlide = index" />
       </div>
     </component>
   </div>
@@ -45,34 +49,23 @@ const props = withDefaults(
   { contained: false },
 )
 
-const { smAndDown } = useDisplay()
+const { smAndDown, width } = useDisplay()
+const activeSlide = ref(0)
+const visibleBanners = computed(() => props.contained && width.value >= 1024 ? props.banners.slice(0, 1) : props.banners)
 
-const carouselHeight = computed(() => props.height ?? (smAndDown.value ? 220 : 380))
+const carouselHeight = computed(() => props.height ?? (props.contained && width.value < 1024 ? 160 : smAndDown.value ? 220 : 380))
 
 const firstBanner = computed<HomeBanner>(() => props.banners[0] as HomeBanner)
 </script>
 
 <style scoped>
-.shk-banner-slider {
-  margin-block: 1rem 0.5rem;
-}
 
-.shk-banner-slider--contained {
-  margin-block: 0;
-  height: 100%;
-  width: 100%;
-}
+.shk-banner-slider { margin-block: 16px 8px; }
+.shk-banner-slider--contained { margin: 0; width: 100%; }
+.shk-banner-slider--contained .rounded-xl { border-radius: 14px !important; }
+.banner-dots { display: flex; align-items: center; justify-content: center; gap: 6px; height: 24px; }
+.banner-dot { width: 6px; height: 6px; border-radius: 999px; background: #D8E0E5; border: 0; padding: 0; position: relative; }
+.banner-dot::after { content: ''; position: absolute; width: 24px; height: 24px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.banner-dot--active { width: 16px; background: #007F91; }
 
-.shk-banner-slider--contained > * {
-  height: 100%;
-}
-
-.shk-banner-slider--contained :deep(.v-carousel),
-.shk-banner-slider--contained .rounded-xl {
-  height: 100% !important;
-}
-
-:deep(.v-carousel__controls) {
-  background: rgba(0, 0, 0, 0.15);
-}
 </style>

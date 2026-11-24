@@ -66,7 +66,7 @@ const resolvedColor = computed(() => {
 
 <style scoped>
 .shk-btn {
-  transition: transform var(--shk-duration-fast) var(--shk-ease-default),
+  transition: transform 120ms var(--shk-ease-default),
               box-shadow var(--shk-duration-fast) var(--shk-ease-default) !important;
   letter-spacing: 0 !important;
   font-weight: 600 !important;
@@ -77,7 +77,7 @@ const resolvedColor = computed(() => {
 }
 
 .shk-btn:not(:disabled):active {
-  transform: translateY(0);
+  transform: scale(0.97);
 }
 
 .shk-btn--solid:not(:disabled):hover {

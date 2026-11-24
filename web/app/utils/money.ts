@@ -31,6 +31,7 @@ export function formatPrice(price: string | number, currency: string): string {
   }
 
   return new Intl.NumberFormat('ar-KW', {
+    numberingSystem: 'latn',
     minimumFractionDigits: currencyDecimals(currency),
     maximumFractionDigits: currencyDecimals(currency),
   }).format(value)

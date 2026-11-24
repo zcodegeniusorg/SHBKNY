@@ -12,6 +12,7 @@ export function productFromBrief(input: {
   name: string
   price: number | string
   price_minor?: number
+  price_prev?: string | null
   price_prev_minor?: number | null
   discount_percent?: number
   stock: number
@@ -37,7 +38,7 @@ export function productFromBrief(input: {
     barcode: null,
     price: String(input.price),
     price_minor: input.price_minor ?? 0,
-    price_prev: null,
+    price_prev: input.price_prev ?? null,
     price_prev_minor: input.price_prev_minor ?? null,
     discount_percent: input.discount_percent ?? 0,
     currency: input.currency ?? 'KWD',

@@ -19,6 +19,7 @@ use App\Models\TrackingLink;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -261,7 +262,7 @@ final class InfluencerDemoSeeder extends Seeder
 
     /**
      * @param  array<string, Influencer>  $influencers
-     * @param  \Illuminate\Support\Collection<string, Store>  $stores
+     * @param  Collection<string, Store>  $stores
      */
     private function seedStoreCuration(array $influencers, $stores): void
     {
@@ -298,7 +299,7 @@ final class InfluencerDemoSeeder extends Seeder
 
     /**
      * @param  list<array<string, mixed>>  $rows
-     * @param  \Illuminate\Support\Collection<string, Store>  $stores
+     * @param  Collection<string, Store>  $stores
      * @return array<string, InfluencerCampaign>
      */
     private function seedCampaigns(array $rows, $stores): array
@@ -503,7 +504,7 @@ final class InfluencerDemoSeeder extends Seeder
     /**
      * @param  list<array<string, mixed>>  $rows
      * @param  array<string, Influencer>  $influencers
-     * @param  \Illuminate\Support\Collection<string, Store>  $stores
+     * @param  Collection<string, Store>  $stores
      */
     private function seedInvites(array $rows, array $influencers, $stores): void
     {

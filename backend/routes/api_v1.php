@@ -2,6 +2,7 @@
 
 use App\Domain\Analytics\Http\Controllers\AnalyticsController;
 use App\Domain\Cart\Http\Controllers\CartController;
+use App\Domain\Cart\Http\Controllers\CartPreviewController;
 use App\Domain\Catalog\Http\Controllers\CategoryController;
 use App\Domain\Catalog\Http\Controllers\MerchantBrandController;
 use App\Domain\Checkout\Http\Controllers\MerchantOrderController;
@@ -45,6 +46,8 @@ use App\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', HealthController::class);
+
+Route::post('cart/preview', CartPreviewController::class)->middleware('throttle:60,1')->name('cart.preview');
 
 Route::get('legal-pages', [LegalPageController::class, 'index'])->name('legal-pages.index');
 Route::get('legal-pages/{key}', [LegalPageController::class, 'show'])->name('legal-pages.show');

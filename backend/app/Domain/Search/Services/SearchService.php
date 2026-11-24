@@ -179,6 +179,11 @@ final class SearchService
         $total = count($items);
         $slice = collect($items)->forPage($page, $perPage)->values()->all();
 
+        if ($model === Product::class && $slice !== []) {
+            // The result card falls back to the gallery image; load it once for the page.
+            (new \Illuminate\Database\Eloquent\Collection($slice))->loadMissing('images');
+        }
+
         return ['items' => $slice, 'total' => $total];
     }
 

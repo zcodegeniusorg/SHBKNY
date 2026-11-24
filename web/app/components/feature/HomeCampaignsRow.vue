@@ -28,8 +28,6 @@
         v-for="(campaign, index) in campaigns"
         :key="campaign.id"
         class="campaign-item"
-        data-aos="flip-right"
-        :data-aos-delay="index * 100"
       >
         <div class="campaign-card">
           <div class="campaign-header">
@@ -95,6 +93,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { api } from '~/utils/http'
+import { displayPrice } from '~/utils/money'
 import { useAuthStore } from '~/stores/auth'
 import { useTrackingLink } from '~/composables/useTrackingLink'
 
@@ -103,7 +102,11 @@ interface CampaignItem {
   name: string
   store: { id: string; name: string } | null
   commission_type: 'percentage' | 'fixed'
+  /** النسبة بنقاط أساس (1100 = 11٪). */
   commission_value_minor: number
+  /** المبلغ الثابت بالوحدة الرئيسية من الـAPI؛ `null` للنسبة. */
+  commission_amount: string | null
+  currency: string
   ends_at: string | null
 }
 
@@ -150,7 +153,7 @@ function formatCommission(campaign: CampaignItem): string {
   if (campaign.commission_type === 'percentage') {
     return `${(campaign.commission_value_minor / 100).toFixed(0)}٪ عمولة`
   }
-  return `${(campaign.commission_value_minor / 100).toFixed(2)} ر.س`
+  return displayPrice(campaign.commission_amount ?? '0', campaign.currency)
 }
 
 function formatDate(dateStr: string): string {
@@ -161,10 +164,6 @@ onMounted(() => fetchCampaigns())
 </script>
 
 <style scoped>
-.home-campaigns-row {
-  margin-bottom: var(--shk-spacing-xl);
-}
-
 .campaign-item {
   width: 290px;
   flex-shrink: 0;
@@ -189,7 +188,7 @@ onMounted(() => fetchCampaigns())
 }
 
 .campaign-header {
-  background: linear-gradient(135deg, #00243c 0%, #00466e 60%, #006080 100%);
+  background: #007F91;
   padding: 1.25rem;
   display: flex;
   align-items: flex-start;
@@ -283,7 +282,7 @@ onMounted(() => fetchCampaigns())
 }
 
 .campaign-cta:hover {
-  background: linear-gradient(135deg, #00243c 0%, #006080 100%);
+  background: #007F91;
   color: #fff;
   border-color: transparent;
   box-shadow: 0 6px 14px rgba(0,36,60,0.2);

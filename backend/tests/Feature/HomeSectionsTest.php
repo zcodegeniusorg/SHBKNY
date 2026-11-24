@@ -20,6 +20,24 @@ use Tests\Support\ApiContract;
 
 uses(RefreshDatabase::class);
 
+test('home exposes previous major prices and follower counts for manual and automatic stores', function () {
+    $store = homeStore();
+    $store->followers()->create(['user_id' => User::factory()->create()->id]);
+    $product = $store->products()->create([
+        'name' => 'Sale', 'slug' => 'sale', 'price_minor' => 15000,
+        'price_prev_minor' => 20000, 'status' => 'active',
+    ]);
+    $manual = HomeSection::create(['slug' => 'manual', 'title' => 'Manual', 'type' => 'recommended', 'order' => 0, 'is_visible' => true]);
+    $manual->items()->create(['type' => 'product', 'entity_id' => $product->id, 'order' => 0]);
+    $manual->items()->create(['type' => 'store', 'entity_id' => $store->id, 'order' => 1]);
+    HomeSection::create(['slug' => 'stores', 'title' => 'Stores', 'type' => 'featured_stores', 'order' => 1, 'is_visible' => true]);
+
+    $this->getJson('/api/v1/home')->assertOk()
+        ->assertJsonPath('data.0.items.0.product.price_prev', $product->pricePrev())
+        ->assertJsonPath('data.0.items.1.store.followers_count', 1)
+        ->assertJsonPath('data.1.items.0.store.followers_count', 1);
+});
+
 test('home categories include image URLs and a null image fallback', function () {
     Storage::fake('public');
     Category::create(['name' => 'With image', 'slug' => 'with-image', 'is_active' => true, 'image_path' => 'categories/example.png']);
