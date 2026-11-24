@@ -27,9 +27,9 @@ describe('developer access', () => {
     expect(permissionsForRole('root')).toEqual([])
   })
 
-  it('still gives super_admin the plan permissions via $all', () => {
-    expect(can('super_admin', 'dev_plans.view')).toBe(true)
-    expect(can('super_admin', 'dev_plans.manage')).toBe(true)
+  it('still gives admin the plan permissions via the full permission list', () => {
+    expect(can('admin', 'dev_plans.view')).toBe(true)
+    expect(can('admin', 'dev_plans.manage')).toBe(true)
   })
 })
 

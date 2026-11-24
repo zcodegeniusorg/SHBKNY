@@ -55,38 +55,32 @@ describe('HomeFeatures', () => {
     { key: 'b', icon: 'mdi-shield-check-outline', title: 'دفع آمن' },
   ]
 
-  function mountFeatures(props: { features?: HomeFeature[]; title?: string } = {}) {
+  function mountFeatures(props: { features?: HomeFeature[] } = {}) {
     return mountWithVuetify(HomeFeatures, {
-      props: {
-        features: props.features ?? features,
-        ...(props.title !== undefined ? { title: props.title } : {}),
-      },
-      global: { components: { SectionHeading, BaseCard } },
+      props: { features: props.features ?? features },
     })
   }
 
-  it('renders the default heading and every feature', () => {
+  it('renders every feature passed in, without a section heading', () => {
     const wrapper = mountFeatures()
 
-    expect(wrapper.find('.section-heading-title').text()).toBe('مميزات شبكني')
-    expect(wrapper.findAll('.features-item')).toHaveLength(2)
+    expect(wrapper.find('.section-heading-title').exists()).toBe(false)
+    expect(wrapper.findAll('.feature-item')).toHaveLength(2)
     expect(wrapper.text()).toContain('توصيل سريع')
     expect(wrapper.text()).toContain('دفع آمن')
-  })
-
-  it('keeps the admin title', () => {
-    expect(mountFeatures({ title: 'مزايا المنصة' }).find('.section-heading-title').text()).toBe('مزايا المنصة')
   })
 
   it('omits the description when a feature has no text', () => {
     const wrapper = mountFeatures()
 
     expect(wrapper.findAll('.feature-text')).toHaveLength(1)
+    expect(wrapper.find('.feature-text').text()).toBe('خلال 24 ساعة')
   })
 
-  it('renders an empty grid for no features', () => {
+  it('falls back to the five built-in features when none are passed', () => {
     const wrapper = mountFeatures({ features: [] })
 
-    expect(wrapper.findAll('.features-item')).toHaveLength(0)
+    expect(wrapper.findAll('.feature-item')).toHaveLength(5)
+    expect(wrapper.text()).toContain('شحن سريع')
   })
 })

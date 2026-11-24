@@ -59,17 +59,20 @@ describe('HomeDealsSection', () => {
     expect(mountDeals({}).findComponent(HomeCountdown).exists()).toBe(false)
   })
 
-  it('renders one product card per product with the deal badge', () => {
+  it('renders one product card per product, each in a home-box item', () => {
     const wrapper = mountDeals({})
 
     expect(wrapper.findAllComponents(ProductCard)).toHaveLength(2)
-    expect(wrapper.findAll('.product-badge--section')).toHaveLength(2)
-    expect(wrapper.find('.product-badge--section').text()).toContain('عرض اليوم')
-    expect(wrapper.find('.home-box-item').exists()).toBe(true)
+    expect(wrapper.findAll('.home-box-item')).toHaveLength(2)
+    expect(wrapper.findAllComponents(ProductCard)[0]!.props('badgeTone')).toBe('discount')
   })
 
-  it('allows a custom badge and none at all', () => {
-    expect(mountDeals({ badge: 'خصم 25%' }).find('.product-badge--section').text()).toContain('خصم 25%')
-    expect(mountDeals({ badge: null }).find('.product-badge--section').exists()).toBe(false)
+  it('passes the default deal badge, a custom badge, or none to every card', () => {
+    const cardBadges = (wrapper: ReturnType<typeof mountDeals>) =>
+      wrapper.findAllComponents(ProductCard).map((card) => card.props('badge'))
+
+    expect(cardBadges(mountDeals({}))).toEqual(['عرض اليوم', 'عرض اليوم'])
+    expect(cardBadges(mountDeals({ badge: 'خصم 25%' }))).toEqual(['خصم 25%', 'خصم 25%'])
+    expect(cardBadges(mountDeals({ badge: null }))).toEqual([null, null])
   })
 })

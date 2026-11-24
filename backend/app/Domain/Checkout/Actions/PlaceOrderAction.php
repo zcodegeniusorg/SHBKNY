@@ -182,22 +182,10 @@ final class PlaceOrderAction
 
                 $result = $this->payments->payOrder($order, $user, $context);
 
-                if ($result['failed'] && $loyaltyPoints > 0) {
-                    /* فشل الدفع يُلغى معه استرداد النقاط بنسبة الفروع الملغاة. */
-                    $failedOrder = $result['order'];
-                    $subs = $failedOrder->subOrders()->withoutGlobalScopes()->get();
-                    $cancelledMinor = (int) $subs->where('status', OrderStatus::Cancelled)->sum('total_minor');
-                    $allMinor = (int) $subs->sum('total_minor');
-
-                    if ($allMinor > 0 && $cancelledMinor > 0) {
-                        LoyaltyService::restoreRedemption(
-                            $user,
-                            (int) round($loyaltyPoints * $cancelledMinor / $allMinor),
-                            (int) $failedOrder->id,
-                        );
-                    }
-                }
-
+                /*
+                 * فشل الدفع يُلغي الفروع، وآلة الحالات تعيد النقاط المستردة لكل فرع ملغى
+                 * (`restoreRedemptionForSubOrder`) — فلا إعادة ثانية هنا.
+                 */
                 return $result['failed']
                     ? PaymentOutcome::failed($result['order'], (string) ($result['failure'] ?? 'فشل الدفع.'))
                     : PaymentOutcome::ok($result['order']);

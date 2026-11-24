@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { mountWithVuetify } from '../helpers/mount'
 import HomeHero from '../../app/components/feature/HomeHero.vue'
@@ -66,14 +66,17 @@ describe('HomeHero', () => {
     wrapper.unmount()
   })
 
-  it('renders the three feature chips with their icons', () => {
+  it('renders the three quick actions linking to shop, store creation and influencer pages', () => {
     const wrapper = mountHero({})
 
-    const features = wrapper.findAll('.hero-feature')
-    expect(features).toHaveLength(3)
-    expect(features[0].text()).toContain('تسوّق')
-    expect(features[1].text()).toContain('أفتح متجرك')
-    expect(features[2].text()).toContain('سوّق واربح')
+    const actions = wrapper.findAll('.hero-action')
+    expect(actions).toHaveLength(3)
+    expect(actions[0]!.text()).toContain('تسوّق')
+    expect(actions[0]!.attributes('href')).toBe('/products')
+    expect(actions[1]!.text()).toContain('أفتح متجرك')
+    expect(actions[1]!.attributes('href')).toBe('/stores/create')
+    expect(actions[2]!.text()).toContain('سوّق واربح')
+    expect(actions[2]!.attributes('href')).toBe('/account/influencer')
     wrapper.unmount()
   })
 
@@ -87,48 +90,93 @@ describe('HomeHero', () => {
     wrapper.unmount()
   })
 
-  it('shows the phone mockup only when there is no admin banner', () => {
+  it('always shows the phone mockup, with or without an admin banner', () => {
     const withoutBanner = mountHero({})
-    expect(withoutBanner.find('.hero-phone').exists()).toBe(true)
+    expect(withoutBanner.find('.hero-phone-frame').exists()).toBe(true)
     withoutBanner.unmount()
 
     const withBanner = mountHero({ banners: [banner()] })
-    expect(withBanner.find('.hero-phone').exists()).toBe(false)
+    expect(withBanner.find('.hero-phone-frame').exists()).toBe(true)
     withBanner.unmount()
   })
 
-  it('uses the admin banner image as the hero background', () => {
+  it('falls back to the static hero image when there is no banner', () => {
+    const wrapper = mountHero({})
+
+    expect(wrapper.find('.hero-bg').attributes('style')).toContain('/images/hero-skyline.jpg')
+    wrapper.unmount()
+  })
+
+  it('uses the admin banner image as the hero background and keeps the brand title', () => {
     const wrapper = mountHero({ banners: [banner()] })
 
     const bg = wrapper.find('.hero-bg').attributes('style') ?? ''
     expect(bg).toContain('/banners/desktop.png')
-    expect(wrapper.find('.hero-title').text()).toBe('بانر المنصة')
+    expect(wrapper.find('.hero-title').text()).toBe('SHBKNY')
     wrapper.unmount()
   })
 
-  it('renders the slider arrows and the indicator dots', () => {
-    const wrapper = mountHero({ banners: [banner(), banner({ id: 2, name_ar: 'بانر ثانٍ' })] })
+  it('uses the single `banner` prop when the slider list is empty and skips inactive banners', () => {
+    const single = mountHero({ banner: banner({ image_desktop: '/banners/single.png' }) })
+    expect(single.find('.hero-bg').attributes('style')).toContain('/banners/single.png')
+    single.unmount()
+
+    const inactive = mountHero({ banners: [banner({ is_active: false, image_desktop: '/banners/off.png' })] })
+    expect(inactive.find('.hero-bg').attributes('style')).toContain('/images/hero-skyline.jpg')
+    inactive.unmount()
+  })
+
+  it('renders the slider arrows and at least four indicator dots', () => {
+    const wrapper = mountHero({ banners: [banner(), banner({ id: 2, image_desktop: '/banners/second.png' })] })
 
     expect(wrapper.find('.hero-arrow--start').exists()).toBe(true)
     expect(wrapper.find('.hero-arrow--end').exists()).toBe(true)
-    expect(wrapper.findAll('.hero-dot')).toHaveLength(2)
+    expect(wrapper.findAll('.hero-dot')).toHaveLength(4)
     wrapper.unmount()
   })
 
   it('moves to the next slide when the next arrow is clicked', async () => {
-    const wrapper = mountHero({ banners: [banner(), banner({ id: 2, name_ar: 'بانر ثانٍ' })] })
+    const wrapper = mountHero({ banners: [banner(), banner({ id: 2, image_desktop: '/banners/second.png' })] })
 
     await wrapper.find('.hero-arrow--end').trigger('click')
 
-    expect(wrapper.find('.hero-title').text()).toBe('بانر ثانٍ')
+    expect(wrapper.find('.hero-bg').attributes('style')).toContain('/banners/second.png')
+    expect(wrapper.findAll('.hero-dot')[1]!.classes()).toContain('hero-dot--active')
     wrapper.unmount()
   })
 
-  it('keeps the title of the first slide by default', () => {
-    const wrapper = mountHero({ banners: [banner(), banner({ id: 2, name_ar: 'بانر ثانٍ' })] })
+  it('wraps to the last slide when the previous arrow is clicked on the first slide', async () => {
+    const wrapper = mountHero({ banners: [banner(), banner({ id: 2, image_desktop: '/banners/second.png' })] })
 
-    expect(wrapper.find('.hero-title').text()).toBe('بانر المنصة')
-    expect(wrapper.findAll('.hero-dot')[0].classes()).toContain('hero-dot--active')
+    await wrapper.find('.hero-arrow--start').trigger('click')
+
+    expect(wrapper.find('.hero-bg').attributes('style')).toContain('/banners/second.png')
     wrapper.unmount()
+  })
+
+  it('jumps to a slide when its dot is clicked', async () => {
+    const wrapper = mountHero({ banners: [banner(), banner({ id: 2, image_desktop: '/banners/second.png' })] })
+
+    await wrapper.findAll('.hero-dot')[1]!.trigger('click')
+
+    expect(wrapper.find('.hero-bg').attributes('style')).toContain('/banners/second.png')
+    wrapper.unmount()
+  })
+
+  it('shows the first slide by default and advances automatically', async () => {
+    vi.useFakeTimers()
+    try {
+      const wrapper = mountHero({ banners: [banner(), banner({ id: 2, image_desktop: '/banners/second.png' })] })
+
+      expect(wrapper.find('.hero-bg').attributes('style')).toContain('/banners/desktop.png')
+      expect(wrapper.findAll('.hero-dot')[0]!.classes()).toContain('hero-dot--active')
+
+      await vi.advanceTimersByTimeAsync(4500)
+
+      expect(wrapper.find('.hero-bg').attributes('style')).toContain('/banners/second.png')
+      wrapper.unmount()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

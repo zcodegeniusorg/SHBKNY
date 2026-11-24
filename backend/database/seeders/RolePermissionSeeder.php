@@ -15,54 +15,57 @@ final class RolePermissionSeeder extends Seeder
 {
     public const string GUARD = 'web';
 
+    /** Every permission the app checks; also used by the super_admin → admin migration. */
+    public const array PERMISSIONS = [
+        'users.view',
+        'users.manage',
+        'roles.view',
+        'roles.manage',
+        'permissions.view',
+        'permissions.manage',
+        'settings.view',
+        'settings.manage',
+        'feature_flags.view',
+        'feature_flags.manage',
+        'legal_pages.view',
+        'legal_pages.manage',
+        'home_sections.view',
+        'home_sections.manage',
+        'audit.view',
+        'moderation.manage',
+        'reports.manage',
+        'stores.view',
+        'stores.manage',
+        'catalog.view',
+        'catalog.manage',
+        /* نطاق 5.1: curation المشاهير على مستوى المنصة + الفئات [43/48]. */
+        'influencers.view',
+        'influencers.manage',
+        /* صفحة خطة التطوير — للمطور فقط، لا تُمنح لأي دور لوحات إدارة. */
+        'dev_plans.view',
+        'dev_plans.manage',
+        /* S1 — الدفتر المالي: عرض القيود والأرصدة + معالجة طلبات السحب. */
+        'finance.view',
+        'finance.manage',
+        /* S2 — الكوبونات: عرض/إدارة كوبونات المنصة. */
+        'coupons.view',
+        'coupons.manage',
+        /* S4 — الفواتير وإشعارات الدائن: عرض/إدارة (أدمن). */
+        'invoices.view',
+        'invoices.manage',
+        /* S5 — المرتجعات/الاستبدال. */
+        'returns.view',
+        'returns.manage',
+        /* S10 — الباقات والاشتراكات. */
+        'packages.view',
+        'packages.manage',
+        'subscriptions.view',
+        'subscriptions.manage',
+    ];
+
     public function run(): void
     {
-        $all = [
-            'users.view',
-            'users.manage',
-            'roles.view',
-            'roles.manage',
-            'permissions.view',
-            'permissions.manage',
-            'settings.view',
-            'settings.manage',
-            'feature_flags.view',
-            'feature_flags.manage',
-            'legal_pages.view',
-            'legal_pages.manage',
-            'home_sections.view',
-            'home_sections.manage',
-            'audit.view',
-            'moderation.manage',
-            'reports.manage',
-            'stores.view',
-            'stores.manage',
-            'catalog.view',
-            'catalog.manage',
-            /* نطاق 5.1: curation المشاهير على مستوى المنصة + الفئات [43/48]. */
-            'influencers.view',
-            'influencers.manage',
-            /* صفحة خطة التطوير — للمطور فقط، لا تُمنح لأي دور لوحات إدارة. */
-            'dev_plans.view',
-            'dev_plans.manage',
-            /* S1 — الدفتر المالي: عرض القيود والأرصدة + معالجة طلبات السحب. */
-            'finance.view',
-            'finance.manage',
-            /* S2 — الكوبونات: عرض/إدارة كوبونات المنصة. */
-            'coupons.view',
-            'coupons.manage',
-            /* S4 — الفواتير وإشعارات الدائن: عرض/إدارة (أدمن). */
-            'invoices.view',
-            'invoices.manage',
-            /* S5 — المرتجعات/الاستبدال. */
-            'returns.view',
-            'returns.manage',
-            /* S10 — الباقات والاشتراكات. */
-            'packages.view',
-            'packages.manage',
-            'subscriptions.view',
-            'subscriptions.manage',
-        ];
+        $all = self::PERMISSIONS;
 
         foreach ($all as $permission) {
             Permission::findOrCreate($permission, self::GUARD);

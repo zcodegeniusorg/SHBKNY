@@ -81,6 +81,32 @@ test('paid card order earns points once per sub-order', function () {
     expect(LoyaltyService::balance($user))->toBe(100);
 });
 
+test('reversing earned points takes back exactly what was earned, once', function () {
+    $user = loyaltyUser();
+    loyaltyAddress($user);
+    $product = loyaltyProduct(loyaltyStore());
+    loyaltyCheckout($user, $product)->assertStatus(201);
+    LoyaltyService::earn($user, 30, 'رصيد آخر');
+
+    $sub = Order::query()->first()->subOrders()->first();
+    LoyaltyService::reverseEarnForSubOrder($user, $sub);
+    LoyaltyService::reverseEarnForSubOrder($user, $sub);
+
+    expect(LoyaltyService::balance($user))->toBe(30);
+});
+
+test('a sub-order that never earned points takes nothing back', function () {
+    $user = loyaltyUser();
+    loyaltyAddress($user);
+    $product = loyaltyProduct(loyaltyStore());
+    LoyaltyService::earn($user, 500, 'رصيد اختبار');
+    loyaltyCheckout($user, $product, ['simulate_payment_failure' => true])->assertStatus(402);
+
+    LoyaltyService::reverseEarnForSubOrder($user, Order::query()->first()->subOrders()->withoutGlobalScopes()->first());
+
+    expect(LoyaltyService::balance($user))->toBe(500);
+});
+
 test('redeeming points reduces order and sub-order totals and debits balance', function () {
     $user = loyaltyUser();
     loyaltyAddress($user);

@@ -4,6 +4,7 @@ namespace App\Domain\Catalog\Http\Controllers;
 
 use App\Domain\Catalog\Http\Resources\CatalogProductResource;
 use App\Domain\Catalog\Http\Resources\CategoryResource;
+use App\Domain\Catalog\Services\CategoryStorage;
 use App\Domain\Catalog\Support\CategoryTree;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
@@ -60,7 +61,7 @@ class CategoryController extends Controller
 
         $query = Product::query()
             ->active()
-            ->with(['store', 'variants'])
+            ->with(['store', 'images', 'variants'])
             ->withCount('activeReviews as reviews_count')
             ->withAvg('activeReviews as rating', 'rating')
             ->whereHas('store', fn ($q) => $q->where('status', 'active'))
@@ -100,6 +101,7 @@ class CategoryController extends Controller
                     'id' => $category->id,
                     'name' => $category->name,
                     'slug' => $category->slug,
+                    'image_url' => app(CategoryStorage::class)->url($category->image_path),
                     'description' => $category->description,
                     'meta_title' => $category->meta_title,
                     'meta_description' => $category->meta_description,

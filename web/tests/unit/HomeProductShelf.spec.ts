@@ -53,7 +53,7 @@ describe('HomeProductShelf', () => {
 
     expect(wrapper.find('.section-heading-title').text()).toBe('مختارات لك')
     expect(wrapper.find('.section-heading-subtitle').text()).toBe('اختيارات بناءً على اهتماماتك')
-    expect(wrapper.find('.product-badge--section').exists()).toBe(false)
+    expect(wrapper.findAllComponents(ProductCard).map((card) => card.props('badge'))).toEqual([null, null])
   })
 
   it('accepts the new-arrivals wording, more-link and badge', () => {
@@ -61,8 +61,9 @@ describe('HomeProductShelf', () => {
 
     expect(wrapper.find('.section-heading-title').text()).toBe('وصل حديثًا')
     expect(wrapper.find('a[href="/products?sort=newest"]').exists()).toBe(true)
-    expect(wrapper.findAll('.product-badge--section')).toHaveLength(2)
-    expect(wrapper.find('.product-badge--accent').exists()).toBe(true)
+    const cards = wrapper.findAllComponents(ProductCard)
+    expect(cards.map((card) => card.props('badge'))).toEqual(['جديد', 'جديد'])
+    expect(cards.map((card) => card.props('badgeTone'))).toEqual(['accent', 'accent'])
   })
 
   it('renders one product card per product', () => {

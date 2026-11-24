@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createSSRApp, reactive } from 'vue'
 import { renderToString } from 'vue/server-renderer'
+import { createTestingPinia } from '@pinia/testing'
 
 import { createTestVuetify } from '../helpers/vuetify'
 import { baseComponents } from '../helpers/mount'
@@ -36,6 +37,7 @@ const { store } = vi.hoisted(() => ({ store: { current: null as unknown } }))
 
 vi.mock('~/stores/home', () => ({ useHomeStore: () => store.current }))
 vi.mock('~/stores/auth', () => ({ useAuthStore: () => ({ user: null }) }))
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }), useRoute: () => ({ path: '/', fullPath: '/', query: {} }) }))
 
 const components = {
   ...baseComponents,
@@ -121,6 +123,8 @@ async function renderPage(overrides: Partial<Record<string, unknown>> = {}) {
 
   const app = createSSRApp(HomePage)
   app.use(createTestVuetify('ar'))
+  // Pinia is needed by `usePublicSettings` (page, hero) and by the self-fetching rows.
+  app.use(createTestingPinia({ createSpy: vi.fn }))
   Object.entries(components).forEach(([name, component]) => app.component(name, component as never))
 
   return renderToString(app)
@@ -147,17 +151,19 @@ describe('home page (SSR smoke)', () => {
       banners: [banner(1, 'البانر الرئيسي'), banner(2, 'جانبي ١'), banner(3, 'جانبي ٢'), banner(4, 'بانر عريض')],
     })
 
-    /* الترتيب المعتمد في الموك-أب:
-       البانر ← التصنيفات ← بطاقتا الدعوة ← المسوّقون ← المتاجر ← الأقسام ← المزايا ← عروض اليوم. */
+    /* الترتيب الحالي في `pages/index.vue`:
+       الهيرو ← التصنيفات ← بطاقتا الدعوة ← المسوّقون ← المتاجر ← عروض اليوم ← الأكثر مبيعًا
+       ← البانر العريض ← مختارات لك ← المزايا ← بانر عروض اليوم. */
     const order = [
       'home-hero',
       'home-cat-strip',
       'cta-grid',
       'influencers-row',
       'stores-row',
-      'home-countdown',
+      'سماعة',
       'best-list',
       'home-wide-banner',
+      'مختارة',
       'features-row',
       'deals-banner',
     ]
@@ -171,29 +177,35 @@ describe('home page (SSR smoke)', () => {
     }
 
     expect(html).toContain('مختارات لك')
-    expect(html).toContain('مميزات شبكني')
     expect(html).not.toContain('WELCOME50')
   })
 
-  it('uses the fourth banner as the wide banner and hides it when missing', async () => {
-    const withBanner = await renderPage({ sections: fullSections, banners: [banner(1, 'أ'), banner(2, 'ب'), banner(3, 'ج'), banner(4, 'ع')] })
-    expect(withBanner).toContain('بانر عريض')
+  it('feeds the banners after the first one to the wide banner and hides it when only the hero banner exists', async () => {
+    const withBanners = await renderPage({
+      sections: fullSections,
+      banners: [banner(1, 'بانر الهيرو'), banner(2, 'بانر ثانٍ'), banner(3, 'بانر ثالث')],
+    })
+    expect(withBanners).toContain('home-wide-banner')
+    expect(withBanners).toContain('بانر ثانٍ')
+    expect(withBanners).not.toContain('بانر الهيرو')
 
-    const withoutBanner = await renderPage({ sections: fullSections, banners: [banner(1, 'أ')] })
+    const withoutBanner = await renderPage({ sections: fullSections, banners: [banner(1, 'بانر الهيرو')] })
     expect(withoutBanner).not.toContain('home-wide-banner')
   })
 
   it('does not repeat a section that already has a dedicated component', async () => {
     const html = await renderPage({ sections: fullSections, banners: [] })
 
-    const once = (needle: string) => (html.match(new RegExp(needle, 'g')) ?? []).length
+    /* عدد العناصر التي تحمل الصنف كاملًا (لا كجزء من اسم صنف آخر). */
+    const count = (token: string) =>
+      [...html.matchAll(/class="([^"]*)"/g)].filter((match) => match[1]!.split(/\s+/).includes(token)).length
 
-    expect(once('class="stores-row"')).toBe(1)
-    expect(once('best-item')).toBe(1)
-    expect(once('class="home-countdown"')).toBe(1)
-    expect(once('home-cat-card')).toBe(2) // بلاطة «كل الأقسام» + التصنيف
-    expect(once('class="features-row"')).toBe(1)
-    expect(once('class="cta-grid"')).toBe(1)
+    expect(count('stores-row')).toBe(1)
+    expect(count('best-item')).toBe(1)
+    expect(count('home-cat-item')).toBe(2) // بلاطة «كل الأقسام» + التصنيف
+    expect(count('features-row')).toBe(1)
+    expect(count('cta-grid')).toBe(1)
+    expect(count('deals-banner')).toBe(1)
   })
 
   it('falls back to popular products for the best sellers list', async () => {
@@ -228,12 +240,14 @@ describe('home page (SSR smoke)', () => {
     expect(html).toContain('لا توجد أقسام بعد')
   })
 
-  it('keeps the hero and hides the empty category strip', async () => {
+  it('keeps the hero and shows only the all-categories tile when there are no categories', async () => {
     const html = await renderPage({ sections: [], banners: [] })
 
     expect(html).toContain('home-hero')
     expect(html).toContain('hero-title')
-    expect(html).not.toContain('home-cat-strip')
+    expect(html).toContain('home-cat-strip')
+    expect(html).toContain('كل الأقسام')
+    expect(html).not.toContain('إلكترونيات')
   })
 
   it('never covers the page with a loading overlay when arriving through navigation', async () => {

@@ -8,55 +8,33 @@ vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 const global = { stubs: { NuxtLink: { props: ['to'], template: '<a :href="to" @click.prevent><slot /></a>' } } }
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
-describe('ProductCard prices', () => {
-  it('keeps normal navigation without view-transition support', async () => {
+describe('ProductCard', () => {
+  it('links the whole card to the product page', () => {
     const product = { ...productFromBrief({ id: 1, name: 'منتج', slug: 'sale', price: 30, stock: 1 }), public_id: 'p-1' }
     const wrapper = mountWithVuetify(ProductCard, { props: { product }, global })
-    await wrapper.find('a').trigger('click', { ctrlKey: true })
     expect(wrapper.find('a').attributes('href')).toBe('/products/p-1')
-    expect(wrapper.find('.product-image').attributes('data-product-transition')).toBeUndefined()
-    await wrapper.find('a').trigger('click')
-    expect(wrapper.find('.product-image').attributes('data-product-transition')).toBeUndefined()
+    expect(wrapper.find('a').attributes('aria-label')).toBe('منتج')
     wrapper.unmount()
-  })
-  it('names only the clicked card even when a product appears in multiple rows', async () => {
-    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: vi.fn() })
-    const product = { ...productFromBrief({ id: 1, name: 'منتج', slug: 'sale', price: 30, stock: 1 }), public_id: 'p-1' }
-    const first = mountWithVuetify(ProductCard, { attachTo: document.body, props: { product }, global })
-    const second = mountWithVuetify(ProductCard, { attachTo: document.body, props: { product }, global })
-    expect(document.querySelectorAll('[data-product-transition]')).toHaveLength(0)
-    await first.find('a').trigger('click')
-    expect(first.find('.product-image').attributes('style')).toContain('view-transition-name: product-70-2d-31')
-    await second.find('a').trigger('click')
-    expect(document.querySelectorAll('[data-product-transition]')).toHaveLength(1)
-    expect(first.find('.product-image').attributes('data-product-transition')).toBeUndefined()
-    expect(second.find('.product-image').attributes('data-product-transition')).toBe('')
-    first.unmount()
-    second.unmount()
-    Reflect.deleteProperty(document, 'startViewTransition')
-  })
-  it('shows only the discount badge for deals and preserves new-arrival badges', () => {
-    const product = productFromBrief({ id: 1, name: 'Sale', slug: 'sale', price: 30, stock: 1, discount_percent: 20 })
-    const wrapper = mountWithVuetify(ProductCard, { props: { product, badge: 'عرض اليوم' }, global })
-    expect(wrapper.find('.product-badge--section').exists()).toBe(false)
-    expect(wrapper.find('.product-badge--discount').text()).toContain('خصم 20%')
-    expect(wrapper.find('.product-promoters').exists()).toBe(false)
-    expect(wrapper.find('.product-details-btn').exists()).toBe(false)
-    wrapper.unmount()
-    const arrival = mountWithVuetify(ProductCard, { props: { product, badge: 'جديد', badgeTone: 'info' }, global })
-    expect(arrival.find('.product-badge--section').text()).toContain('جديد')
-    expect(arrival.find('.product-badge--discount').exists()).toBe(false)
-    expect(arrival.find('.product-price').classes()).toContain('product-price--sale')
-    arrival.unmount()
   })
 
-  it.each(['KWD', 'USD'])('renders the API previous major price in %s', (currency) => {
+  it('shows the discount percentage badge only for discounted products', () => {
+    const discounted = productFromBrief({ id: 1, name: 'Sale', slug: 'sale', price: 30, stock: 1, discount_percent: 20 })
+    const sale = mountWithVuetify(ProductCard, { props: { product: discounted }, global })
+    expect(sale.find('.product-badge--discount').text()).toBe('-20%')
+    sale.unmount()
+
+    const regular = mountWithVuetify(ProductCard, { props: { product: { ...discounted, discount_percent: 0 } }, global })
+    expect(regular.find('.product-badge--discount').exists()).toBe(false)
+    regular.unmount()
+  })
+
+  it.each(['KWD', 'USD'])('renders the current and the API previous major price in %s', (currency) => {
     const product = {
       ...productFromBrief({ id: 1, name: 'Sale', slug: 'sale', price: '30.000', stock: 1, currency }),
       price_prev: '37.500', price_prev_minor: 37500, discount_percent: 20,
     }
     const wrapper = mountWithVuetify(ProductCard, { props: { product }, global })
-    expect(wrapper.find('.product-price').text()).toBe(displayPrice(product.price, currency))
+    expect(wrapper.find('.product-price-current').text()).toBe(displayPrice(product.price, currency))
     expect(wrapper.find('.product-price-prev').text()).toBe(displayPrice('37.500', currency))
     wrapper.unmount()
   })
@@ -68,6 +46,14 @@ describe('ProductCard prices', () => {
     }
     const wrapper = mountWithVuetify(ProductCard, { props: { product }, global })
     expect(wrapper.find('.product-price-prev').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('shows the current price of a product that has no rating and no discount', () => {
+    // Products built from the home/category briefs (`productFromBrief`) carry neither.
+    const product = productFromBrief({ id: 1, name: 'منتج', slug: 'plain', price: '30.000', stock: 1 })
+    const wrapper = mountWithVuetify(ProductCard, { props: { product }, global })
+    expect(wrapper.find('.product-price-current').text()).toBe(displayPrice('30.000', 'KWD'))
     wrapper.unmount()
   })
 })

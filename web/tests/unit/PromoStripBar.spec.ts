@@ -62,38 +62,56 @@ describe('PromoStripBar', () => {
     expect(wrapper.text()).toContain('خصم 20% هذا الأسبوع')
   })
 
-  it('renders internal, external and absent links correctly', async () => {
+  it('renders an internal link through NuxtLink', () => {
     const wrapper = mountBar({ strips: [strip()] })
+
     expect(wrapper.find('.promo-strip-text').attributes('href')).toBe('/products')
+  })
 
-    await wrapper.setProps({ strips: [strip({ link: 'https://example.com' })] })
+  it('renders an external link as a real anchor pointing at the URL', () => {
+    const wrapper = mountBar({ strips: [strip({ link: 'https://example.com' })] })
+
+    expect(wrapper.find('.promo-strip-text').element.tagName).toBe('A')
     expect(wrapper.find('.promo-strip-text').attributes('href')).toBe('https://example.com')
+  })
 
-    await wrapper.setProps({ strips: [strip({ link: null })] })
+  it('renders a strip without a link as plain text', () => {
+    const wrapper = mountBar({ strips: [strip({ link: null })] })
+
     expect(wrapper.find('.promo-strip-text').element.tagName).toBe('SPAN')
   })
 
-  it('rotates to the next strip every four seconds', async () => {
+  it('rotates the active strip every four seconds', async () => {
     const wrapper = mountBar({
       strips: [strip({ id: 1 }), strip({ id: 2, text_ar: 'شحن مجاني' })],
     })
 
-    expect(wrapper.text()).toContain('خصم 20% هذا الأسبوع')
+    expect(wrapper.find('.promo-strip-item--active').text()).toContain('خصم 20% هذا الأسبوع')
 
     vi.advanceTimersByTime(4000)
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.text()).toContain('شحن مجاني')
+    expect(wrapper.find('.promo-strip-item--active').text()).toContain('شحن مجاني')
   })
 
-  it('does not start a timer for a single strip', async () => {
+  it('moves to the next strip when the next arrow is clicked', async () => {
+    const wrapper = mountBar({
+      strips: [strip({ id: 1 }), strip({ id: 2, text_ar: 'شحن مجاني' })],
+    })
+
+    await wrapper.find('button[aria-label="الإعلان التالي"]').trigger('click')
+
+    expect(wrapper.find('.promo-strip-item--active').text()).toContain('شحن مجاني')
+  })
+
+  it('does not rotate a single strip', async () => {
     const wrapper = mountBar({ strips: [strip()] })
 
     vi.advanceTimersByTime(12000)
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.text()).toContain('خصم 20% هذا الأسبوع')
-    expect(wrapper.findAll('.promo-strip-dot')).toHaveLength(0)
+    expect(wrapper.find('.promo-strip-item--active').text()).toContain('خصم 20% هذا الأسبوع')
+    expect(vi.getTimerCount()).toBe(0)
   })
 
   it('hides a dismissed strip and persists it in localStorage', async () => {
@@ -101,7 +119,7 @@ describe('PromoStripBar', () => {
       strips: [strip({ id: 1 }), strip({ id: 2, text_ar: 'شحن مجاني' })],
     })
 
-    await wrapper.find('button[aria-label="إغلاق"]').trigger('click')
+    await wrapper.find('button[aria-label="إخفاء الشريط"]').trigger('click')
     await wrapper.vm.$nextTick()
 
     expect(wrapper.text()).not.toContain('خصم 20% هذا الأسبوع')
@@ -145,7 +163,7 @@ describe('PromoStripBar', () => {
     // المفتاح الافتراضي (المنصة) مُغلق، لكن نطاق المتجر 7 مستقل عنه
     expect(wrapper.text()).toContain('خصم 20% هذا الأسبوع')
 
-    await wrapper.find('button[aria-label="إغلاق"]').trigger('click')
+    await wrapper.find('button[aria-label="إخفاء الشريط"]').trigger('click')
     await wrapper.vm.$nextTick()
 
     expect(window.localStorage.getItem('shbkny.promo_strips.store.7')).toBe('[1]')

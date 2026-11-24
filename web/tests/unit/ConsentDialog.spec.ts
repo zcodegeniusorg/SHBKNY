@@ -1,7 +1,6 @@
 import { DOMWrapper, flushPromises } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createPinia, setActivePinia } from 'pinia'
 import { mountWithVuetify } from '../helpers/mount'
 import ConsentDialog from '../../app/components/feature/ConsentDialog.vue'
 import type { RequiredConsent } from '../../app/types/legal'
@@ -28,13 +27,20 @@ function envelope(data: unknown) {
   return { data, meta: {}, errors: [] }
 }
 
-function mountDialog() {
-  return mountWithVuetify(ConsentDialog, {
+// `mountWithVuetify` installs its own testing Pinia, so the store the component
+// reads only exists after mounting: seed the pending policies afterwards.
+async function mountDialog(...pending: RequiredConsent[]) {
+  const wrapper = mountWithVuetify(ConsentDialog, {
     props: { modelValue: true },
     global: {
       stubs: { NuxtLink: { template: '<a><slot /></a>' } },
     },
   })
+  const store = useConsentStore()
+  store.required.push(...pending)
+  await flushPromises()
+  await nextTick()
+  return { wrapper, store }
 }
 
 function acceptButton() {
@@ -44,7 +50,6 @@ function acceptButton() {
 
 describe('ConsentDialog', () => {
   beforeEach(() => {
-    setActivePinia(createPinia())
     mockedApi.mockReset()
   })
 
@@ -53,12 +58,7 @@ describe('ConsentDialog', () => {
   })
 
   it('renders the pending required policies with links', async () => {
-    const store = useConsentStore()
-    store.required.push(terms, privacy)
-
-    const wrapper = mountDialog()
-    await flushPromises()
-    await nextTick()
+    const { wrapper } = await mountDialog(terms, privacy)
 
     const body = document.body.textContent ?? ''
     expect(body).toContain('تحديث الموافقات')
@@ -71,12 +71,7 @@ describe('ConsentDialog', () => {
 
   it('signs all required policies on accept and closes the dialog', async () => {
     mockedApi.mockResolvedValue(envelope(null))
-    const store = useConsentStore()
-    store.required.push(terms, privacy)
-
-    const wrapper = mountDialog()
-    await flushPromises()
-    await nextTick()
+    const { wrapper, store } = await mountDialog(terms, privacy)
 
     const accept = acceptButton()
     expect(accept).toBeTruthy()
@@ -106,12 +101,7 @@ describe('ConsentDialog', () => {
 
   it('keeps the dialog open and surfaces the error when signing fails', async () => {
     mockedApi.mockRejectedValue(new Error('stale version'))
-    const store = useConsentStore()
-    store.required.push(terms)
-
-    const wrapper = mountDialog()
-    await flushPromises()
-    await nextTick()
+    const { wrapper, store } = await mountDialog(terms)
 
     const accept = acceptButton()
     expect(accept).toBeTruthy()

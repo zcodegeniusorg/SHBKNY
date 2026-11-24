@@ -51,7 +51,7 @@
 
           <!-- Row: rating (gold star + value + (count)) + struck old price + bold new price -->
           <div
-            v-if="product.rating !== undefined || (product.reviews_count ?? 0) > 0 || product.price_prev"
+            v-if="product.price || product.rating !== undefined || (product.reviews_count ?? 0) > 0 || product.price_prev"
             class="product-pricing"
             :style="{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }"
           >

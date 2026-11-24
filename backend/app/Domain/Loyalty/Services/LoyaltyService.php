@@ -147,12 +147,14 @@ final class LoyaltyService
     /**
      * عكس نقاط الولاء المكتسبة عند استرداد/إلغاء طلب فرعي مدفوع.
      * Idempotent عبر `earn-revert:sub:{id}`.
+     * يعكس ما مُنح فعلًا فقط (`earn:sub:{id}`): طلب فرعي أُلغي قبل الدفع لم يكسب نقاطًا،
+     * فلا يُخصم منه شيء.
      */
     public static function reverseEarnForSubOrder(User $customer, SubOrder $sub): void
     {
-        $rate = (int) config('loyalty.earn_rate', 1);
-        $major = (int) $sub->total_minor / (10 ** Money::decimals());
-        $points = (int) floor($major * $rate);
+        $points = (int) LoyaltyTransaction::query()
+            ->where('idempotency_key', 'earn:sub:'.$sub->id)
+            ->value('points');
         if ($points <= 0) {
             return;
         }

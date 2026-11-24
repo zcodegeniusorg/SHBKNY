@@ -36,7 +36,7 @@
               <VIcon v-if="item.icon" :icon="item.icon" size="15" class="promo-strip-icon" />
               <component
                 :is="item.link ? resolveLink(item.link) : 'span'"
-                v-bind="item.link ? { to: item.link } : {}"
+                v-bind="item.link ? (resolveLink(item.link) === 'a' ? { href: item.link } : { to: item.link }) : {}"
                 class="promo-strip-text"
                 @click="onClick(item)"
               >

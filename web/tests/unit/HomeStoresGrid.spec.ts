@@ -2,15 +2,24 @@ import { describe, expect, it } from 'vitest'
 
 import { mountWithVuetify } from '../helpers/mount'
 import HomeStoresGrid from '../../app/components/feature/HomeStoresGrid.vue'
-import SectionHeading from '../../app/components/feature/SectionHeading.vue'
-import StoreCard from '../../app/components/feature/StoreCard.vue'
-import type { MerchantStore } from '../../app/types/merchant'
+import type { StoreCardData } from '../../app/types/merchant'
 
-function store(id: number, name: string): MerchantStore {
-  return { id, slug: `store-${id}`, name, public_id: `ST${id}` } as unknown as MerchantStore
+function store(id: number, name: string, extra: Partial<StoreCardData> = {}): StoreCardData {
+  return {
+    id,
+    slug: `store-${id}`,
+    name,
+    description: null,
+    logo_path: null,
+    cover_path: null,
+    logo_url: null,
+    cover_url: null,
+    products_count: 12,
+    ...extra,
+  }
 }
 
-function mountGrid(props: { stores?: MerchantStore[]; title?: string; to?: string } = {}) {
+function mountGrid(props: { stores?: StoreCardData[]; title?: string; to?: string } = {}) {
   return mountWithVuetify(HomeStoresGrid, {
     props: {
       stores: props.stores ?? [store(1, 'متجر gossip'), store(2, 'متجر الرياض'), store(3, 'متجر الكويت')],
@@ -18,38 +27,51 @@ function mountGrid(props: { stores?: MerchantStore[]; title?: string; to?: strin
       ...(props.to !== undefined ? { to: props.to } : {}),
     },
     global: {
-      components: { SectionHeading, StoreCard },
       stubs: { NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } },
     },
   })
 }
 
 describe('HomeStoresGrid', () => {
-  it('renders the default heading and more-link', () => {
+  it('renders the default heading and the view-all link to /stores', () => {
     const wrapper = mountGrid()
 
-    expect(wrapper.find('.section-heading-title').text()).toBe('متاجر موثوقة')
-    expect(wrapper.find('.section-heading-subtitle').text()).toBe('متاجر موثوقة ومقيّمة من مجتمع شبكني')
-    expect(wrapper.find('a[href="/stores"]').exists()).toBe(true)
+    expect(wrapper.find('.section-head-title').text()).toBe('المتاجر الموثوقة')
+    expect(wrapper.find('a.section-view-all').attributes('href')).toBe('/stores')
   })
 
-  it('keeps the admin title', () => {
-    expect(mountGrid({ title: 'متاجر مختارة' }).find('.section-heading-title').text()).toBe('متاجر مختارة')
+  it('keeps the admin title and the custom more-link', () => {
+    const wrapper = mountGrid({ title: 'متاجر مختارة', to: '/stores?featured=1' })
+
+    expect(wrapper.find('.section-head-title').text()).toBe('متاجر مختارة')
+    expect(wrapper.find('a.section-view-all').attributes('href')).toBe('/stores?featured=1')
   })
 
-  it('lays the stores out in a responsive grid instead of a scroller', () => {
+  it('renders one linked store card per store inside the grid', () => {
     const wrapper = mountGrid()
 
-    expect(wrapper.find('.stores-grid').exists()).toBe(true)
-    expect(wrapper.find('.shk-scroller').exists()).toBe(false)
-    expect(wrapper.findAllComponents(StoreCard)).toHaveLength(3)
-    expect(wrapper.findAll('.stores-grid-item')).toHaveLength(3)
+    const cards = wrapper.findAll('.stores-row a.store-card')
+    expect(cards).toHaveLength(3)
+    expect(cards.map((card) => card.attributes('href'))).toEqual(['/stores/store-1', '/stores/store-2', '/stores/store-3'])
+    expect(cards[0]!.find('.store-name').text()).toBe('متجر gossip')
+    expect(cards[0]!.find('.store-count').text()).toBe('+12 منتج')
   })
 
-  it('renders nothing but the heading for an empty list', () => {
-    const wrapper = mountGrid({ stores: [] })
+  it('abbreviates large product counts in thousands', () => {
+    const wrapper = mountGrid({ stores: [store(1, 'متجر كبير', { products_count: 2000 })] })
 
-    expect(wrapper.findAllComponents(StoreCard)).toHaveLength(0)
-    expect(wrapper.find('.stores-grid').exists()).toBe(true)
+    expect(wrapper.find('.store-count').text()).toBe('+2K منتج')
+  })
+
+  it('shows the store logo when present and an icon fallback otherwise', () => {
+    const wrapper = mountGrid({
+      stores: [store(1, 'بشعار', { logo_url: 'https://cdn.test/logo.png' }), store(2, 'بلا شعار')],
+    })
+
+    const cards = wrapper.findAll('a.store-card')
+    expect(cards[0]!.find('.store-logo').exists()).toBe(true)
+    expect(cards[0]!.find('.store-logo-fallback').exists()).toBe(false)
+    expect(cards[1]!.find('.store-logo').exists()).toBe(false)
+    expect(cards[1]!.find('.store-logo-fallback').exists()).toBe(true)
   })
 })

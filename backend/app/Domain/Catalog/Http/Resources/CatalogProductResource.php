@@ -23,8 +23,9 @@ class CatalogProductResource extends JsonResource
             'price_minor' => (int) $this->price_minor,
             'price_prev_minor' => $this->price_prev_minor,
             'currency' => $currency,
-            'discount_percent' => $this->price_prev_minor > $price
-                ? (int) round(($this->price_prev_minor - $price) / $this->price_prev_minor * 100)
+            // Both sides in minor units: comparing against the major-unit price reported ~100%.
+            'discount_percent' => $this->price_prev_minor > $this->price_minor
+                ? (int) round(($this->price_prev_minor - $this->price_minor) / $this->price_prev_minor * 100)
                 : null,
             'stock' => $this->stock,
             // متوسط التقييم وعدد التقييمات (withAvg/withCount في الاستعلام).
@@ -32,7 +33,8 @@ class CatalogProductResource extends JsonResource
                 ? round((float) $this->resource->rating, 1)
                 : null,
             'reviews_count' => isset($this->resource->reviews_count) ? (int) $this->resource->reviews_count : null,
-            'main_image' => app(ProductImageStorage::class)->url($this->main_image),
+            // Falls back to the gallery (when eager-loaded) — most products have no `main_image` column value.
+            'main_image' => app(ProductImageStorage::class)->url($this->mainImagePath()),
             'store' => $this->whenLoaded('store', fn () => [
                 'id' => $this->store->id,
                 'name' => $this->store->name,
