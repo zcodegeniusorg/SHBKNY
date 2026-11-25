@@ -8,7 +8,7 @@
           <div class="cta-card-content">
             <h3 class="cta-card-title">{{ storeCard.title }}</h3>
             <p class="cta-card-desc">{{ storeCard.subtitle }}</p>
-            <NuxtLink to="/stores/create" class="cta-card-btn">
+            <NuxtLink to="/store/create" class="cta-card-btn">
               {{ storeCard.action }}
             </NuxtLink>
           </div>
@@ -17,7 +17,7 @@
           </div>
         </div>
 
-        <!-- انضم كمسوّق (يسار في RTL - بنفسجي) — النصوص من الإعدادات العامة -->
+        <!-- دعوة المشاهير — النصوص من الإعدادات العامة -->
         <div class="cta-card cta-card--marketer">
           <div class="cta-card-content">
             <h3 class="cta-card-title cta-card-title--gold">{{ marketerCard.title }}</h3>
@@ -55,17 +55,25 @@ const storeCard = computed(() => ({
 }))
 
 const marketerCard = computed(() => ({
-  title: site.str('site.cta_marketer_title') ?? 'انضم كمسوّق',
+  title: celebrityCta(site.str('site.cta_marketer_title')),
   subtitle: site.str('site.cta_marketer_subtitle') ?? 'سوّق منتجات المتاجر واربح عمولة مجزية',
-  action: site.str('site.cta_marketer_action') ?? 'ابدأ التسويق الآن',
+  action: celebrityCta(site.str('site.cta_marketer_action')),
   image: site.str('site.cta_marketer_image_url') ? assetUrl(site.str('site.cta_marketer_image_url')) : '/images/cta-marketer.jpg',
 }))
+
+function celebrityCta(value: string | null): string {
+  const text = value?.trim()
+  const legacy = text?.replace(/[\u064B-\u065F]/g, '')
+  return !text || legacy === 'انضم كمسوق' ? 'انضم إلى المشاهير' : text
+}
 </script>
 
 <style scoped>
 .home-cta-section {
-  padding: 1rem 0 0.35rem;
+  padding: 0;
 }
+
+.home-cta-section .shk-page { padding-block: .45rem; }
 
 .cta-grid {
   display: grid;
@@ -73,7 +81,7 @@ const marketerCard = computed(() => ({
   gap: 0.85rem;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 680px) {
   .cta-grid { grid-template-columns: 1fr; }
 }
 
@@ -83,10 +91,10 @@ const marketerCard = computed(() => ({
   display: flex;
   align-items: center;
   gap: 0;
-  min-height: 150px;
-  border-radius: var(--shk-radius-xl);
+  min-height: 128px;
+  border-radius: var(--shk-radius-lg);
   overflow: hidden;
-  box-shadow: 0 8px 28px rgba(10, 21, 42, 0.35);
+  box-shadow: var(--shk-shadow-sm);
 }
 
 .cta-card--store {
@@ -102,17 +110,17 @@ const marketerCard = computed(() => ({
   z-index: 2;
   flex: 1 1 auto;
   min-width: 0;
-  padding: 1.2rem 1.5rem;
+  padding: .65rem clamp(.65rem, 2vw, 1.5rem);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  text-align: right;
+  text-align: start;
   gap: 0.4rem;
 }
 
 .cta-card-title {
   font-family: var(--shk-font-family-display);
-  font-size: 1.3rem;
+  font-size: clamp(1.25rem, 2.35vw, 1.9rem);
   font-weight: 900;
   margin: 0;
   color: #fff;
@@ -137,25 +145,19 @@ const marketerCard = computed(() => ({
 .cta-card-btn {
   display: inline-flex;
   align-items: center;
-  margin-top: 0.4rem;
-  padding: 0.5rem 1.2rem;
-  background: var(--shk-gradient-gold);
+  min-height: 40px;
+  padding: 0.34rem .85rem;
+  background: var(--shk-gradient-gold-action);
   color: var(--shk-color-navy-800);
   font-family: var(--shk-font-family-display);
   font-size: 0.88rem;
   font-weight: 800;
   text-decoration: none;
   border-radius: var(--shk-radius-lg);
-  box-shadow: 0 3px 12px rgba(223, 170, 89, 0.4);
-  transition: box-shadow 0.2s ease, transform 0.15s ease;
-  white-space: nowrap;
+  text-align: center;
 }
 
-.cta-card-btn:hover {
-  box-shadow: var(--shk-shadow-accent-strong);
-  transform: translateY(-1px);
-  color: var(--shk-color-navy-800);
-}
+.cta-card-btn:hover { text-decoration: underline; }
 
 /* الصورة */
 .cta-card-media {
@@ -174,19 +176,8 @@ const marketerCard = computed(() => ({
 }
 
 @media (max-width: 599px) {
-  .cta-card {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-  .cta-card-content {
-    align-items: center;
-    text-align: center;
-  }
-  .cta-card-desc { max-width: none; }
-  .cta-card-media {
-    width: 100%;
-    max-width: none;
-    height: 110px;
-  }
+  .cta-card { min-height: 112px; }
+  .cta-card-media { width: 37%; }
+  .cta-card-btn { min-height: 44px; }
 }
 </style>

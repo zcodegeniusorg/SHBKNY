@@ -75,10 +75,11 @@ describe('PromoStripBar', () => {
     expect(wrapper.find('.promo-strip-text').attributes('href')).toBe('https://example.com')
   })
 
-  it('renders a strip without a link as plain text', () => {
-    const wrapper = mountBar({ strips: [strip({ link: null })] })
+  it.each([null, 'javascript:alert(1)', '//unapproved.example'])('renders a strip without a usable link as plain text (%s)', (link) => {
+    const wrapper = mountBar({ strips: [strip({ link })] })
 
     expect(wrapper.find('.promo-strip-text').element.tagName).toBe('SPAN')
+    wrapper.unmount()
   })
 
   it('rotates the active strip every four seconds', async () => {

@@ -9,7 +9,7 @@
     :loading="loading"
     :block="block"
     class="shk-btn"
-    :class="[`shk-btn--${props.variant}`]"
+    :class="[`shk-btn--${props.variant}`, { 'shk-btn--gold': props.variant === 'solid' && resolvedColor === 'accent' }]"
   >
     <slot>{{ label }}</slot>
   </VBtn>
@@ -72,21 +72,27 @@ const resolvedColor = computed(() => {
   font-weight: 600 !important;
 }
 
-.shk-btn:not(:disabled):hover {
-  transform: translateY(-2px);
+.shk-btn--gold:not(.v-btn--disabled) {
+  background-image: var(--shk-gradient-gold-action);
+  color: var(--shk-color-on-accent) !important;
 }
 
-.shk-btn:not(:disabled):active {
-  transform: scale(0.97);
+.shk-btn--solid:not(.v-btn--disabled):not(:focus-visible):hover {
+  box-shadow: var(--shk-shadow-md) !important;
 }
 
-.shk-btn--solid:not(:disabled):hover {
-  box-shadow: 0 6px 20px rgba(0, 36, 60, 0.22) !important;
+.shk-btn--solid:not(.v-btn--disabled):active {
+  transform: translateY(1px);
 }
 
-.shk-btn--solid[data-color='accent']:not(:disabled):hover,
-.shk-btn--solid.text-accent:not(:disabled):hover {
-  box-shadow: var(--shk-shadow-accent) !important;
+@media (prefers-reduced-motion: reduce) {
+  .shk-btn {
+    transition: none !important;
+  }
+
+  .shk-btn--solid:not(.v-btn--disabled):active {
+    transform: none;
+  }
 }
 
 .shk-btn--outline {

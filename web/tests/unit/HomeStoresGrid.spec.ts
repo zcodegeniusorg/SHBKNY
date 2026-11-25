@@ -36,7 +36,7 @@ describe('HomeStoresGrid', () => {
   it('renders the default heading and the view-all link to /stores', () => {
     const wrapper = mountGrid()
 
-    expect(wrapper.find('.section-head-title').text()).toBe('المتاجر الموثوقة')
+    expect(wrapper.find('.section-head-title').text()).toBe('أبرز المتاجر')
     expect(wrapper.find('a.section-view-all').attributes('href')).toBe('/stores')
   })
 
@@ -54,13 +54,13 @@ describe('HomeStoresGrid', () => {
     expect(cards).toHaveLength(3)
     expect(cards.map((card) => card.attributes('href'))).toEqual(['/stores/store-1', '/stores/store-2', '/stores/store-3'])
     expect(cards[0]!.find('.store-name').text()).toBe('متجر gossip')
-    expect(cards[0]!.find('.store-count').text()).toBe('+12 منتج')
+    expect(cards[0]!.find('.store-count').text()).toBe('12 منتج')
   })
 
   it('abbreviates large product counts in thousands', () => {
     const wrapper = mountGrid({ stores: [store(1, 'متجر كبير', { products_count: 2000 })] })
 
-    expect(wrapper.find('.store-count').text()).toBe('+2K منتج')
+    expect(wrapper.find('.store-count').text()).toBe('2K منتج')
   })
 
   it('shows the store logo when present and an icon fallback otherwise', () => {
@@ -73,5 +73,13 @@ describe('HomeStoresGrid', () => {
     expect(cards[0]!.find('.store-logo-fallback').exists()).toBe(false)
     expect(cards[1]!.find('.store-logo').exists()).toBe(false)
     expect(cards[1]!.find('.store-logo-fallback').exists()).toBe(true)
+  })
+
+  it('shows verification only when the returned store is verified', () => {
+    const wrapper = mountGrid({ stores: [store(1, 'موثّق', { is_verified: true }), store(2, 'متجر جديد')] })
+    const [verified, ordinary] = wrapper.findAll('a.store-card')
+    expect(verified!.find('.store-verified').exists()).toBe(true)
+    expect(ordinary!.find('.store-verified').exists()).toBe(false)
+    expect(mountGrid({ stores: [] }).findAll('a.store-card')).toHaveLength(0)
   })
 })

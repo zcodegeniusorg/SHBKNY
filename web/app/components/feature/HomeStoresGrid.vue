@@ -2,38 +2,40 @@
   <section class="home-stores-section">
     <div class="shk-page">
       <div class="section-head">
-        <div class="section-head-title">
-          <VIcon icon="mdi-check-circle" size="20" class="verified-icon me-1" />
+        <h2 class="section-head-title">
+          <VIcon icon="mdi-storefront-outline" size="20" class="verified-icon me-1" aria-hidden="true" />
           {{ title }}
-        </div>
-        <NuxtLink :to="to ?? '/stores'" class="section-view-all">عرض الكل ‹</NuxtLink>
+        </h2>
+        <NuxtLink :to="to ?? '/stores'" class="section-view-all">عرض كل المتاجر</NuxtLink>
       </div>
       <div class="stores-row">
-        <!-- المتاجر (تستخدم المتاجر الممررة إن وُجدت، أو المتاجر الفعلية المتوفرة في قاعدة البيانات كـ fallback) -->
         <NuxtLink
-          v-for="(store, index) in displayStores"
+          v-for="store in displayStores"
           :key="store.slug || store.id"
-          :to="`/stores/${store.slug}`"
+          :to="`/stores/${encodeURIComponent(store.slug)}`"
           class="store-card"
-          :data-aos-delay="index * 60"
         >
           <div class="store-icon">
             <VImg
               v-if="store.logo_url || store.logo_path"
               :src="store.logo_url || assetUrl(store.logo_path)"
-              :alt="store.name"
+              alt=""
               cover
-              width="40"
-              height="40"
+              eager
+              width="44"
+              height="44"
               class="store-logo"
-            />
-            <VIcon v-else :icon="store.fallbackIcon || 'mdi-store-outline'" size="38" class="store-logo-fallback" />
+            >
+              <template #placeholder><VIcon icon="mdi-store-outline" size="28" /></template>
+              <template #error><VIcon icon="mdi-store-outline" size="28" class="store-logo-fallback" /></template>
+            </VImg>
+            <VIcon v-else icon="mdi-store-outline" size="28" class="store-logo-fallback" />
           </div>
           <div class="store-name-row">
             <span class="store-name">{{ store.name }}</span>
-            <VIcon icon="mdi-check-circle" size="13" class="store-verified" />
+            <VIcon v-if="store.is_verified" icon="mdi-check-circle" size="13" class="store-verified" aria-label="متجر موثّق" />
           </div>
-          <div class="store-count">+{{ formatCount(store.products_count) }} منتج</div>
+          <div v-if="store.products_count != null" class="store-count">{{ formatCount(store.products_count) }} منتج</div>
         </NuxtLink>
       </div>
     </div>
@@ -53,7 +55,7 @@ const props = withDefaults(
   }>(),
   {
     stores: () => [],
-    title: 'المتاجر الموثوقة',
+    title: 'أبرز المتاجر',
     subtitle: '',
     to: '/stores',
     label: 'عرض المزيد',
@@ -62,21 +64,7 @@ const props = withDefaults(
 
 const assetUrl = useAssetUrl()
 
-const fallbackStores = [
-  { slug: 'diwaniya-style', name: 'ديوانية الأناقة', products_count: 10, fallbackIcon: 'mdi-tshirt-crew-outline' },
-  { slug: 'sitr-aldana', name: 'ستر الدانة', products_count: 10, fallbackIcon: 'mdi-hanger' },
-  { slug: 'nafahat-mubarakiya', name: 'نفحات المباركية', products_count: 10, fallbackIcon: 'mdi-spray' },
-  { slug: 'wasla-kuwait', name: 'وصلة الكويت', products_count: 10, fallbackIcon: 'mdi-laptop' },
-  { slug: 'bait-alhana', name: 'بيت الهنا', products_count: 10, fallbackIcon: 'mdi-warehouse' },
-  { slug: 'khatwa-salmiya', name: 'خطوة السالمية', products_count: 10, fallbackIcon: 'mdi-shoe-formal' },
-]
-
-const displayStores = computed(() => {
-  if (props.stores && props.stores.length > 0) {
-    return props.stores
-  }
-  return fallbackStores as any[]
-})
+const displayStores = computed(() => props.stores.filter(store => store.slug?.trim()))
 
 function formatCount(val: number | undefined | null): string {
   const n = val ?? 0
@@ -89,14 +77,16 @@ defineOptions({ name: 'HomeStoresGrid' })
 
 <style scoped>
 .home-stores-section {
-  padding: 1rem 0 0.35rem;
+  padding: 0;
 }
+
+.home-stores-section .shk-page { padding-block: .4rem; }
 
 .section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.9rem;
+  margin-bottom: .45rem;
 }
 
 .section-head-title {
@@ -140,10 +130,10 @@ defineOptions({ name: 'HomeStoresGrid' })
   flex-direction: column;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.9rem 0.5rem 0.75rem;
+  padding: .5rem .35rem;
   background: var(--shk-color-surface);
   border: 1px solid var(--shk-color-border);
-  border-radius: var(--shk-radius-xl);
+  border-radius: var(--shk-radius-lg);
   box-shadow: var(--shk-shadow-xs);
   text-decoration: none;
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
@@ -169,6 +159,9 @@ defineOptions({ name: 'HomeStoresGrid' })
   border-radius: var(--shk-radius-md);
   object-fit: cover;
 }
+
+.store-logo :deep(.v-img__error),
+.store-logo :deep(.v-img__placeholder) { display: grid; place-items: center; }
 
 .store-logo-fallback {
   filter: drop-shadow(0 2px 4px rgba(223, 170, 89, 0.3));

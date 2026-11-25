@@ -30,7 +30,6 @@
 
 <script setup lang="ts">
 import { useAssetUrl } from '~/composables/useAssetUrl'
-import { usePublicSettings } from '~/composables/usePublicSettings'
 
 const props = withDefaults(
   defineProps<{
@@ -55,8 +54,10 @@ const bannerImageSrc = computed(
 
 <style scoped>
 .home-deals-banner-section {
-  padding: 0.75rem 0 0.35rem;
+  padding: 0;
 }
+
+.home-deals-banner-section .shk-page { padding-block: .4rem .7rem; }
 
 .deals-banner {
   position: relative;
@@ -69,7 +70,7 @@ const bannerImageSrc = computed(
   gap: 1rem;
   min-height: 90px;
   padding: 0 1.5rem;
-  box-shadow: 0 8px 32px rgba(10, 21, 42, 0.45);
+  box-shadow: var(--shk-shadow-sm);
   border: 1px solid rgba(223, 170, 89, 0.2);
 }
 

@@ -78,6 +78,12 @@
 
   /* ═══ Gradients ═══ */
   --shk-gradient-gold: linear-gradient(135deg, #C9963F 0%, #DFAA59 45%, #F3DB9F 100%);
+  --shk-gradient-gold-action: linear-gradient(
+    180deg,
+    var(--shk-color-gold-200),
+    var(--shk-color-gold-400) 58%,
+    var(--shk-color-gold-500)
+  );
   --shk-gradient-gold-soft: linear-gradient(135deg, #F3DB9F 0%, #F7E29D 100%);
   --shk-gradient-navy: linear-gradient(135deg, #0A152A 0%, #18284E 100%);
   --shk-gradient-navy-deep: linear-gradient(135deg, #051434 0%, #0A152A 60%, #18284E 100%);
@@ -243,11 +249,11 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: 0;
 }
 
-/* Focus ring – accessible and elegant */
+/* الحافتان تبقيان مرئيتين فوق الخلفيات الفاتحة والكحلية والمصوّرة. */
 :focus-visible {
-  outline: 2px solid var(--shk-color-accent);
-  outline-offset: 3px;
-  border-radius: var(--shk-radius-sm);
+  outline: 2px solid var(--shk-color-navy-800);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--shk-color-gold-200);
 }
 
 /* Selection color */

@@ -3,17 +3,12 @@
     <!-- لودنج يغطي الصفحة بالكامل حتى يصل ردّ الـAPI وتظهر البانرات -->
     <LoadingOverlay :loading="showBannerLoader" label="جارٍ تحميل الصفحة الرئيسية…" />
 
-    <!-- ══ 1) شريط الإعلانات المتحرك ══ -->
-    <PromoStripBar :strips="homeStore.promoStrips" />
-
-    <!-- ══ 2) البانر الرئيسي ══ -->
     <HomeHero
-      :banners="homeStore.banners"
-      :banner="heroBanner"
-      :tiles="heroTiles"
-      :categories="heroCategories"
+      :banners="heroBanners"
       :can-become-merchant="canBecomeMerchant"
     />
+
+    <PromoStripBar :strips="homeStore.promoStrips" />
 
     <!-- ══ 3) شريط التصنيفات ══ -->
     <div class="shk-page home-cat-strip-wrap">
@@ -27,7 +22,7 @@
     <!-- ══ 4) بطاقتا الدعوة ══ -->
     <HomeCtaCards />
 
-    <!-- ══ 5) المسوّقون النشطون ══ -->
+    <!-- ══ 5) المشاهير ══ -->
     <HomeInfluencersRow />
 
     <!-- ══ 6) المتاجر الموثوقة ══ -->
@@ -38,6 +33,14 @@
       :subtitle="sectionSubtitleOf(featuredStoresSection)"
       :to="sectionMoreLink('featured_stores')"
     />
+
+    <HomeFeatures
+      v-if="features.length"
+      :features="features"
+      :title="featuresTitle"
+      :subtitle="featuresSubtitle"
+    />
+    <HomeDealsBanner :title="dealsTitle" :subtitle="dealsSubtitle" :image="dealsBannerImage" />
 
     <!-- ══ 7) الأقسام الديناميكية (من /api/v1/home) ══ -->
     <section v-if="pending && !sections.length" class="section-block shk-page">
@@ -137,21 +140,11 @@
       </HomeSectionBox>
     </template>
 
-    <!-- ══ 8) شريط المزايا ══ -->
-    <HomeFeatures
-      v-if="features.length"
-      :features="features"
-      :title="featuresTitle"
-      :subtitle="featuresSubtitle"
-    />
-
-    <!-- ══ 9) بانر عروض اليوم ══ -->
-    <HomeDealsBanner :title="dealsTitle" :subtitle="dealsSubtitle" :image="dealsBannerImage" />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { HomeFeature, HomeHeroTile, HomeSection, HomeSectionType } from '~/types/home'
+import type { HomeFeature, HomeSection, HomeSectionType } from '~/types/home'
 import { useDisplay } from 'vuetify'
 import { mapFetchError } from '~/utils/http'
 import { useHomeStore } from '~/stores/home'
@@ -251,7 +244,7 @@ const dealsSubtitle = computed(
 )
 const dealsBannerImage = computed(() => publicSettings.str('site.deals_banner_url'))
 const bestSellersTitle = computed(() => bestSellersSection.value?.title?.trim() || 'الأكثر مبيعًا')
-const featuredStoresTitle = computed(() => featuredStoresSection.value?.title?.trim() || 'المتاجر الموثوقة')
+const featuredStoresTitle = computed(() => featuredStoresSection.value?.title?.trim() || 'أبرز المتاجر')
 const newArrivalsSubtitle = computed(() => sectionSubtitleOf(newArrivalsSection.value) || 'أحدث المنتجات على المنصة')
 const selectionsTitle = computed(() => selectionsSection.value?.title?.trim() || 'مختارات لك')
 const selectionsSubtitle = computed(() => sectionSubtitleOf(selectionsSection.value) || 'اختيارات بناءً على اهتماماتك')
@@ -259,10 +252,12 @@ const selectionsMoreLink = computed(() => sectionMoreLink('recommended') ?? '/pr
 const featuresTitle = computed(() => featuresSection.value?.title?.trim() || 'مميزات شبكني')
 const featuresSubtitle = computed(() => sectionSubtitleOf(featuresSection.value) || 'مزايا تجعل تجربة تسوّقك أذكى وأسهل')
 
-/** البانر الأول هو السلايدر الرئيسي، وما بعده يُعرض في البانرين الجانبيين. */
-const heroBanner = computed(() => homeStore.banners[0] ?? null)
-
-const HERO_CATEGORY_LIMIT = 8
+const activeBanners = computed(() =>
+  homeStore.banners.filter(b => b.is_active && (b.image_desktop || b.image_mobile)),
+)
+// موضع لكل إعلان: أول بانر صالح بعد شريحة الهوية، والباقي في الشريط العريض.
+const heroBanners = computed(() => activeBanners.value.slice(0, 1))
+const wideBanners = computed(() => activeBanners.value.slice(1))
 const QUICK_CATEGORY_LIMIT = 9
 
 const categoriesSection = computed(() => sections.value.find((section) => section.type === 'categories'))
@@ -273,7 +268,6 @@ const allCategories = computed(() =>
     .filter((category): category is NonNullable<typeof category> => Boolean(category?.slug)),
 )
 
-const heroCategories = computed(() => allCategories.value.slice(0, HERO_CATEGORY_LIMIT))
 const quickCategories = computed(() => allCategories.value.slice(0, QUICK_CATEGORY_LIMIT))
 const categoriesTitle = computed(() => categoriesSection.value?.title?.trim() || 'تسوّق حسب التصنيف')
 const categoriesSubtitle = computed(() => {
@@ -282,40 +276,10 @@ const categoriesSubtitle = computed(() => {
   return section ? sectionSubtitle(section) : ''
 })
 
-/** البانر الرابع: البانرات 1–3 للـHero، والرابع شريط عريض بين الأقسام. */
-const wideBanners = computed(() => homeStore.banners.slice(1))
-
 /** الأقسام التي لم تستهلكها مكوّنات الـRedesign (أنواع جديدة يضبطها الأدمن). */
 const fallbackSections = computed(() =>
   excludeSections(sections.value, REDESIGNED_SECTION_TYPES).filter((section) => section.items.length > 0),
 )
-
-const FALLBACK_TILES: HomeHeroTile[] = [
-  {
-    key: 'fallback-shipping',
-    title: 'توصيل مجاني للطلبات فوق 500 د.ك',
-    text: 'توصيل سريع إلى باب منزلك خلال أقرب وقت.',
-    icon: 'mdi-truck-fast-outline',
-  },
-  {
-    key: 'fallback-points',
-    title: 'اكسب نقاط SHBKNY مع كل عملية شراء',
-    text: 'استبدل نقاطك بخصومات وهدايا من متاجرك المفضلة.',
-    icon: 'mdi-hand-coin',
-  },
-]
-
-const heroTiles = computed<HomeHeroTile[]>(() => {
-  const fromBanners: HomeHeroTile[] = homeStore.banners.slice(1, 3).map((banner) => ({
-    key: `banner-${banner.id}`,
-    title: banner.name_ar,
-    icon: 'mdi-bullhorn-outline',
-    link: banner.link,
-    image: banner.image_desktop ?? banner.image_mobile,
-  }))
-
-  return [...fromBanners, ...FALLBACK_TILES].slice(0, 2)
-})
 
 const errorCode = computed(() => (error.value ? mapFetchError(error.value).code : ''))
 const errorMessage = computed(() => (error.value ? mapFetchError(error.value).message : ''))
@@ -346,7 +310,7 @@ const SECTION_MORE_LINKS: Partial<Record<HomeSectionType, string>> = {
   featured_stores: '/stores',
   popular_products: '/products',
   offers: '/products?sort=offers',
-  new_products: '/offers',
+  new_products: '/products?sort=newest',
   best_sellers: '/best-sellers',
   recommended: '/products',
 }
@@ -387,5 +351,5 @@ function sectionMoreLink(type: HomeSectionType): string | undefined {
 .skeleton-item { flex: 1 1 200px; }
 
 /* شريط التصنيفات أعلى قليلاً من سائر الأقسام ليشمّر بعد الـHero مباشرة. */
-.home-cat-strip-wrap { padding-top: 1.1rem; padding-bottom: 0.4rem; }
+.home-cat-strip-wrap { padding-block: 0; }
 </style>

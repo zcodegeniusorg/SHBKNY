@@ -28,17 +28,18 @@
         <div class="promo-strip-track">
           <template v-for="(group, gi) in trackGroups" :key="gi">
             <span
-              v-for="(item, index) in group"
+              v-for="item in group"
               :key="`${gi}-${item.id}`"
               class="promo-strip-item"
               :class="{ 'promo-strip-item--active': item.id === current?.id }"
+              :aria-hidden="gi ? 'true' : undefined"
             >
               <VIcon v-if="item.icon" :icon="item.icon" size="15" class="promo-strip-icon" />
               <component
-                :is="item.link ? resolveLink(item.link) : 'span'"
-                v-bind="item.link ? (resolveLink(item.link) === 'a' ? { href: item.link } : { to: item.link }) : {}"
+                :is="resolveLink(item.link)"
+                v-bind="linkAttrs(item.link, gi > 0)"
                 class="promo-strip-text"
-                @click="onClick(item)"
+                @click="publicLink(item.link) && onClick(item)"
               >
                 <b class="promo-strip-lead">{{ splitText(textOf(item)).lead }}</b>
                 <span>{{ splitText(textOf(item)).rest }}</span>
@@ -69,6 +70,7 @@
 import type { HomePromoStrip } from '~/types/home'
 import { useDirection } from '~/composables/useDirection'
 import { useAnalytics } from '~/composables/useAnalytics'
+import { publicLink } from '~/utils/public-link'
 import {
   promoStripText,
   readDismissedStrips,
@@ -137,8 +139,16 @@ function splitText(value: string): { lead: string; rest: string } {
   return { lead: match[1] ?? '', rest: match[2] ?? '' }
 }
 
-function resolveLink(link: string): string {
-  return link.startsWith('/') ? 'NuxtLink' : 'a'
+function resolveLink(value: string | null): string {
+  const link = publicLink(value)
+  return link ? (link.startsWith('/') ? 'NuxtLink' : 'a') : 'span'
+}
+
+function linkAttrs(value: string | null, duplicate: boolean) {
+  const link = publicLink(value)
+  if (!link) return undefined
+  const tabindex = duplicate ? -1 : undefined
+  return link.startsWith('/') ? { to: link, tabindex } : { href: link, tabindex, rel: 'noopener' }
 }
 
 function stop(): void {
@@ -229,16 +239,17 @@ onBeforeUnmount(stop)
 <style scoped>
 /* ═══ الشريط ═══ */
 .shk-promo-strip {
-  padding-block: 0.3rem;
-  background: #091830;
+  padding: .45rem 1rem 0;
+  background: transparent;
 }
 
 .promo-strip {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 36px;
-  background: transparent;
+  min-height: 34px;
+  background: var(--shk-color-navy-900);
+  border-radius: var(--shk-radius-full);
   padding-inline: 0.5rem 0.75rem;
   overflow: hidden;
   max-width: var(--shk-container-max-width);
@@ -247,7 +258,7 @@ onBeforeUnmount(stop)
 
 .promo-strip--muted {
   min-height: 32px;
-  background: transparent;
+  background: var(--shk-color-surface);
   border-radius: var(--shk-radius-md);
 }
 

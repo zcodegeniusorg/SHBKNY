@@ -72,6 +72,7 @@ export interface StoreCardData {
   products_count?: number | null
   followers_count?: number | null
   rating?: number | null
+  is_verified?: boolean
   promoters?: InfluencerCardRef[]
 }
 

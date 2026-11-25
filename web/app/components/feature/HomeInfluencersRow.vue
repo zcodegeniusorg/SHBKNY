@@ -2,11 +2,11 @@
   <section class="home-influencers-section">
     <div class="shk-page">
       <div class="section-head">
-        <div class="section-head-title">
-          <span class="fire-icon">🔥</span>
+        <h2 class="section-head-title">
+          <VIcon icon="mdi-fire" size="20" class="fire-icon" aria-hidden="true" />
           {{ title }}
-        </div>
-        <NuxtLink to="/influencers" class="section-view-all">عرض الكل ‹</NuxtLink>
+        </h2>
+        <NuxtLink to="/influencers" class="section-view-all">عرض كل المشاهير</NuxtLink>
       </div>
 
       <div v-if="loading" class="influencers-row">
@@ -15,7 +15,7 @@
 
       <BaseErrorState
         v-else-if="error"
-        title="تعذّر تحميل المسوقين"
+        title="تعذّر تحميل المشاهير"
         :description="error"
       />
 
@@ -23,27 +23,21 @@
         <NuxtLink
           v-for="(inf, index) in influencers"
           :key="inf.public_id"
-          :to="`/${inf.username}`"
+          :to="`/${encodeURIComponent(inf.username)}`"
           class="influencer-card"
-          data-aos="fade-up"
-          :data-aos-delay="index * 80"
         >
           <!-- بادج الترتيب -->
           <div class="rank-badge">#{{ index + 1 }}</div>
 
           <!-- الصورة -->
           <div class="influencer-avatar-wrap">
-            <VAvatar size="58" class="influencer-avatar">
-              <VImg v-if="avatarSrc(inf)" :src="avatarSrc(inf)" :alt="inf.display_name" />
+            <VAvatar size="58" rounded="circle" class="influencer-avatar">
+              <VImg v-if="avatarSrc(inf)" :src="avatarSrc(inf)" alt="" eager cover>
+                <template #placeholder><VIcon icon="mdi-account-circle-outline" size="30" /></template>
+                <template #error><VIcon icon="mdi-account-circle-outline" size="30" /></template>
+              </VImg>
               <VIcon v-else size="30" class="text-slate-400">mdi-account-circle-outline</VIcon>
             </VAvatar>
-            <VIcon
-              v-if="inf.is_verified"
-              icon="mdi-check-circle"
-              size="16"
-              class="verified-icon"
-              aria-label="موثّق"
-            />
           </div>
 
           <!-- الاسم + التوثيق -->
@@ -78,8 +72,8 @@
       <BaseEmptyState
         v-else
         icon="mdi-account-star-outline"
-        title="لا يوجد مسوقون حالياً"
-        text="قريباً سينضم إلينا نخبة من المسوقين والمؤثرين."
+        title="لا يوجد مشاهير حاليًا"
+        text="ستظهر حسابات المشاهير هنا عند انضمامهم."
       />
     </div>
   </section>
@@ -96,7 +90,7 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 const assetUrl = useAssetUrl()
 
-const title = 'المسوّقون النشطون'
+const title = 'المشاهير'
 
 function avatarSrc(inf: InfluencerPublic): string {
   return assetUrl(inf.avatar) || ''
@@ -118,7 +112,7 @@ async function fetchInfluencers() {
   error.value = null
   try {
     const res = await api<InfluencerPublicIndex>('/api/v1/influencers?per_page=5&sort=followers')
-    influencers.value = res.data || []
+    influencers.value = (res.data ?? []).filter(profile => profile.username?.trim())
   } catch (e) {
     error.value = mapFetchError(e).message
   } finally {
@@ -131,14 +125,16 @@ onMounted(() => { fetchInfluencers() })
 
 <style scoped>
 .home-influencers-section {
-  padding: 1rem 0 0.35rem;
+  padding: 0;
 }
+
+.home-influencers-section .shk-page { padding-block: .4rem; }
 
 .section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1rem;
+  margin-bottom: .45rem;
 }
 
 .section-head-title {
@@ -151,7 +147,7 @@ onMounted(() => { fetchInfluencers() })
   gap: 0.3rem;
 }
 
-.fire-icon { font-size: 1.1rem; line-height: 1; }
+.fire-icon { color: var(--shk-color-warning); }
 
 .section-view-all {
   font-size: 0.84rem;
@@ -166,7 +162,7 @@ onMounted(() => { fetchInfluencers() })
 .influencers-row {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 0.75rem;
+  gap: .55rem;
 }
 
 @media (max-width: 1024px) {
@@ -184,10 +180,10 @@ onMounted(() => { fetchInfluencers() })
   flex-direction: column;
   align-items: center;
   gap: 0.3rem;
-  padding: 1.4rem 0.6rem 0.9rem;
+  padding: .65rem .4rem .55rem;
   background: var(--shk-color-surface);
   border: 1px solid var(--shk-color-border);
-  border-radius: var(--shk-radius-xl);
+  border-radius: var(--shk-radius-lg);
   box-shadow: var(--shk-shadow-xs);
   text-decoration: none;
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
@@ -202,15 +198,15 @@ onMounted(() => { fetchInfluencers() })
 /* بادج الترتيب */
 .rank-badge {
   position: absolute;
-  top: -8px;
-  inset-inline-end: -6px;
+  top: 6px;
+  inset-inline-end: 6px;
   min-width: 26px;
   height: 26px;
   padding: 0 5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--shk-gradient-gold);
+  background: var(--shk-gradient-gold-action);
   color: var(--shk-color-navy-800);
   font-size: 0.65rem;
   font-weight: 900;
@@ -228,6 +224,9 @@ onMounted(() => { fetchInfluencers() })
   border: 2.5px solid var(--shk-color-gold-400);
   background: var(--shk-color-surface-soft);
 }
+
+.influencer-avatar :deep(.v-img__error),
+.influencer-avatar :deep(.v-img__placeholder) { display: grid; place-items: center; color: var(--shk-color-ink-soft); }
 
 .verified-icon { color: var(--shk-color-verified); }
 
@@ -269,10 +268,10 @@ onMounted(() => { fetchInfluencers() })
 }
 
 .stat-sep { color: var(--shk-color-gray-400); font-size: 0.72rem; }
-.stat-icon-cart, .stat-icon-eye { color: var(--shk-color-accent); }
+.stat-icon-cart, .stat-icon-eye { color: var(--shk-color-accent-hover); }
 
 .influencer-card-skeleton {
-  height: 185px;
+  height: 130px;
   background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
@@ -282,5 +281,11 @@ onMounted(() => { fetchInfluencers() })
 @keyframes shimmer {
   0%   { background-position: 200% center; }
   100% { background-position: -200% center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .influencer-card-skeleton { animation: none; }
+  .influencer-card { transition: none; }
+  .influencer-card:hover { transform: none; }
 }
 </style>

@@ -1,9 +1,7 @@
 <template>
-  <a
-    v-if="external && target"
-    :href="target"
-    :aria-label="`${displayName} - خارجي`"
-    rel="noopener"
+  <component
+    :is="target ? (external ? 'a' : NuxtLink) : 'div'"
+    v-bind="target ? (external ? { href: target, rel: 'noopener', 'aria-label': displayName } : { to: target, 'aria-label': displayName }) : {}"
     class="banner-slide d-block position-relative"
     :style="{ height: `${height}px` }"
   >
@@ -11,29 +9,15 @@
     <div class="banner-overlay">
       <span class="banner-offer">عرض</span>
       <div class="banner-title">{{ displayName }}</div>
-      <span class="banner-cta">تسوّق الآن</span>
+      <span v-if="target" class="banner-cta">تسوّق الآن</span>
     </div>
-  </a>
-
-  <NuxtLink
-    v-else
-    :to="target ?? '/'"
-    :aria-label="displayName"
-    class="banner-slide d-block position-relative"
-    :style="{ height: `${height}px` }"
-  >
-    <BannerSlideMedia :banner="banner" :eager="eager" />
-    <div class="banner-overlay">
-      <span class="banner-offer">عرض</span>
-      <div class="banner-title">{{ displayName }}</div>
-      <span class="banner-cta">تسوّق الآن</span>
-    </div>
-  </NuxtLink>
+  </component>
 </template>
 
 <script setup lang="ts">
 import type { HomeBanner } from '~/types/home'
 import { useDirection } from '~/composables/useDirection'
+import { publicLink } from '~/utils/public-link'
 
 const props = defineProps<{
   banner: HomeBanner
@@ -42,6 +26,7 @@ const props = defineProps<{
 }>()
 
 const { language } = useDirection()
+const NuxtLink = resolveComponent('NuxtLink')
 
 const displayName = computed(() => {
   const en = props.banner.name_en?.trim()
@@ -49,15 +34,8 @@ const displayName = computed(() => {
   return language.value === 'en' && en ? en : props.banner.name_ar
 })
 
-const external = computed(() => {
-  const link = props.banner.link
-  return link !== null && link !== '' && !link.startsWith('/')
-})
-
-const target = computed(() => {
-  const link = props.banner.link
-  return link !== null && link !== '' ? link : undefined
-})
+const target = computed(() => publicLink(props.banner.link))
+const external = computed(() => Boolean(target.value && !target.value.startsWith('/')))
 </script>
 
 <style scoped>

@@ -6,22 +6,12 @@
          ══════════════════════════════════════════ -->
     <div class="top-bar">
       <VContainer fluid class="top-bar-inner px-4 px-xl-12">
-        <!-- يمين: التطبيق + المفضلة + الدعم + تتبع الطلب -->
+        <!-- الروابط العامة المتاحة -->
         <div class="top-bar-right d-none d-md-flex align-center ga-3">
-          <a href="#" class="top-bar-app">
-            <VIcon size="14" class="me-1">mdi-cellphone</VIcon>
-            تطبيق SHBKNY
-          </a>
-          <span class="top-bar-sep" />
-          <NuxtLink to="/account/profile" class="top-bar-link" :prefetch="false">
-            <VIcon size="14" class="me-1">mdi-heart-outline</VIcon>
-            المفضلة
+          <NuxtLink to="/guide" class="top-bar-app" :prefetch="false">
+            <VIcon size="14" class="me-1">mdi-book-open-outline</VIcon>
+            دليل الاستخدام
           </NuxtLink>
-          <span class="top-bar-sep" />
-          <a href="#" class="top-bar-link">
-            <VIcon size="14" class="me-1">mdi-headset</VIcon>
-            الدعم
-          </a>
           <span class="top-bar-sep" />
           <NuxtLink to="/account/orders" class="top-bar-link" :prefetch="false">
             <VIcon size="14" class="me-1">mdi-truck-fast-outline</VIcon>
@@ -37,11 +27,10 @@
             <VIcon size="12" class="ms-1">mdi-chevron-down</VIcon>
           </button>
           <span class="top-bar-sep d-none d-md-inline-block" />
-          <button class="top-bar-link d-none d-md-inline-flex">
+          <span class="top-bar-link top-bar-currency d-none d-md-inline-flex" aria-label="الدينار الكويتي">
             <VIcon size="14" class="me-1">mdi-cash-multiple</VIcon>
             د.ك KD
-            <VIcon size="12" class="ms-1">mdi-chevron-down</VIcon>
-          </button>
+          </span>
         </div>
       </VContainer>
     </div>
@@ -55,15 +44,10 @@
         <!-- أيقونات + المصادقة (الطرف الأيمن) -->
         <div class="header-actions d-flex align-center ga-1">
 
-          <div class="header-icons d-none d-md-flex align-center">
-            <VBtn icon variant="text" class="text-white header-icon-btn" aria-label="الإشعارات" title="الإشعارات" @click="router.push('/account/notifications')">
+          <div class="header-icons d-flex align-center">
+            <VBtn icon variant="text" class="text-white header-icon-btn d-none d-md-inline-flex" aria-label="الإشعارات" title="الإشعارات" @click="router.push('/account/notifications')">
               <VBadge :content="notifCount" :model-value="notifCount > 0" color="error">
                 <VIcon icon="mdi-bell-outline" />
-              </VBadge>
-            </VBtn>
-            <VBtn icon variant="text" class="text-white header-icon-btn" aria-label="المفضلة" title="المفضلة">
-              <VBadge :content="favCount" :model-value="favCount > 0">
-                <VIcon icon="mdi-heart-outline" />
               </VBadge>
             </VBtn>
             <VBtn icon variant="text" class="text-white header-icon-btn" aria-label="السلة" title="السلة" @click="openCart">
@@ -175,17 +159,13 @@
                 </VMenu>
               </template>
               <template v-else>
-                <NuxtLink to="/login" :prefetch="false" class="d-none d-sm-block">
-                  <button class="btn-login">
-                    <VIcon size="18" class="me-1">mdi-account-circle-outline</VIcon>
-                    تسجيل الدخول
-                  </button>
+                <NuxtLink to="/login" :prefetch="false" class="btn-login d-none d-sm-inline-flex">
+                  <VIcon size="18" class="me-1">mdi-account-circle-outline</VIcon>
+                  تسجيل الدخول
                 </NuxtLink>
-                <NuxtLink to="/register" :prefetch="false">
-                  <button class="btn-register">
-                    <VIcon size="16" class="me-1">mdi-account-plus-outline</VIcon>
-                    إنشاء حساب
-                  </button>
+                <NuxtLink to="/register" :prefetch="false" class="btn-register">
+                  <VIcon size="16" class="me-1">mdi-account-plus-outline</VIcon>
+                  إنشاء حساب
                 </NuxtLink>
               </template>
               <template #fallback>
@@ -197,33 +177,29 @@
           </div>
         </div>
 
-        <VSpacer class="d-none d-md-flex" />
-
         <!-- حقل البحث (في المنتصف) -->
-        <div class="main-search d-none d-md-flex align-center justify-center">
-          <div class="search-wrap">
+        <div class="main-search">
+          <form class="search-wrap" role="search" @submit.prevent="submitSearch">
             <input
               v-model="query"
               class="search-input"
-              placeholder="ابحث عن منتج أو متجر أو ممسوق أو خدمة ..."
-              dir="rtl"
-              @keyup.enter="submitSearch"
+              type="search"
+              aria-label="ابحث عن منتج أو متجر أو مشهور أو خدمة"
+              placeholder="ابحث عن منتج أو متجر أو مشهور أو خدمة…"
+              dir="auto"
             />
-            <VIcon class="search-icon-start">mdi-magnify</VIcon>
-            <button class="search-camera-btn" aria-label="بحث بالصورة">
-              <VIcon size="20">mdi-camera-outline</VIcon>
+            <button type="submit" class="search-submit" aria-label="بحث">
+              <VIcon size="22">mdi-magnify</VIcon>
             </button>
-          </div>
+          </form>
         </div>
 
-        <VSpacer class="d-none d-md-flex" />
-
         <!-- الشعار (في أقصى اليسار) — من هوية المنصة عبر الإعدادات العامة -->
-        <NuxtLink to="/" :prefetch="false" class="app-brand" aria-label="شبكني — الرئيسية">
-          <img :src="logoSrc" alt="SHBKNY" class="brand-mark" width="52" height="38" />
+        <NuxtLink to="/" :prefetch="false" class="app-brand" dir="ltr" aria-label="شبكني — الرئيسية">
+          <img :src="logoSrc" alt="" class="brand-mark" width="52" height="38" />
           <span class="brand-lockup">
             <span class="brand-latin">SHBKNY</span>
-            <span class="brand-ar">منصة المتاجر والمسوقين والخدمات</span>
+            <span class="brand-ar" dir="rtl">منصة المتاجر والمشاهير والخدمات</span>
           </span>
         </NuxtLink>
       </VContainer>
@@ -282,9 +258,9 @@
         <div class="nav-actions d-flex align-center ga-2 ms-3">
           <NuxtLink to="/account/influencer" :prefetch="false" class="btn-join-influencer">
             <VIcon size="16" class="me-1">mdi-bullhorn-outline</VIcon>
-            انضم كمسوّق
+            انضم إلى المشاهير
           </NuxtLink>
-          <NuxtLink to="/stores/create" :prefetch="false" class="btn-create-store">
+          <NuxtLink to="/store/create" :prefetch="false" class="btn-create-store">
             <VIcon size="16" class="me-1">mdi-store-plus-outline</VIcon>
             أنشئ متجرك
           </NuxtLink>
@@ -301,7 +277,7 @@
         <BaseTextField
           ref="drawerSearch"
           v-model="query"
-          label="ابحث عن منتج أو متجر…"
+          label="ابحث عن منتج أو متجر أو مشهور أو خدمة…"
           variant="solo"
           density="compact"
           hide-details
@@ -409,7 +385,6 @@ const logoSrc = computed(
 
 const drawer = ref(false)
 const query = ref('')
-const favCount = ref(0)
 const notifCount = ref(0)
 
 async function refreshNotifCount() {
@@ -482,7 +457,7 @@ const roleLabel = computed(() => {
 const navItems = [
   { label: 'الرئيسية', to: '/', icon: 'mdi-home-variant-outline' },
   { label: 'المتاجر', to: '/stores', icon: 'mdi-storefront-outline' },
-  { label: 'المسوقون', to: '/influencers', icon: 'mdi-account-group-outline' },
+  { label: 'المشاهير', to: '/influencers', icon: 'mdi-account-group-outline' },
   { label: 'العروض', to: '/offers', icon: 'mdi-tag-outline' },
   { label: 'الخدمات', to: '/services', icon: 'mdi-layers-outline' },
 ]
@@ -548,7 +523,7 @@ function openCart(): void {
     cartStore.openDrawer()
     return
   }
-  router.push({ path: '/login', query: { redirect: route.fullPath } })
+  router.push('/cart')
 }
 
 async function logout() {
@@ -629,10 +604,12 @@ function onQueryChange(value: string | number | null | undefined) {
   color: var(--shk-color-gold-200);
 }
 
+.top-bar-currency { cursor: default; }
+
 .top-bar-app {
   display: inline-flex;
   align-items: center;
-  background: var(--shk-gradient-gold);
+  background: var(--shk-gradient-gold-action);
   color: var(--shk-color-navy-800);
   font-size: 0.72rem;
   font-weight: 800;
@@ -667,13 +644,15 @@ function onQueryChange(value: string | number | null | undefined) {
 }
 
 .main-header-inner {
-  height: var(--shk-header-height);
-  display: flex;
+  min-height: var(--shk-header-height);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.75rem;
+  gap: clamp(.65rem, 2vw, 1.75rem);
+  padding-block: .45rem;
 }
 
-/* Brand (يمين الهيدر الرئيسي) */
+/* يحافظ الشعار الأفقي على ترتيب الرمز والاسم في الاتجاهين. */
 .app-brand {
   display: inline-flex;
   align-items: center;
@@ -702,10 +681,10 @@ function onQueryChange(value: string | number | null | undefined) {
 }
 
 .brand-latin {
-  font-family: var(--shk-font-family-brand);
+  font-family: var(--shk-font-family-latin);
   font-size: 1.45rem;
-  font-weight: 900;
-  letter-spacing: 0.06em;
+  font-weight: var(--shk-font-weight-bold);
+  letter-spacing: 0.02em;
   color: #fff;
   line-height: 1;
 }
@@ -714,7 +693,7 @@ function onQueryChange(value: string | number | null | undefined) {
   font-size: 0.63rem;
   font-weight: 500;
   color: var(--shk-color-gold-200);
-  letter-spacing: 0.01em;
+  text-align: left;
   opacity: 0.95;
   margin-top: 2px;
 }
@@ -728,9 +707,8 @@ function onQueryChange(value: string | number | null | undefined) {
 
 /* ─── Search ─── */
 .main-search {
-  flex: 1 1 auto;
-  max-width: 460px;
-  margin-inline: 1.25rem;
+  width: min(100%, 30rem);
+  justify-self: center;
 }
 
 .search-wrap {
@@ -749,15 +727,9 @@ function onQueryChange(value: string | number | null | undefined) {
   box-shadow: 0 4px 22px rgba(223, 170, 89, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-.search-icon-end {
-  color: var(--shk-color-navy-800) !important;
-  margin-inline-end: 14px;
-  flex-shrink: 0;
-  font-size: 21px !important;
-}
-
 .search-input {
   flex: 1 1 auto;
+  min-width: 0;
   border: none;
   outline: none;
   padding: 0 0.75rem;
@@ -767,32 +739,30 @@ function onQueryChange(value: string | number | null | undefined) {
   color: #111;
   background: transparent;
   font-family: inherit;
-  text-align: right;
+  text-align: start;
 }
 
 .search-input::placeholder {
-  color: #9a9a9a;
+  color: var(--shk-color-ink-soft);
   font-weight: 400;
 }
 
-.search-camera-btn {
+.search-submit {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
-  background: #f3f3f3;
+  background: var(--shk-color-surface);
   border: none;
-  border-inline-end: 1px solid #e6e6e6;
   cursor: pointer;
-  color: #616161;
+  color: var(--shk-color-navy-800);
   flex-shrink: 0;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.search-camera-btn:hover {
-  background: var(--shk-color-accent);
-  color: #fff;
+.search-submit:hover {
+  background: var(--shk-color-accent-soft);
 }
 
 /* ─── Header Icons ─── */
@@ -821,7 +791,7 @@ function onQueryChange(value: string | number | null | undefined) {
   height: 38px;
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: var(--shk-radius-full);
+  border-radius: var(--shk-radius-md);
   color: #fff;
   font-size: 0.82rem;
   font-weight: 600;
@@ -841,22 +811,21 @@ function onQueryChange(value: string | number | null | undefined) {
   align-items: center;
   padding: 0 1.05rem;
   height: 38px;
-  background: var(--shk-gradient-gold);
+  background: var(--shk-gradient-gold-action);
   border: none;
-  border-radius: var(--shk-radius-full);
+  border-radius: var(--shk-radius-md);
   color: var(--shk-color-navy-800);
   font-size: 0.82rem;
   font-weight: 800;
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 3px 12px rgba(223, 170, 89, 0.45);
+  box-shadow: var(--shk-shadow-sm);
   transition: box-shadow 0.2s ease, transform 0.15s ease;
 }
 
 .btn-register:hover {
-  box-shadow: var(--shk-shadow-accent-strong);
-  transform: translateY(-1px);
+  box-shadow: var(--shk-shadow-md);
 }
 
 /* ─── Account chip ─── */
@@ -911,6 +880,24 @@ function onQueryChange(value: string | number | null | undefined) {
   gap: 0;
 }
 
+@media (max-width: 959px) {
+  .main-header { position: static; }
+  .main-header-inner { grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .7rem; }
+  .app-brand { grid-row: 1; grid-column: 2; }
+  .brand-mark { height: 29px; }
+  .brand-latin { font-size: 1.1rem; }
+  .brand-ar { display: none; }
+  .header-actions { grid-row: 1; grid-column: 1; }
+  .main-search { grid-column: 1 / -1; width: 100%; }
+  .nav-bar { top: 0; }
+  .nav-links, .influencer-quicklinks { display: none !important; }
+  .nav-menu-btn, .btn-join-influencer, .btn-create-store { min-height: 40px; }
+}
+
+@media (max-width: 359px) {
+  .btn-join-influencer, .btn-create-store { padding-inline: .45rem; }
+}
+
 /* Nav links */
 .nav-links {
   display: flex;
@@ -922,13 +909,13 @@ function onQueryChange(value: string | number | null | undefined) {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 0.35rem 0.95rem;
+  padding: .35rem clamp(.45rem, 1vw, .95rem);
   color: rgba(255, 255, 255, 0.86);
   font-size: 0.88rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  border-radius: var(--shk-radius-full);
+  border-radius: var(--shk-radius-md);
   transition: color 0.2s ease, background 0.2s ease;
 }
 
@@ -937,15 +924,11 @@ function onQueryChange(value: string | number | null | undefined) {
   background: rgba(255, 255, 255, 0.08);
 }
 
-.nav-link-active {
-  background: var(--shk-gradient-gold);
+.nav-link-active,
+.nav-link-active:hover {
+  background: var(--shk-gradient-gold-action);
   color: var(--shk-color-navy-800) !important;
   font-weight: 700;
-}
-
-.nav-link-active:hover {
-  background: var(--shk-gradient-gold);
-  color: var(--shk-color-navy-800) !important;
 }
 
 /* Nav action buttons (يسار شريط التنقل) */
@@ -982,7 +965,7 @@ function onQueryChange(value: string | number | null | undefined) {
   height: 34px;
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.34);
-  border-radius: var(--shk-radius-full);
+  border-radius: var(--shk-radius-md);
   color: rgba(255, 255, 255, 0.92);
   font-size: 0.8rem;
   font-weight: 600;
@@ -1002,21 +985,20 @@ function onQueryChange(value: string | number | null | undefined) {
   align-items: center;
   padding: 0 1.1rem;
   height: 34px;
-  background: var(--shk-gradient-gold);
+  background: var(--shk-gradient-gold-action);
   border: none;
-  border-radius: var(--shk-radius-full);
+  border-radius: var(--shk-radius-md);
   color: var(--shk-color-navy-800);
   font-size: 0.8rem;
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 3px 10px rgba(223, 170, 89, 0.4);
+  box-shadow: var(--shk-shadow-sm);
   transition: box-shadow 0.2s ease, transform 0.15s ease;
 }
 
 .btn-create-store:hover {
-  box-shadow: var(--shk-shadow-accent-strong);
-  transform: translateY(-1px);
+  box-shadow: var(--shk-shadow-md);
 }
 
 /* ═══════════════════════════════════════════════

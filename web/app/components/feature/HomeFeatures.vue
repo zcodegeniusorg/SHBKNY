@@ -56,17 +56,18 @@ const displayFeatures = computed(() =>
 <style scoped>
 /* ═══ شريط المزايا ═══ */
 .home-features-section {
-  padding: 0.9rem 0;
-  background: var(--shk-color-surface);
-  border-top: 1px solid var(--shk-color-border);
-  border-bottom: 1px solid var(--shk-color-border);
+  padding: 0;
 }
+
+.home-features-section .shk-page { padding-block: .45rem; }
 
 .features-row {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
   gap: 0;
+  background: var(--shk-color-surface-cream);
+  border-radius: var(--shk-radius-full);
 }
 
 .feature-item {
@@ -94,9 +95,8 @@ const displayFeatures = computed(() =>
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--shk-color-surface-cream);
   border-radius: var(--shk-radius-lg);
-  color: var(--shk-color-accent);
+  color: var(--shk-color-accent-hover);
 }
 
 .feature-info {
@@ -124,6 +124,7 @@ const displayFeatures = computed(() =>
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 0.5rem;
+    border-radius: var(--shk-radius-lg);
   }
   .feature-item + .feature-item::before { display: none; }
 }

@@ -152,20 +152,20 @@ describe('home page (SSR smoke)', () => {
     })
 
     /* الترتيب الحالي في `pages/index.vue`:
-       الهيرو ← التصنيفات ← بطاقتا الدعوة ← المسوّقون ← المتاجر ← عروض اليوم ← الأكثر مبيعًا
-       ← البانر العريض ← مختارات لك ← المزايا ← بانر عروض اليوم. */
+       الهيرو ← التصنيفات ← بطاقتا الدعوة ← المشاهير ← المتاجر ← المزايا ← بانر عروض اليوم
+       ← أقسام المنتجات والحملات والبانر العريض. */
     const order = [
       'home-hero',
       'home-cat-strip',
       'cta-grid',
       'influencers-row',
       'stores-row',
+      'features-row',
+      'deals-banner',
       'سماعة',
       'best-list',
       'home-wide-banner',
       'مختارة',
-      'features-row',
-      'deals-banner',
     ]
 
     let cursor = -1

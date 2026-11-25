@@ -39,8 +39,8 @@ describe('HomeCategoryStrip', () => {
 
     const cards = wrapper.findAll('a.home-cat-item:not(.home-cat-item--all) .home-cat-card')
     expect(cards[0]!.findComponent({ name: 'VImg' }).props('src')).toBe('https://example.test/category.png')
-    expect(cards[0]!.findComponent({ name: 'VImg' }).props('alt')).toBe(categories[0]!.name)
-    expect(cards[0]!.findComponent({ name: 'VIcon' }).exists()).toBe(false)
+    expect(cards[0]!.findComponent({ name: 'VImg' }).props('alt')).toBe('')
+    expect(cards[0]!.findComponent({ name: 'VIcon' }).props('icon')).toBe('mdi-laptop')
     expect(cards[1]!.findComponent({ name: 'VImg' }).exists()).toBe(false)
     expect(cards[1]!.findComponent({ name: 'VIcon' }).props('icon')).toBe('mdi-shape-outline')
     wrapper.unmount()

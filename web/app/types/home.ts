@@ -56,6 +56,7 @@ export interface HomeStoreRef {
   cover_path: string | null
   logo_url: string | null
   cover_url: string | null
+  is_verified?: boolean
 }
 
 export interface HomeCategoryRef {
@@ -136,16 +137,6 @@ export interface HomeFeature {
   icon: string
   title: string
   text?: string
-}
-
-/** بانر جانبي في الـHero: إمّا صورة بانر من API أو بطاقة ترويجية ثابتة. */
-export interface HomeHeroTile {
-  key: string
-  title: string
-  text?: string
-  icon: string
-  link?: string | null
-  image?: string | null
 }
 
 export interface HomeEnvelope {

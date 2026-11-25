@@ -13,16 +13,18 @@
     <!-- التصنيفات الديناميكية من /api/v1/home (تُدار من لوحة التحكم) -->
     <template v-if="categories.length">
       <NuxtLink
-        v-for="(item, index) in displayCategories"
+        v-for="item in displayCategories"
         :key="item.id"
-        :to="`/categories/${item.slug}`"
+        :to="`/categories/${encodeURIComponent(item.slug)}`"
         class="text-decoration-none home-cat-item"
-        :data-aos-delay="index * 40"
       >
         <div class="home-cat-card">
           <div class="home-cat-icon">
-            <VImg v-if="item.image_url" :src="assetUrl(item.image_url)" :alt="item.name" cover width="30" height="30" />
-            <VIcon v-else :icon="item.icon ?? 'mdi-shape-outline'" size="22" />
+            <VImg v-if="item.image_url" :src="assetUrl(item.image_url)" alt="" cover eager width="30" height="30" class="category-image">
+              <template #placeholder><VIcon :icon="categoryIcon(item.icon)" size="24" /></template>
+              <template #error><VIcon :icon="categoryIcon(item.icon)" size="24" /></template>
+            </VImg>
+            <VIcon v-else :icon="categoryIcon(item.icon)" size="24" />
           </div>
           <div class="home-cat-name">{{ item.name }}</div>
         </div>
@@ -53,6 +55,10 @@ const props = withDefaults(
 
 /** عدد ثابت يحاكي شريط الموك-أب (9 تصنيفات + «كل الأقسام»). */
 const displayCategories = computed(() => props.categories.slice(0, props.limit))
+
+function categoryIcon(value?: string | null) {
+  return value?.startsWith('mdi-') ? value : 'mdi-shape-outline'
+}
 </script>
 
 <style scoped>
@@ -60,18 +66,16 @@ const displayCategories = computed(() => props.categories.slice(0, props.limit))
 .home-cat-strip {
   display: flex;
   align-items: stretch;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 0.5rem;
   padding-block: 0.6rem;
   overflow-x: auto;
-  scrollbar-width: none;
+  scroll-snap-type: x proximity;
 }
 
-.home-cat-strip::-webkit-scrollbar { display: none; }
-
 .home-cat-item {
-  flex: 0 0 auto;
-  width: 88px;
+  flex: 1 0 88px;
+  scroll-snap-align: start;
 }
 
 .home-cat-card {
@@ -80,11 +84,11 @@ const displayCategories = computed(() => props.categories.slice(0, props.limit))
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
-  height: 76px;
+  min-height: 68px;
   padding: 0.5rem 0.3rem;
-  background: var(--shk-color-surface);
+  background: var(--shk-color-surface-soft);
   border: 1px solid var(--shk-color-border);
-  border-radius: var(--shk-radius-xl);
+  border-radius: var(--shk-radius-md);
   box-shadow: var(--shk-shadow-xs);
   text-align: center;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -99,7 +103,7 @@ const displayCategories = computed(() => props.categories.slice(0, props.limit))
 
 /* بطاقة «كل الأقسام» الذهبية */
 .home-cat-card--all {
-  background: var(--shk-gradient-gold);
+  background: var(--shk-gradient-gold-action);
   border-color: var(--shk-color-gold-400);
   box-shadow: var(--shk-shadow-accent);
 }
@@ -118,6 +122,9 @@ const displayCategories = computed(() => props.categories.slice(0, props.limit))
   color: var(--shk-color-accent);
   transition: transform 0.2s ease;
 }
+
+.category-image :deep(.v-img__placeholder),
+.category-image :deep(.v-img__error) { display: grid; place-items: center; }
 
 .home-cat-card:hover .home-cat-icon { transform: scale(1.1); }
 
@@ -140,11 +147,11 @@ const displayCategories = computed(() => props.categories.slice(0, props.limit))
 }
 
 @media (max-width: 959px) {
-  .home-cat-item { width: 76px; }
+  .home-cat-item { flex: 0 0 80px; }
 }
 
 @media (max-width: 599px) {
-  .home-cat-item { width: 68px; }
+  .home-cat-item { flex-basis: 76px; }
   .home-cat-card { height: 68px; }
 }
 </style>
