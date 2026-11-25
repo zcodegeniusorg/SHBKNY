@@ -1,0 +1,1 @@
+import{o as e}from"./dH40ioFl.js";import{t}from"./D7LBvXwq.js";function n(){let n=e().public.apiBase;return e=>t(e,n)}export{n as t};

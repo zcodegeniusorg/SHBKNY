@@ -1,0 +1,1 @@
+import"./sY4JoovL.js";var e=globalThis.setInterval;export{e as t};

@@ -1,0 +1,1 @@
+var e={size:`المقاس`,color:`اللون`,volume:`الحجم`,storage:`السعة`};function t(t){return e[t]??t}export{t};

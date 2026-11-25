@@ -1,0 +1,1 @@
+import{a as e,t}from"./WZaRIrDW.js";import{t as n}from"./Hkw8rP9D.js";function r(n,r){return(n instanceof t?n:e(n)).details[r]??[]}function i(){let t=n();return{store:t,profile:t.profile,addresses:t.addresses,fieldErrors:r,toError:e}}export{i as t};

@@ -1,0 +1,5 @@
+//#region app/components/feature/HomeBrandsRow.vue?vue&type=style&index=0&scoped=2e75d2eb&inline&used&lang.css
+var HomeBrandsRow_vue_vue_type_style_index_0_scoped_2e75d2eb_inline_used_lang_default = ".brand-link[data-v-2e75d2eb]{height:100%;text-decoration:none;display:block}.brand-chip[data-v-2e75d2eb]{align-items:center;gap:var(--shk-space-xs);padding:var(--shk-space-xs) var(--shk-space-sm);box-shadow:var(--shk-shadow-sm);transition:box-shadow var(--shk-duration-base) ease,transform var(--shk-duration-base) var(--shk-ease-spring);border:1px solid #00243c14;display:flex}.brand-chip[data-v-2e75d2eb]:hover{box-shadow:var(--shk-shadow-md);transform:translateY(-2px)}.brand-fallback[data-v-2e75d2eb]{border-radius:var(--shk-radius-md);background:var(--shk-color-surface-soft);width:38px;height:38px;color:var(--shk-color-ink-soft);justify-content:center;align-items:center;display:inline-flex}.brand-name[data-v-2e75d2eb]{color:var(--shk-color-ink);white-space:nowrap;font-size:.82rem;font-weight:600}";
+
+export { HomeBrandsRow_vue_vue_type_style_index_0_scoped_2e75d2eb_inline_used_lang_default as H };
+//# sourceMappingURL=index-2-styles-20.mjs-BuoOkEti.mjs.map

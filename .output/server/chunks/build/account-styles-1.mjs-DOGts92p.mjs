@@ -1,0 +1,5 @@
+//#region app/components/account/AccountNav.vue?vue&type=style&index=0&scoped=296d89ad&inline&used&lang.css
+var AccountNav_vue_vue_type_style_index_0_scoped_296d89ad_inline_used_lang_default = ".account-nav-link[data-v-296d89ad]{border-radius:var(--shk-radius-md);color:var(--shk-color-ink);font-weight:var(--shk-font-weight-medium);transition:background-color var(--shk-duration-base) ease,color var(--shk-duration-base) ease;align-items:center;padding:.625rem .875rem;text-decoration:none;display:flex}.account-nav-link-active[data-v-296d89ad],.account-nav-link[data-v-296d89ad]:hover{background-color:var(--shk-color-accent-soft);color:var(--shk-color-accent)}.account-nav-admin[data-v-296d89ad],.account-nav-link-active[data-v-296d89ad]{font-weight:var(--shk-font-weight-bold)}.account-nav-admin[data-v-296d89ad]{color:var(--shk-color-accent);border:1px solid var(--shk-color-accent-soft);background-color:color-mix(in srgb,var(--shk-color-accent) 8%,transparent)}";
+
+export { AccountNav_vue_vue_type_style_index_0_scoped_296d89ad_inline_used_lang_default as A };
+//# sourceMappingURL=account-styles-1.mjs-DOGts92p.mjs.map

@@ -1,0 +1,5 @@
+//#region app/components/feature/BannerSlide.vue?vue&type=style&index=0&scoped=664c30c6&inline&used&lang.css
+var BannerSlide_vue_vue_type_style_index_0_scoped_664c30c6_inline_used_lang_default = ".banner-slide[data-v-664c30c6]{background:#f7f9fa;text-decoration:none;overflow:hidden}.banner-offer[data-v-664c30c6]{background:var(--shk-joy-yellow,#ffc23d);color:#00243c;border-radius:999px;flex-shrink:0;padding:3px 9px;font-size:12px;font-weight:700}.banner-overlay[data-v-664c30c6]{inset-inline:0;z-index:2;background:#00243cc7;align-items:center;gap:12px;padding:10px 12px;display:flex;position:absolute;bottom:0}.banner-title[data-v-664c30c6]{color:#fff;white-space:nowrap;text-overflow:ellipsis;flex:1;font-size:16px;font-weight:700;overflow:hidden}.banner-cta[data-v-664c30c6]{color:#007f91;white-space:nowrap;background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}";
+
+export { BannerSlide_vue_vue_type_style_index_0_scoped_664c30c6_inline_used_lang_default as B };
+//# sourceMappingURL=index-2-styles-16.mjs-DP8U0Srz.mjs.map

@@ -1,0 +1,1 @@
+import{g as e}from"./dH40ioFl.js";import{c as t,u as n}from"./sY4JoovL.js";import{p as r}from"#entry";import{r as i}from"./D9SnSWyl.js";var a=t(async t=>{let a,o,s=r();if(!s.isAuthenticated)return n({path:`/login`,query:{redirect:t.fullPath}});let c=s.user;if(c||=([a,o]=e(()=>s.fetchMe()),a=await a,o(),a),!c||!i(c.role))return n(`/`)},1);export{a as default};

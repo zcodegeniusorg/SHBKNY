@@ -1,0 +1,1 @@
+.shk-skeleton[data-v-598b4c47] .v-skeleton-loader__bone{background:#f7f9fa;position:relative;overflow:hidden}.shk-skeleton[data-v-598b4c47] .v-skeleton-loader__bone:after{content:"";background:#eef2f5;animation:1.2s linear infinite skeleton-sweep-598b4c47;position:absolute;inset:0;transform:translate(-100%)}@keyframes skeleton-sweep-598b4c47{to{transform:translate(100%)}}

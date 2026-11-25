@@ -1,0 +1,1 @@
+import{k as e,mt as t,qt as n,v as r,xt as i}from"./Car86Ubo.js";import{n as a,t as o}from"#entry";var s=e({__name:`rtl`,setup(e){return o().setLanguage(`ar`),(e,o)=>{let s=a;return t(),r(s,{name:`default`},{default:n(()=>[i(e.$slots,`default`)]),_:3})}}});export{s as default};

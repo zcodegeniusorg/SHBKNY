@@ -1,0 +1,1 @@
+import{_ as e,h as t}from"./DwHZyy4e.js";import{wn as n}from"./Car86Ubo.js";var r=[null,`default`,`comfortable`,`compact`],i=e({density:{type:String,default:`default`,validator:e=>r.includes(e)}},`density`);function a(e,r=t()){return{densityClasses:n(()=>`${r}--density-${e.density}`)}}export{a as n,i as t};

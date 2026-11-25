@@ -1,0 +1,1 @@
+var e={KWD:`د.ك`,SAR:`ر.س`,USD:`$`},t={KWD:3,SAR:2,USD:2};function n(t){return e[t]??t}function r(e){return t[e]??3}function i(e,t){let n=Number(e);return Number.isNaN(n)?String(e):new Intl.NumberFormat(`ar-KW`,{numberingSystem:`latn`,minimumFractionDigits:r(t),maximumFractionDigits:r(t)}).format(n)}function a(e,t){return`${i(e,t)} ${n(t)}`}export{i as n,a as t};

@@ -1,0 +1,1 @@
+import{a as e,t}from"./WZaRIrDW.js";import{p as n}from"#entry";function r(n,r){return(n instanceof t?n:e(n)).details[r]??[]}function i(){let t=n();return{store:t,user:t.user,token:t.token,isAuthenticated:t.isAuthenticated,pendingPurpose:t.pendingPurpose,pendingContact:t.pendingContact,fieldErrors:r,toError:e}}export{i as t};

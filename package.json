@@ -1,0 +1,10 @@
+{
+  "name": "shbkny-web",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "build": "echo 'prebuilt by GitHub Actions - nothing to build'",
+    "start": "node .output/server/index.mjs"
+  }
+}

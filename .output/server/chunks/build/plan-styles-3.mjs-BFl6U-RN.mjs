@@ -1,0 +1,5 @@
+//#region app/components/dev/DevPlanItemRow.vue?vue&type=style&index=0&scoped=b526c784&inline&used&lang.css
+var DevPlanItemRow_vue_vue_type_style_index_0_scoped_b526c784_inline_used_lang_default = ".dev-plan-item[data-v-b526c784]{padding:var(--shk-space-2) 0}.dev-plan-item+.dev-plan-item[data-v-b526c784]{border-top:1px solid var(--shk-color-slate-100)}.dev-plan-item.is-done .dev-plan-item-title[data-v-b526c784]{color:#0000008c}.dev-plan-item.is-readonly[data-v-b526c784]{opacity:.85}.dev-plan-item-code[data-v-b526c784]{font-size:var(--shk-font-size-xs);color:var(--shk-color-slate-400);font-weight:700}.dev-plan-item-title[data-v-b526c784]{font-size:var(--shk-font-size-sm);word-break:break-word;margin:0;line-height:1.7}.dev-plan-item-issues[data-v-b526c784]{margin:0;padding:0;list-style:none}.min-width-0[data-v-b526c784]{min-width:0}";
+
+export { DevPlanItemRow_vue_vue_type_style_index_0_scoped_b526c784_inline_used_lang_default as D };
+//# sourceMappingURL=plan-styles-3.mjs-BFl6U-RN.mjs.map

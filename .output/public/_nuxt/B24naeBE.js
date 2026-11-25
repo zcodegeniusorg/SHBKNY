@@ -1,0 +1,1 @@
+function e(e,t={}){return new Intl.NumberFormat(`ar-KW`,{...t,numberingSystem:`latn`}).format(e)}export{e as t};

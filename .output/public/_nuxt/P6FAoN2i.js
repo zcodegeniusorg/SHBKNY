@@ -1,0 +1,1 @@
+import{c as e,u as t}from"./sY4JoovL.js";import{p as n}from"#entry";var r=e(()=>{if(n().isAuthenticated)return t(`/`)});export{r as default};

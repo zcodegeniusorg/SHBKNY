@@ -1,0 +1,5 @@
+//#region app/components/feature/BannerSlider.vue?vue&type=style&index=0&scoped=2c28ebae&inline&used&lang.css
+var BannerSlider_vue_vue_type_style_index_0_scoped_2c28ebae_inline_used_lang_default = ".shk-banner-slider[data-v-2c28ebae]{margin-block:16px 8px}.shk-banner-slider--contained[data-v-2c28ebae]{width:100%;margin:0}.shk-banner-slider--contained .rounded-xl[data-v-2c28ebae]{border-radius:14px!important}.banner-dots[data-v-2c28ebae]{justify-content:center;align-items:center;gap:6px;height:24px;display:flex}.banner-dot[data-v-2c28ebae]{background:#d8e0e5;border:0;border-radius:999px;width:6px;height:6px;padding:0;position:relative}.banner-dot[data-v-2c28ebae]:after{content:\"\";width:24px;height:24px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}.banner-dot--active[data-v-2c28ebae]{background:#007f91;width:16px}";
+
+export { BannerSlider_vue_vue_type_style_index_0_scoped_2c28ebae_inline_used_lang_default as B };
+//# sourceMappingURL=index-2-styles-18.mjs-u0jmz4WA.mjs.map
