@@ -48,6 +48,9 @@ class ProductResource extends JsonResource
             'shipping_info' => $this->shipping_info,
             'seo' => $this->seo,
             'status' => $this->status->value,
+            'admin_hidden' => $this->admin_hidden_at !== null,
+            'admin_hidden_reason' => $this->admin_hidden_reason,
+            'deleted_at' => $this->deleted_at?->toIso8601String(),
             // متوسط التقييم وعدد التقييمات (يُحسبان عبر withAvg/withCount في
             // الاستعلامات العامة؛ يعودان null/غير محسوبين في مسارات لا تحتاجهما).
             'rating' => isset($this->resource->rating)
