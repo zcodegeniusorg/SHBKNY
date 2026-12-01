@@ -134,6 +134,11 @@
                     تفعيل
                   </VBtn>
 
+                  <VBtn v-if="store.status === 'pending' && canManage" color="error" variant="tonal" size="small" @click="askStore(store, 'reject')">رفض</VBtn>
+                  <VBtn v-if="canManage" variant="tonal" size="small" prepend-icon="mdi-pencil-outline" @click="openEdit(store)">تعديل</VBtn>
+                  <VBtn v-if="canManage" variant="tonal" size="small" prepend-icon="mdi-account-switch-outline" @click="askStore(store, 'owner')">نقل الملكية</VBtn>
+                  <VBtn v-if="canManage" variant="tonal" size="small" color="error" prepend-icon="mdi-delete-outline" @click="askStore(store, 'delete')">حذف</VBtn>
+
                   <VBtn
                     v-if="canManage"
                     variant="tonal"
@@ -170,6 +175,44 @@
           @update:model-value="load"
         />
       </div>
+
+      <AdminConfirmDialog
+        v-model="sdlg.open"
+        :title="sdlg.title"
+        :text="sdlg.text"
+        :field="sdlg.field"
+        :color="sdlg.color"
+        :confirm-label="sdlg.label"
+        :loading="sdlg.loading"
+        :error="sdlg.error"
+        @confirm="runStoreAction"
+      />
+
+      <!-- ─── مودال تعديل بيانات المتجر ─── -->
+      <VDialog v-model="editDialog" max-width="720">
+        <VCard class="pa-6">
+          <div class="text-h6 font-weight-bold mb-4">تعديل بيانات «{{ editTarget?.name }}»</div>
+          <VRow dense>
+            <VCol cols="12" md="6"><VTextField v-model="edit.name" label="اسم المتجر" variant="outlined" hide-details="auto" /></VCol>
+            <VCol cols="12" md="6"><VTextField v-model="edit.slug" label="الرابط (slug)" dir="ltr" variant="outlined" hide-details="auto" /></VCol>
+            <VCol cols="12"><VTextarea v-model="edit.description" label="الوصف" rows="2" variant="outlined" hide-details="auto" /></VCol>
+            <VCol cols="12" md="6"><VTextField v-model="edit.contact_email" label="بريد التواصل" dir="ltr" variant="outlined" hide-details="auto" /></VCol>
+            <VCol cols="12" md="6"><VTextField v-model="edit.contact_phone" label="هاتف التواصل" dir="ltr" variant="outlined" hide-details="auto" /></VCol>
+            <VCol cols="12" md="6"><VTextField v-model="edit.whatsapp" label="واتساب" dir="ltr" variant="outlined" hide-details="auto" /></VCol>
+            <VCol cols="6" md="3"><VTextField v-model="edit.country" label="الدولة" variant="outlined" hide-details="auto" /></VCol>
+            <VCol cols="6" md="3"><VTextField v-model="edit.region" label="المنطقة" variant="outlined" hide-details="auto" /></VCol>
+            <VCol cols="12" md="6"><VTextarea v-model="edit.shipping_policy" label="سياسة الشحن" rows="2" variant="outlined" hide-details="auto" /></VCol>
+            <VCol cols="12" md="6"><VTextarea v-model="edit.return_policy" label="سياسة الإرجاع" rows="2" variant="outlined" hide-details="auto" /></VCol>
+            <VCol cols="12" md="6"><VTextarea v-model="edit.replacement_policy" label="سياسة الاستبدال" rows="2" variant="outlined" hide-details="auto" /></VCol>
+            <VCol cols="12" md="6"><VTextarea v-model="edit.warranty_policy" label="سياسة الضمان" rows="2" variant="outlined" hide-details="auto" /></VCol>
+          </VRow>
+          <VAlert v-if="editError" type="error" variant="tonal" density="compact" class="mt-3">{{ editError }}</VAlert>
+          <div class="d-flex justify-end ga-3 mt-5">
+            <VBtn variant="text" :disabled="editSaving" @click="editDialog = false">إلغاء</VBtn>
+            <VBtn color="primary" :loading="editSaving" @click="saveEdit">حفظ</VBtn>
+          </div>
+        </VCard>
+      </VDialog>
 
       <!-- ─── مودال تعديل بانرات صفحة المتجر ─── -->
       <VDialog v-model="bannersDialog" max-width="860">
@@ -259,6 +302,7 @@ const statusOptions = [
   { title: 'بانتظار المراجعة (Pending)', value: 'pending' },
   { title: 'نشط (Active)', value: 'active' },
   { title: 'معلّق (Suspended)', value: 'suspended' },
+  { title: 'مرفوض (Rejected)', value: 'rejected' },
 ]
 
 const alert = ref('')
@@ -271,6 +315,7 @@ function getStatusColor(status: string) {
     case 'active': return 'success'
     case 'pending': return 'warning'
     case 'suspended': return 'error'
+    case 'rejected': return 'error'
     default: return 'info'
   }
 }
@@ -280,6 +325,7 @@ function getStatusLabel(status: string) {
     case 'active': return 'نشط'
     case 'pending': return 'بانتظار المراجعة'
     case 'suspended': return 'معلّق'
+    case 'rejected': return 'مرفوض'
     default: return status
   }
 }
@@ -436,6 +482,80 @@ async function copyStore(id: number) {
   } finally {
     actingId.value = null
     actionType.value = ''
+  }
+}
+
+// ── إجراءات الأدمن الكاملة: رفض / نقل ملكية / حذف / تعديل ─────────────
+type StoreAct = 'reject' | 'owner' | 'delete'
+const sdlg = reactive({
+  open: false, loading: false, error: '', act: 'reject' as StoreAct, store: null as MerchantStore | null,
+  title: '', text: '', field: 'none' as 'none' | 'reason' | 'user_id', color: 'primary', label: 'تأكيد',
+})
+
+function askStore(store: MerchantStore, act: StoreAct) {
+  sdlg.store = store
+  sdlg.act = act
+  sdlg.error = ''
+  if (act === 'reject') Object.assign(sdlg, { title: `رفض «${store.name}»`, text: 'السبب يصل لمالك المتجر.', field: 'reason', color: 'error', label: 'رفض' })
+  if (act === 'owner') Object.assign(sdlg, { title: `نقل ملكية «${store.name}»`, text: 'أدخل رقم المستخدم الجديد. يجب ألا يملك متجرًا آخر.', field: 'user_id', color: 'primary', label: 'نقل' })
+  if (act === 'delete') Object.assign(sdlg, { title: `حذف «${store.name}»`, text: 'يُؤرشف المتجر. يُرفض الحذف إن كان فيه طلبات غير منتهية أو رصيد غير صفري.', field: 'none', color: 'error', label: 'حذف' })
+  sdlg.open = true
+}
+
+async function runStoreAction(value: string) {
+  if (!sdlg.store) return
+  sdlg.loading = true
+  sdlg.error = ''
+  const base = `/api/v1/admin/stores/${sdlg.store.id}`
+  try {
+    if (sdlg.act === 'reject') await api(`${base}/reject`, { method: 'POST', body: { reason: value } })
+    if (sdlg.act === 'owner') await api(`${base}/owner`, { method: 'POST', body: { user_id: Number(value) } })
+    if (sdlg.act === 'delete') await api(base, { method: 'DELETE' })
+    sdlg.open = false
+    alertType.value = 'success'
+    alert.value = 'تم تنفيذ الإجراء.'
+    await load(page.value)
+  } catch (err) {
+    sdlg.error = mapFetchError(err).message
+  } finally {
+    sdlg.loading = false
+  }
+}
+
+const editDialog = ref(false)
+const editTarget = ref<MerchantStore | null>(null)
+const editSaving = ref(false)
+const editError = ref('')
+const edit = reactive<Record<string, any>>({})
+const EDIT_FIELDS = ['name', 'slug', 'description', 'contact_email', 'contact_phone', 'whatsapp', 'country', 'region', 'shipping_policy', 'return_policy', 'replacement_policy', 'warranty_policy']
+
+function openEdit(store: MerchantStore) {
+  editTarget.value = store
+  editError.value = ''
+  for (const k of EDIT_FIELDS) edit[k] = (store as any)[k] ?? ''
+  editDialog.value = true
+}
+
+async function saveEdit() {
+  if (!editTarget.value) return
+  editSaving.value = true
+  editError.value = ''
+  const body: Record<string, any> = {}
+  for (const k of EDIT_FIELDS) {
+    const v = edit[k]
+    // الحقول النصية الاختيارية الفارغة تُرسل null، والاسم والرابط لا يُرسلان فارغين.
+    if (k === 'name' || k === 'slug') { if (v) body[k] = v } else body[k] = v === '' ? null : v
+  }
+  try {
+    await api(`/api/v1/admin/stores/${editTarget.value.id}`, { method: 'PUT', body })
+    editDialog.value = false
+    alertType.value = 'success'
+    alert.value = 'تم حفظ بيانات المتجر.'
+    await load(page.value)
+  } catch (err) {
+    editError.value = mapFetchError(err).message
+  } finally {
+    editSaving.value = false
   }
 }
 
