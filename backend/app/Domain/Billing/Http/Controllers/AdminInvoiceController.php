@@ -20,10 +20,25 @@ class AdminInvoiceController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $invoices = Invoice::query()
-            ->with('store:id,name,slug', 'order:id,order_number', 'creditNotes')
-            ->latest('id')
-            ->paginate(Pagination::perPage($request));
+        $query = Invoice::query()->with('store:id,name,slug', 'order:id,order_number', 'creditNotes');
+
+        if ($request->filled('store_id')) {
+            $query->where('store_id', (int) $request->query('store_id'));
+        }
+        if ($request->filled('from')) {
+            $query->whereDate('created_at', '>=', $request->query('from'));
+        }
+        if ($request->filled('to')) {
+            $query->whereDate('created_at', '<=', $request->query('to'));
+        }
+        if ($request->filled('search')) {
+            $term = trim((string) $request->query('search'));
+            $query->where(fn ($q) => $q->where('number', 'like', "%{$term}%")
+                ->orWhere('buyer_name', 'like', "%{$term}%")
+                ->orWhere('seller_name', 'like', "%{$term}%"));
+        }
+
+        $invoices = $query->latest('id')->paginate(Pagination::perPage($request));
 
         return ApiResponse::paginate(InvoiceResource::collection($invoices));
     }
