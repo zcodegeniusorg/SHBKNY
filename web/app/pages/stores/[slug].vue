@@ -533,6 +533,10 @@ function formatReviewDate(iso?: string): string {
 }
 
 const store = computed(() => data.value)
+const analytics = useAnalytics()
+watch(() => store.value?.slug, (v, old) => {
+  if (v && v !== old) analytics.track('store_view', { store_slug: v })
+}, { immediate: true })
 const isOwner = computed(() => authStore.isAuthenticated && authStore.user?.id === store.value?.owner?.id)
 const isVerified = computed(() => store.value?.is_verified === true
   || !!store.value?.badges?.some(b => b.badge === 'verified'))

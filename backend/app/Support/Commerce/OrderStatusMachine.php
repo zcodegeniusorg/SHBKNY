@@ -162,6 +162,7 @@ final class OrderStatusMachine
                 LedgerService::reverseSubOrderSettlement($entity, $actor, "عكس التسوية — {$to->value}");
                 InvoiceService::issueCreditNoteForRefund($entity, $actor);
                 AccountingService::onSubOrderReversed($entity, $actor);
+                self::analytics('refund', $entity);
             }
 
             // Affiliate commissions: payable/paid -> reversed + negative entry;
@@ -243,12 +244,29 @@ final class OrderStatusMachine
     /**
      * التسوية عند تحوّل الدفع إلى paid لأول مرة: قيود الدفتر، الفاتورة، النقاط، عمولات المسوّقين.
      */
+    /** أحداث التحليلات من الخادم (شراء/استرداد). فشلها لا يمس الطلب. */
+    private static function analytics(string $type, SubOrder $sub): void
+    {
+        try {
+            \App\Support\Analytics\Analytics::track($type, [
+                'order_id' => $sub->order_id,
+                'sub_order_id' => $sub->id,
+                'store_id' => $sub->store_id,
+                'total_minor' => (int) $sub->total_minor,
+                'currency' => $sub->currency,
+            ], null, 'server', null, $sub->order?->user instanceof User ? $sub->order->user : null);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     private static function settleOnPayment(SubOrder $entity, ?Model $actor): void
     {
         LedgerService::settleSubOrder($entity, $actor);
         InvoiceService::issueForSubOrder($entity);
         InvoiceService::markPaid($entity);
         AccountingService::onSubOrderPaid($entity, $actor);
+        self::analytics('purchase', $entity);
         if ($entity->order?->user instanceof User) {
             LoyaltyService::earnForSubOrder($entity->order->user, $entity);
         }

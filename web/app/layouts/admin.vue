@@ -207,6 +207,7 @@ const navItems: Array<{ label: string; to: string; icon: string; permission?: Ad
   { label: 'أقسام الصفحة الرئيسية', to: '/admin/home-sections', icon: 'mdi-view-dashboard-outline', permission: 'home_sections.view' },
   { label: 'تقرير الربح', to: '/admin/profit', icon: 'mdi-chart-line', permission: 'finance.view' },
   { label: 'المحاسبة', to: '/admin/accounting', icon: 'mdi-book-open-variant', permission: 'accounting.view' },
+  { label: 'عمولة المنصة', to: '/admin/commission', icon: 'mdi-percent-outline', permission: 'settings.view' },
   { label: 'الضرائب والدفع', to: '/admin/finance-settings', icon: 'mdi-percent-outline', permission: 'settings.view' },
   { label: 'الفواتير', to: '/admin/invoices', icon: 'mdi-file-document-outline', permission: 'invoices.view' },
   { label: 'المرتجعات', to: '/admin/returns', icon: 'mdi-keyboard-return', permission: 'returns.view' },

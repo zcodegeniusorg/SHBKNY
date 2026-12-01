@@ -213,6 +213,12 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::delete('products/{product}', [AdminProductController::class, 'destroy'])
         ->middleware('permission:products.manage,sanctum')->name('admin.products.destroy');
 
+    Route::get('commission', [\App\Domain\Finance\Http\Controllers\AdminCommissionController::class, 'index'])
+        ->middleware('permission:settings.view,sanctum')->name('admin.commission.index');
+    Route::put('commission/default', [\App\Domain\Finance\Http\Controllers\AdminCommissionController::class, 'updateDefault'])
+        ->middleware('permission:settings.manage,sanctum')->name('admin.commission.default');
+    Route::put('commission/stores/{store}', [\App\Domain\Finance\Http\Controllers\AdminCommissionController::class, 'updateStore'])
+        ->middleware('permission:settings.manage,sanctum')->name('admin.commission.store');
     Route::get('accounting/journals', [AccountingController::class, 'journals'])
         ->middleware('permission:accounting.view,sanctum')->name('admin.accounting.journals');
     Route::get('accounting/trial-balance', [AccountingController::class, 'trialBalance'])

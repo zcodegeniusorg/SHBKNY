@@ -344,6 +344,10 @@ const { data, status, error } = await useAsyncData(`product-${publicId}`, async 
 }, { lazy: true })
 
 const product = computed(() => data.value ?? null)
+const analytics = useAnalytics()
+watch(() => product.value?.public_id, (id, old) => {
+  if (id && id !== old) analytics.track('product_view', { product_id: id })
+}, { immediate: true })
 
 const activeVideo = computed(() => (product.value?.videos?.length ? product.value.videos[0] : null))
 

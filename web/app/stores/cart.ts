@@ -153,6 +153,7 @@ export const useCartStore = defineStore('cart', () => {
         await refresh()
         flash('أُضيف إلى السلة ✓')
         lastAddedAt.value = Date.now()
+        useAnalytics().track('add_to_cart', { product_id: payload.productId, variant_id: payload.variantId ?? null, quantity: payload.quantity ?? 1 })
         return
       }
       await api('/api/v1/account/cart/items', {
@@ -163,6 +164,7 @@ export const useCartStore = defineStore('cart', () => {
       await refresh()
       flash('أُضيف إلى السلة ✓')
       lastAddedAt.value = Date.now()
+      useAnalytics().track('add_to_cart', { product_id: payload.productId, variant_id: payload.variantId ?? null, quantity: payload.quantity ?? 1 })
     } catch (e) {
       const err = mapFetchError(e)
       // رسالة الخادم الدقيقة (مثل: «هذا المنتج له خيارات — اختر من صفحة المنتج»)

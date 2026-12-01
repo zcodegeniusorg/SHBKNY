@@ -447,6 +447,7 @@ onBeforeMount(() => {
 })
 
 onMounted(() => {
+  useAnalytics().track('checkout_started')
   cartStore
     .refresh()
     .catch(() => {})
