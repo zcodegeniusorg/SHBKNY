@@ -41,6 +41,8 @@ export type AdminPermission =
   | 'influencers.manage'
   | 'finance.view'
   | 'finance.manage'
+  | 'orders.view'
+  | 'orders.manage'
   | 'coupons.view'
   | 'coupons.manage'
   | 'invoices.view'
@@ -79,6 +81,8 @@ export const ALL_ADMIN_PERMISSIONS: readonly AdminPermission[] = [
   'home_sections.manage',
   'influencers.view',
   'influencers.manage',
+  'orders.view',
+  'orders.manage',
   'coupons.view',
   'coupons.manage',
   'invoices.view',
@@ -114,6 +118,7 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
     'stores.view',
     'finance.view',
     'finance.manage',
+    'orders.view',
     // S2 — الكوبونات: عرض فقط لدور finance.
     'coupons.view',
     'invoices.view',
@@ -124,7 +129,7 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
     'packages.view',
     'subscriptions.view',
   ],
-  support: ['users.view', 'audit.view', 'roles.view', 'permissions.view'],
+  support: ['users.view', 'orders.view', 'audit.view', 'roles.view', 'permissions.view'],
   moderation: [
     'users.view',
     'users.manage',

@@ -205,6 +205,7 @@ const navItems: Array<{ label: string; to: string; icon: string; permission?: Ad
   { label: 'الأدوار', to: '/admin/roles', icon: 'mdi-shield-account-outline', permission: 'roles.view' },
   { label: 'البلاغات', to: '/admin/reports', icon: 'mdi-flag-outline', permission: 'reports.manage' },
   { label: 'أقسام الصفحة الرئيسية', to: '/admin/home-sections', icon: 'mdi-view-dashboard-outline', permission: 'home_sections.view' },
+  { label: 'الطلبات', to: '/admin/orders', icon: 'mdi-receipt-text-outline', permission: 'orders.view' },
   { label: 'إدارة المتاجر', to: '/admin/stores', icon: 'mdi-store-cog-outline', permission: 'stores.view' },
   { label: 'إدارة المشاهير', to: '/admin/influencers', icon: 'mdi-account-star-outline', permission: 'influencers.view' },
   { label: 'بانرات المنصة', to: '/admin/banners', icon: 'mdi-image-multiple-outline', permission: 'home_sections.view' },
