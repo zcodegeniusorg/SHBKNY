@@ -47,6 +47,9 @@ final class RolePermissionSeeder extends Seeder
         /* S1 — الدفتر المالي: عرض القيود والأرصدة + معالجة طلبات السحب. */
         'finance.view',
         'finance.manage',
+        /* إدارة الطلبات من لوحة الأدمن: عرض/تعديل الحالة والإلغاء والاسترداد والملاحظات. */
+        'orders.view',
+        'orders.manage',
         /* S2 — الكوبونات: عرض/إدارة كوبونات المنصة. */
         'coupons.view',
         'coupons.manage',
@@ -77,12 +80,13 @@ final class RolePermissionSeeder extends Seeder
                 'users.view', 'settings.view', 'feature_flags.view', 'legal_pages.view', 'home_sections.view',
                 'audit.view', 'roles.view', 'permissions.view', 'stores.view',
                 'finance.view', 'finance.manage',
+                'orders.view',
                 'coupons.view',
                 'invoices.view', 'invoices.manage',
                 'returns.view', 'returns.manage',
                 'packages.view', 'subscriptions.view',
             ],
-            'support' => ['users.view', 'audit.view', 'roles.view', 'permissions.view'],
+            'support' => ['users.view', 'orders.view', 'audit.view', 'roles.view', 'permissions.view'],
             'moderation' => [
                 'users.view', 'users.manage', 'moderation.manage', 'reports.manage',
                 'audit.view', 'roles.view', 'permissions.view', 'stores.view', 'stores.manage',

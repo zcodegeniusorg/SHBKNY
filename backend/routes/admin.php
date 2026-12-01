@@ -7,6 +7,7 @@ use App\Domain\Admin\Http\Controllers\AdminLegalPageController;
 use App\Domain\Admin\Http\Controllers\AdminSettingController;
 use App\Domain\Admin\Http\Controllers\AdminUserController;
 use App\Domain\Billing\Http\Controllers\AdminInvoiceController;
+use App\Domain\Checkout\Http\Controllers\AdminOrderController;
 use App\Domain\Catalog\Http\Controllers\AdminBrandController;
 use App\Domain\Catalog\Http\Controllers\AdminCategoryController;
 use App\Domain\Content\Http\Controllers\AdminBannerController;
@@ -262,6 +263,33 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::post('withdrawals/{withdrawal}/reject', [AdminWithdrawalController::class, 'reject'])
         ->middleware('permission:finance.manage,sanctum')
         ->name('admin.withdrawals.reject');
+
+    /* ---------------------------------------------------------------------
+     * Orders — إدارة الطلبات (قائمة، تفاصيل، حالة، إلغاء، استرداد، ملاحظات).
+     * ------------------------------------------------------------------- */
+    Route::get('orders', [AdminOrderController::class, 'index'])
+        ->middleware('permission:orders.view,sanctum')
+        ->name('admin.orders.index');
+    Route::get('orders/{order}', [AdminOrderController::class, 'show'])
+        ->whereNumber('order')
+        ->middleware('permission:orders.view,sanctum')
+        ->name('admin.orders.show');
+    Route::post('orders/{order}/notes', [AdminOrderController::class, 'addNote'])
+        ->whereNumber('order')
+        ->middleware('permission:orders.manage,sanctum')
+        ->name('admin.orders.notes.store');
+    Route::post('sub-orders/{sub_order}/transition', [AdminOrderController::class, 'transition'])
+        ->whereNumber('sub_order')
+        ->middleware('permission:orders.manage,sanctum')
+        ->name('admin.sub-orders.transition');
+    Route::post('sub-orders/{sub_order}/cancel', [AdminOrderController::class, 'cancel'])
+        ->whereNumber('sub_order')
+        ->middleware('permission:orders.manage,sanctum')
+        ->name('admin.sub-orders.cancel');
+    Route::post('sub-orders/{sub_order}/refund', [AdminOrderController::class, 'refund'])
+        ->whereNumber('sub_order')
+        ->middleware('permission:orders.manage,sanctum')
+        ->name('admin.sub-orders.refund');
 
     /* S4 — الفواتير وإشعارات الدائن (أدمن). */
     Route::get('invoices', [AdminInvoiceController::class, 'index'])

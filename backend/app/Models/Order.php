@@ -60,6 +60,11 @@ class Order extends Model
         return $this->hasMany(Invoice::class);
     }
 
+    public function notesLog(): HasMany
+    {
+        return $this->hasMany(OrderNote::class)->latest('id');
+    }
+
     public function statusHistory(): HasMany
     {
         return $this->hasMany(OrderStatusHistory::class);
