@@ -23,6 +23,8 @@ class ProductReviewResource extends JsonResource
                 'name' => $this->product->name,
                 'main_image' => $this->product->main_image,
             ]),
+            'store_reply' => $this->store_reply,
+            'store_replied_at' => $this->store_replied_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

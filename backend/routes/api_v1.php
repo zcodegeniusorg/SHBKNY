@@ -187,6 +187,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('account/store/{store}/coupons/{coupon}', [\App\Domain\Marketing\Http\Controllers\MerchantCouponController::class, 'update'])->whereNumber('coupon')->name('account.store.coupons.update');
     Route::post('account/store/{store}/coupons/{coupon}/toggle', [\App\Domain\Marketing\Http\Controllers\MerchantCouponController::class, 'toggle'])->whereNumber('coupon')->name('account.store.coupons.toggle');
     Route::delete('account/store/{store}/coupons/{coupon}', [\App\Domain\Marketing\Http\Controllers\MerchantCouponController::class, 'destroy'])->whereNumber('coupon')->name('account.store.coupons.destroy');
+    Route::get('account/store/{store}/reviews', [\App\Domain\Products\Http\Controllers\MerchantReviewController::class, 'index'])->name('account.store.reviews.index');
+    Route::put('account/store/{store}/reviews/{review}/reply', [\App\Domain\Products\Http\Controllers\MerchantReviewController::class, 'reply'])->whereNumber('review')->name('account.store.reviews.reply');
+    Route::put('account/store/orders/{sub_order}/tracking', [\App\Domain\Checkout\Http\Controllers\MerchantOrderExtrasController::class, 'tracking'])->name('account.store.orders.tracking');
+    Route::get('account/store/orders/{sub_order}/notes', [\App\Domain\Checkout\Http\Controllers\MerchantOrderExtrasController::class, 'notes'])->name('account.store.orders.notes');
+    Route::post('account/store/orders/{sub_order}/notes', [\App\Domain\Checkout\Http\Controllers\MerchantOrderExtrasController::class, 'addNote'])->name('account.store.orders.notes.add');
     Route::get('account/store/{store}/profit-report', [\App\Domain\Finance\Http\Controllers\ProfitReportController::class, 'store'])->name('account.store.profit-report');
     Route::get('account/store/{store}/stats', [MyStoreController::class, 'stats'])->name('account.store.stats.show');
     Route::post('account/store', [MyStoreController::class, 'store'])->name('account.store.create');

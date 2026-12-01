@@ -16,3 +16,25 @@ if (! function_exists('makeTestStore')) {
         ], $overrides));
     }
 }
+
+if (! function_exists('acctSub')) {
+function acctSub(string $method = 'card', int $total = 10000, ?int $cost = 4000): \App\Models\SubOrder
+{
+    $customer = \App\Models\User::factory()->create();
+    $store = makeTestStore();
+    $order = \App\Models\Order::create([
+        'user_id' => $customer->id, 'order_number' => 'ORD-'.uniqid(), 'status' => 'pending_payment',
+        'payment_status' => 'unpaid', 'payment_method' => $method, 'shipping_address' => ['name' => 'x', 'phone' => '1'],
+    ]);
+    $sub = \App\Models\SubOrder::create([
+        'order_id' => $order->id, 'store_id' => $store->id, 'status' => 'pending_payment', 'payment_status' => 'unpaid',
+        'currency' => 'KWD', 'subtotal_minor' => $total, 'total_minor' => $total,
+    ]);
+    \App\Models\OrderItem::create([
+        'order_id' => $order->id, 'sub_order_id' => $sub->id, 'store_id' => $store->id, 'product_name' => 'منتج',
+        'unit_price_minor' => $total, 'unit_cost_minor' => $cost, 'quantity' => 1, 'line_total_minor' => $total, 'currency' => 'KWD',
+    ]);
+
+    return $sub;
+}
+}

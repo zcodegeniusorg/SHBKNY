@@ -145,6 +145,8 @@
         </div>
       </BaseCard>
 
+      <OrderExtras :key="sub.id" :sub-id="sub.id" :tracking="(sub as any)" />
+
       <BaseCard v-if="sub.status_history?.length" class="pa-5 mb-4">
         <h2 class="text-subtitle-1 font-weight-bold text-ink mb-3">سجل حالة الطلب</h2>
         <OrderStatusTimeline :entries="sub.status_history" />

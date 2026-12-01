@@ -27,6 +27,7 @@ class ProductReview extends Model
     {
         return [
             'rating' => 'integer',
+            'store_replied_at' => 'datetime',
         ];
     }
 

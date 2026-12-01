@@ -38,6 +38,9 @@ class SubOrderResource extends JsonResource
             'total' => Money::toMajor((int) $this->total_minor),
             'total_minor' => (int) $this->total_minor,
             'notes' => $this->notes,
+            'carrier_name' => $this->carrier_name,
+            'tracking_number' => $this->tracking_number,
+            'tracking_url' => $this->tracking_url,
             /* سجل هذا الطلب الفرعي فقط — يتطلب تحميل order وstore.members لاشتقاق دور الفاعل. */
             'status_history' => $this->whenLoaded('statusHistory', fn () => OrderStatusHistoryResource::entries(
                 $this->statusHistory,
