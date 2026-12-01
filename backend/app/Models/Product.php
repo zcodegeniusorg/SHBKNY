@@ -39,6 +39,7 @@ class Product extends Model
             'width_cm' => 'integer',
             'height_cm' => 'integer',
             'lead_time_days' => 'integer',
+            'admin_hidden_at' => 'datetime',
             'shipping_info' => 'array',
             'seo' => 'array',
             'status' => ProductStatus::class,

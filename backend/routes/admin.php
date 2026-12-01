@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Admin\Http\Controllers\AdminAuditController;
+use App\Domain\Products\Http\Controllers\AdminProductController;
 use App\Domain\Admin\Http\Controllers\AdminDashboardController;
 use App\Domain\Admin\Http\Controllers\AdminFeatureFlagController;
 use App\Domain\Admin\Http\Controllers\AdminLegalPageController;
@@ -192,6 +193,23 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::delete('brands/{brand}', [AdminBrandController::class, 'destroy'])
         ->middleware('permission:catalog.manage,sanctum')
         ->name('admin.brands.destroy');
+
+    Route::get('products', [AdminProductController::class, 'index'])
+        ->middleware('permission:products.view,sanctum')->name('admin.products.index');
+    Route::post('products/bulk', [AdminProductController::class, 'bulk'])
+        ->middleware('permission:products.manage,sanctum')->name('admin.products.bulk');
+    Route::get('products/{product}', [AdminProductController::class, 'show'])
+        ->middleware('permission:products.view,sanctum')->name('admin.products.show');
+    Route::put('products/{product}', [AdminProductController::class, 'update'])
+        ->middleware('permission:products.manage,sanctum')->name('admin.products.update');
+    Route::post('products/{product}/hide', [AdminProductController::class, 'hide'])
+        ->middleware('permission:products.manage,sanctum')->name('admin.products.hide');
+    Route::post('products/{product}/unhide', [AdminProductController::class, 'unhide'])
+        ->middleware('permission:products.manage,sanctum')->name('admin.products.unhide');
+    Route::post('products/{product}/restore', [AdminProductController::class, 'restore'])
+        ->middleware('permission:products.manage,sanctum')->name('admin.products.restore');
+    Route::delete('products/{product}', [AdminProductController::class, 'destroy'])
+        ->middleware('permission:products.manage,sanctum')->name('admin.products.destroy');
 
     Route::get('stores', [AdminStoreController::class, 'index'])
         ->middleware('permission:stores.view,sanctum')

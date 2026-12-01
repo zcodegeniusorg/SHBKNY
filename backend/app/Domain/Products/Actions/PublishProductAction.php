@@ -16,6 +16,11 @@ final class PublishProductAction
 
     public function run(Product $product, ?string $ref = null): Product
     {
+        /* منتج أخفاه الأدمن: التاجر لا يعيد نشره (يرفع الأدمن الإخفاء أولًا). */
+        if ($ref === 'store' && $product->admin_hidden_at !== null) {
+            throw new \InvalidArgumentException('Product is hidden by the platform admin.');
+        }
+
         return $this->stateMachine->transitionTo($product, ProductStatus::Active, $ref);
     }
 }

@@ -50,6 +50,9 @@ final class RolePermissionSeeder extends Seeder
         /* إدارة الطلبات من لوحة الأدمن: عرض/تعديل الحالة والإلغاء والاسترداد والملاحظات. */
         'orders.view',
         'orders.manage',
+        /* إدارة منتجات كل المتاجر من لوحة الأدمن. */
+        'products.view',
+        'products.manage',
         /* S2 — الكوبونات: عرض/إدارة كوبونات المنصة. */
         'coupons.view',
         'coupons.manage',
@@ -81,6 +84,7 @@ final class RolePermissionSeeder extends Seeder
                 'audit.view', 'roles.view', 'permissions.view', 'stores.view',
                 'finance.view', 'finance.manage',
                 'orders.view',
+                'products.view',
                 'coupons.view',
                 'invoices.view', 'invoices.manage',
                 'returns.view', 'returns.manage',
