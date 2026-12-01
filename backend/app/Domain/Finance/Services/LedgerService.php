@@ -2,6 +2,7 @@
 
 namespace App\Domain\Finance\Services;
 
+use App\Domain\Accounting\Services\AccountingService;
 use App\Domain\Influencers\Services\CommissionSettlementService;
 use App\Models\Influencer;
 use App\Models\LedgerEntry;
@@ -306,7 +307,7 @@ final class LedgerService
      */
     public static function creditAffiliate(Influencer $influencer, int $amountMinor, ?int $subOrderId = null, ?Model $actor = null, ?string $note = null): LedgerEntry
     {
-        return self::deposit(
+        $entry = self::deposit(
             LedgerAccount::Influencer,
             $influencer,
             LedgerEntryType::AffiliateCommission,
@@ -317,6 +318,10 @@ final class LedgerService
             $actor,
             $note,
         );
+
+        AccountingService::onAffiliateCredited($influencer, $amountMinor, $subOrderId, $actor);
+
+        return $entry;
     }
 
     /**
@@ -439,6 +444,7 @@ final class LedgerService
             ]);
 
             AuditService::log('withdrawal.paid', $request, [], ['status' => 'paid'], 'withdrawals', $actor);
+            AccountingService::onWithdrawalPaid($request, $actor);
 
             // Affiliate: عند صرف سحب مسوّق، تحويل العمولات payable -> paid (FIFO).
             if ($request->account === LedgerAccount::Influencer && $request->accountable instanceof Influencer) {

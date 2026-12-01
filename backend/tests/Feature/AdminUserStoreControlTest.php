@@ -84,7 +84,7 @@ test('admin anonymizes a user and keeps the row', function () {
 test('a store owner cannot be anonymized', function () {
     $admin = controlAdmin();
     $owner = User::factory()->create();
-    Store::factory()->create(['user_id' => $owner->id]);
+    makeTestStore(['user_id' => $owner->id]);
 
     $this->actingAs($admin)->deleteJson("/api/v1/admin/users/{$owner->id}")
         ->assertStatus(409);
@@ -103,7 +103,7 @@ test('user management needs users.manage', function () {
 
 test('admin rejects a store with a reason and notifies the owner', function () {
     $admin = controlAdmin();
-    $store = Store::factory()->create(['status' => 'pending']);
+    $store = makeTestStore(['status' => 'pending']);
 
     $this->actingAs($admin)->postJson("/api/v1/admin/stores/{$store->id}/reject", ['reason' => 'بيانات ناقصة'])
         ->assertOk()
@@ -115,7 +115,7 @@ test('admin rejects a store with a reason and notifies the owner', function () {
 
 test('admin edits store fields', function () {
     $admin = controlAdmin();
-    $store = Store::factory()->create();
+    $store = makeTestStore();
 
     $this->actingAs($admin)->putJson("/api/v1/admin/stores/{$store->id}", [
         'name' => 'اسم جديد',
@@ -127,7 +127,7 @@ test('admin edits store fields', function () {
 
 test('admin changes store owner', function () {
     $admin = controlAdmin();
-    $store = Store::factory()->create();
+    $store = makeTestStore();
     $oldOwner = $store->owner;
     $newOwner = User::factory()->create();
 
@@ -140,8 +140,8 @@ test('admin changes store owner', function () {
 
 test('owner change is refused when the new owner already has a store', function () {
     $admin = controlAdmin();
-    $store = Store::factory()->create();
-    $other = Store::factory()->create();
+    $store = makeTestStore();
+    $other = makeTestStore();
 
     $this->actingAs($admin)->postJson("/api/v1/admin/stores/{$store->id}/owner", ['user_id' => $other->user_id])
         ->assertStatus(409);
@@ -149,7 +149,7 @@ test('owner change is refused when the new owner already has a store', function 
 
 test('admin deletes an empty store and it is archived', function () {
     $admin = controlAdmin();
-    $store = Store::factory()->create();
+    $store = makeTestStore();
 
     $this->actingAs($admin)->deleteJson("/api/v1/admin/stores/{$store->id}")->assertOk();
 

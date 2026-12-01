@@ -2,6 +2,7 @@
 
 use App\Domain\Admin\Http\Controllers\AdminAuditController;
 use App\Domain\Products\Http\Controllers\AdminProductController;
+use App\Domain\Accounting\Http\Controllers\AccountingController;
 use App\Domain\Finance\Http\Controllers\ProfitReportController;
 use App\Domain\Admin\Http\Controllers\AdminDashboardController;
 use App\Domain\Admin\Http\Controllers\AdminFeatureFlagController;
@@ -211,6 +212,19 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
         ->middleware('permission:products.manage,sanctum')->name('admin.products.restore');
     Route::delete('products/{product}', [AdminProductController::class, 'destroy'])
         ->middleware('permission:products.manage,sanctum')->name('admin.products.destroy');
+
+    Route::get('accounting/journals', [AccountingController::class, 'journals'])
+        ->middleware('permission:accounting.view,sanctum')->name('admin.accounting.journals');
+    Route::get('accounting/trial-balance', [AccountingController::class, 'trialBalance'])
+        ->middleware('permission:accounting.view,sanctum')->name('admin.accounting.trial-balance');
+    Route::get('accounting/income-statement', [AccountingController::class, 'incomeStatement'])
+        ->middleware('permission:accounting.view,sanctum')->name('admin.accounting.income-statement');
+    Route::get('accounting/accounts/{account}/ledger', [AccountingController::class, 'ledger'])
+        ->whereNumber('account')->middleware('permission:accounting.view,sanctum')->name('admin.accounting.ledger');
+    Route::post('accounting/manual-entry', [AccountingController::class, 'manual'])
+        ->middleware('permission:accounting.manage,sanctum')->name('admin.accounting.manual');
+    Route::post('accounting/courier-remittance', [AccountingController::class, 'remittance'])
+        ->middleware('permission:accounting.manage,sanctum')->name('admin.accounting.remittance');
 
     Route::get('profit-report', [ProfitReportController::class, 'admin'])
         ->middleware('permission:finance.view,sanctum')->name('admin.profit-report');

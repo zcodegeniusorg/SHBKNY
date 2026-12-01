@@ -19,7 +19,7 @@ function ordersAdmin(): User
 function makeAdminTestOrder(string $status = 'paid', string $paymentStatus = 'paid'): array
 {
     $customer = User::factory()->create(['name' => 'عميل الاختبار']);
-    $store = Store::factory()->create();
+    $store = makeTestStore();
 
     $order = Order::create([
         'user_id' => $customer->id,

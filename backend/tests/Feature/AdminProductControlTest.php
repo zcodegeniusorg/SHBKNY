@@ -27,8 +27,8 @@ function prodMake(Store $store, string $name, string $status = 'active'): Produc
 }
 
 test('admin lists products of all stores and filters', function () {
-    $a = Store::factory()->create();
-    $b = Store::factory()->create();
+    $a = makeTestStore();
+    $b = makeTestStore();
     prodMake($a, 'منتج أ');
     prodMake($b, 'منتج ب', 'paused');
 
@@ -39,7 +39,7 @@ test('admin lists products of all stores and filters', function () {
 });
 
 test('admin edits any product', function () {
-    $p = prodMake(Store::factory()->create(), 'قديم');
+    $p = prodMake(makeTestStore(), 'قديم');
 
     $this->actingAs(prodAdmin())->putJson('/api/v1/admin/products/'.$p->id, ['name' => 'جديد', 'stock' => 7])->assertOk();
 
@@ -47,7 +47,7 @@ test('admin edits any product', function () {
 });
 
 test('hide requires reason, pauses product and blocks merchant republish', function () {
-    $p = prodMake(Store::factory()->create(), 'منتج');
+    $p = prodMake(makeTestStore(), 'منتج');
     $admin = prodAdmin();
 
     $this->actingAs($admin)->postJson("/api/v1/admin/products/{$p->id}/hide", [])->assertStatus(422);
@@ -61,7 +61,7 @@ test('hide requires reason, pauses product and blocks merchant republish', funct
 });
 
 test('admin deletes and restores a product', function () {
-    $p = prodMake(Store::factory()->create(), 'منتج');
+    $p = prodMake(makeTestStore(), 'منتج');
     $admin = prodAdmin();
 
     $this->actingAs($admin)->deleteJson('/api/v1/admin/products/'.$p->id)->assertOk();
@@ -72,7 +72,7 @@ test('admin deletes and restores a product', function () {
 });
 
 test('bulk action reports per-item results', function () {
-    $store = Store::factory()->create();
+    $store = makeTestStore();
     $a = prodMake($store, 'أ');
     $b = prodMake($store, 'ب');
 

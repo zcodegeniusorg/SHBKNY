@@ -16,7 +16,7 @@ uses(RefreshDatabase::class);
 function tcpSub(string $method = 'card', string $status = 'paid', string $pay = 'paid', int $unit = 10500, int $qty = 1, ?int $cost = null): SubOrder
 {
     $customer = User::factory()->create();
-    $store = Store::factory()->create();
+    $store = makeTestStore();
     $order = Order::create([
         'user_id' => $customer->id, 'order_number' => 'ORD-'.uniqid(), 'status' => $status,
         'payment_status' => $pay, 'payment_method' => $method, 'shipping_address' => ['name' => 'x', 'phone' => '1'],

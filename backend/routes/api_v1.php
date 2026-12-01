@@ -178,6 +178,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('reports', [ReportController::class, 'store'])->name('reports.store');
 
     Route::get('account/store', [MyStoreController::class, 'show'])->name('account.store.show');
+    Route::get('account/store/{store}/accounting/journals', [\App\Domain\Accounting\Http\Controllers\AccountingController::class, 'journals'])->name('account.store.accounting.journals');
+    Route::get('account/store/{store}/accounting/trial-balance', [\App\Domain\Accounting\Http\Controllers\AccountingController::class, 'trialBalance'])->name('account.store.accounting.trial-balance');
+    Route::get('account/store/{store}/accounting/income-statement', [\App\Domain\Accounting\Http\Controllers\AccountingController::class, 'incomeStatement'])->name('account.store.accounting.income-statement');
+    Route::get('account/store/{store}/accounting/accounts/{account}/ledger', [\App\Domain\Accounting\Http\Controllers\AccountingController::class, 'ledger'])->whereNumber('account')->name('account.store.accounting.ledger');
     Route::get('account/store/{store}/profit-report', [\App\Domain\Finance\Http\Controllers\ProfitReportController::class, 'store'])->name('account.store.profit-report');
     Route::get('account/store/{store}/stats', [MyStoreController::class, 'stats'])->name('account.store.stats.show');
     Route::post('account/store', [MyStoreController::class, 'store'])->name('account.store.create');

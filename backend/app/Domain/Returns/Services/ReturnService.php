@@ -2,6 +2,7 @@
 
 namespace App\Domain\Returns\Services;
 
+use App\Domain\Accounting\Services\AccountingService;
 use App\Domain\Billing\Services\InvoiceService;
 use App\Domain\Finance\Services\LedgerService;
 use App\Models\Product;
@@ -205,6 +206,8 @@ final class ReturnService
                     'رصيد استبدال — مرتجع #'.$rr->id,
                 );
             }
+
+            AccountingService::onReturnApproved($rr, $refundAmount, $actor);
 
             $rr->status = 'completed';
             $rr->refund_amount_minor = $refundAmount;

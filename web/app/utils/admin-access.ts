@@ -45,6 +45,8 @@ export type AdminPermission =
   | 'orders.manage'
   | 'products.view'
   | 'products.manage'
+  | 'accounting.view'
+  | 'accounting.manage'
   | 'coupons.view'
   | 'coupons.manage'
   | 'invoices.view'
@@ -87,6 +89,8 @@ export const ALL_ADMIN_PERMISSIONS: readonly AdminPermission[] = [
   'orders.manage',
   'products.view',
   'products.manage',
+  'accounting.view',
+  'accounting.manage',
   'coupons.view',
   'coupons.manage',
   'invoices.view',
@@ -122,6 +126,8 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
     'stores.view',
     'finance.view',
     'finance.manage',
+    'accounting.view',
+    'accounting.manage',
     'orders.view',
     'products.view',
     // S2 — الكوبونات: عرض فقط لدور finance.

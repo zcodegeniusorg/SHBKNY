@@ -2,6 +2,7 @@
 
 namespace App\Support\Commerce;
 
+use App\Domain\Accounting\Services\AccountingService;
 use App\Domain\Billing\Services\InvoiceService;
 use App\Domain\Finance\Services\LedgerService;
 use App\Domain\Influencers\Services\CommissionSettlementService;
@@ -160,6 +161,7 @@ final class OrderStatusMachine
             if ($wasSettled && in_array($to, [OrderStatus::Cancelled, OrderStatus::Refunded, OrderStatus::PartiallyRefunded], true)) {
                 LedgerService::reverseSubOrderSettlement($entity, $actor, "عكس التسوية — {$to->value}");
                 InvoiceService::issueCreditNoteForRefund($entity, $actor);
+                AccountingService::onSubOrderReversed($entity, $actor);
             }
 
             // Affiliate commissions: payable/paid -> reversed + negative entry;
@@ -246,6 +248,7 @@ final class OrderStatusMachine
         LedgerService::settleSubOrder($entity, $actor);
         InvoiceService::issueForSubOrder($entity);
         InvoiceService::markPaid($entity);
+        AccountingService::onSubOrderPaid($entity, $actor);
         if ($entity->order?->user instanceof User) {
             LoyaltyService::earnForSubOrder($entity->order->user, $entity);
         }

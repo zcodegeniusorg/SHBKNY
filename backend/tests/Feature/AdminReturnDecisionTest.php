@@ -12,7 +12,7 @@ uses(RefreshDatabase::class);
 function makeReturn(): ReturnRequest
 {
     $customer = User::factory()->create();
-    $store = Store::factory()->create();
+    $store = makeTestStore();
     $order = Order::create([
         'user_id' => $customer->id, 'order_number' => 'ORD-'.uniqid(), 'status' => 'delivered',
         'payment_status' => 'paid', 'payment_method' => 'card', 'shipping_address' => ['name' => 'x'],
