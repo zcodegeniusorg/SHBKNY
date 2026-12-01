@@ -83,6 +83,7 @@
           </VCol>
           <VCol cols="12" md="4">
             <BaseTextField v-model="form.price_prev" label="السعر قبل الخصم" type="number" step="0.001" min="0" :error-messages="fieldErrors('price_prev')" />
+            <BaseTextField v-model="form.cost_price" label="سعر التكلفة (سري، لحساب الربح)" type="number" step="0.001" min="0" :error-messages="fieldErrors('cost_price')" />
           </VCol>
           <VCol cols="12" md="4">
             <div class="text-body-2 text-slate-600 d-flex align-center h-100">
@@ -338,6 +339,7 @@ const form = reactive({
   category_id: null as number | null,
   price: '',
   price_prev: '',
+  cost_price: '',
   stock: 0,
   stock_alert: 0,
   category_ids: [] as number[],
@@ -435,6 +437,7 @@ function buildPayload(): { body: FormData | Record<string, unknown> } {
     category_id: form.category_id,
     price: form.price,
     price_prev: form.price_prev || null,
+    cost_price: form.cost_price || null,
     stock: form.stock,
     stock_alert: form.stock_alert,
     category_ids: form.category_ids,
@@ -504,6 +507,7 @@ function seedFromProduct(product: Product): void {
   form.category_id = product.category_id
   form.price = product.price
   form.price_prev = product.price_prev ?? ''
+  form.cost_price = (product as any).cost_price ?? ''
   form.stock = product.stock
   form.stock_alert = product.stock_alert
   form.category_ids = (product.categories ?? []).map((c) => c.id)

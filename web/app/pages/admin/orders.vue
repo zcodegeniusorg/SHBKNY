@@ -102,6 +102,7 @@
           </ul>
           <div v-if="canManage" class="d-flex flex-wrap ga-2">
             <VBtn v-for="t in nextStatuses(s.status)" :key="t" size="small" variant="tonal" @click="askTransition(s, t)">{{ statusLabel(t) }}</VBtn>
+            <VBtn v-if="canCollect(s)" size="small" variant="tonal" color="success" @click="askCollect(s)">تم استلام الكاش</VBtn>
             <VBtn v-if="canCancel(s.status)" size="small" variant="tonal" color="error" @click="askCancel(s, 'cancel')">إلغاء</VBtn>
             <VBtn v-if="canRefund(s.status)" size="small" variant="tonal" color="error" @click="askCancel(s, 'refund')">استرداد</VBtn>
           </div>
@@ -181,6 +182,7 @@ const NEXT: Record<string, string[]> = {
   disputed: ['completed'],
 }
 const nextStatuses = (s: string) => NEXT[s] || []
+const canCollect = (s: any) => detail.value?.payment_method === 'cod' && s.payment_status !== 'paid' && ['shipped', 'delivered', 'completed'].includes(s.status)
 const canCancel = (s: string) => ['pending_payment', 'paid', 'processing'].includes(s)
 const canRefund = (s: string) => ['paid', 'delivered', 'disputed', 'completed'].includes(s)
 
@@ -230,7 +232,7 @@ function addressText(a: any) {
   return [a.name, a.phone, a.line1 || a.address, a.city, a.region, a.country].filter(Boolean).join(' · ') || '—'
 }
 
-type Act = 'transition' | 'cancel' | 'refund'
+type Act = 'transition' | 'cancel' | 'refund' | 'collect'
 const dlg = reactive({
   open: false, loading: false, error: '', act: 'transition' as Act, sub: null as any, to: '',
   title: '', text: '', field: 'none' as 'none' | 'reason', color: 'primary', label: 'تأكيد',
@@ -238,6 +240,10 @@ const dlg = reactive({
 
 function askTransition(s: any, to: string) {
   Object.assign(dlg, { act: 'transition', sub: s, to, error: '', title: `نقل الطلب إلى «${statusLabel(to)}»`, text: s.store?.name || '', field: 'none', color: 'primary', label: 'تأكيد' })
+  dlg.open = true
+}
+function askCollect(s: any) {
+  Object.assign(dlg, { act: 'collect', sub: s, to: '', error: '', title: 'تأكيد استلام الكاش', text: 'يحوّل الدفع إلى مدفوع ويسجّل القيود والفاتورة.', field: 'none', color: 'success', label: 'تأكيد' })
   dlg.open = true
 }
 function askCancel(s: any, act: 'cancel' | 'refund') {
@@ -257,7 +263,8 @@ async function runAction(value: string) {
   const base = `/api/v1/admin/sub-orders/${dlg.sub.id}`
   try {
     let res: any
-    if (dlg.act === 'transition') res = await api<any>(`${base}/transition`, { method: 'POST', body: { status: dlg.to } })
+    if (dlg.act === 'collect') res = await api<any>(`${base}/cod-collected`, { method: 'POST', body: {} })
+    else if (dlg.act === 'transition') res = await api<any>(`${base}/transition`, { method: 'POST', body: { status: dlg.to } })
     else res = await api<any>(`${base}/${dlg.act}`, { method: 'POST', body: { reason: value } })
     detail.value = res.data
     dlg.open = false

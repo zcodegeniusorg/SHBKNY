@@ -101,6 +101,14 @@
         </div>
       </BaseCard>
 
+      <BaseCard v-if="canCollectCod" class="pa-5 mb-4">
+        <h2 class="text-subtitle-1 font-weight-bold text-ink mb-1">استلام الكاش (دفع عند الاستلام)</h2>
+        <p class="text-body-2 text-slate-600 mb-3">
+          سجّل هنا بعد ما يصلك المبلغ من المندوب أو العميل. يتحول الدفع إلى مدفوع وتُسجَّل القيود وتتحول الفاتورة إلى مدفوعة.
+        </p>
+        <BaseButton label="تم استلام الكاش" color="success" :loading="collecting" @click="collectCod" />
+      </BaseCard>
+
       <BaseCard class="pa-5 mb-4">
         <h2 class="text-subtitle-1 font-weight-bold text-ink mb-1">تحديث الحالة</h2>
         <p class="text-body-2 text-slate-600 mb-4">
@@ -157,6 +165,8 @@ import {
   orderStatusLabel,
 } from '~/utils/orders'
 
+import { api, mapFetchError } from '~/utils/http'
+
 definePageMeta({ layout: 'merchant', middleware: 'merchant' })
 
 useHead({ title: 'تفاصيل طلب — شبكني' })
@@ -172,6 +182,29 @@ const note = ref('')
 const alert = ref('')
 const alertType = ref<'success' | 'error'>('success')
 const pendingAction = ref<OrderStatus | null>(null)
+
+const canCollectCod = computed(() => {
+  const s = sub.value as any
+  return !!s && s.is_cod === true && !s.cod_collected_at && s.payment_status !== 'paid'
+    && ['shipped', 'delivered', 'completed'].includes(s.status)
+})
+const collecting = ref(false)
+
+async function collectCod(): Promise<void> {
+  if (!sub.value || collecting.value) return
+  collecting.value = true
+  try {
+    await api(`/api/v1/account/store/orders/${sub.value.id}/cod-collected`, { method: 'POST', body: {} })
+    alertType.value = 'success'
+    alert.value = 'تم تسجيل استلام الكاش.'
+  } catch (e) {
+    alertType.value = 'error'
+    alert.value = mapFetchError(e).message
+  } finally {
+    collecting.value = false
+    void load()
+  }
+}
 
 const nextActions = computed(() => (sub.value ? allowedTransitions(sub.value.status) : []))
 

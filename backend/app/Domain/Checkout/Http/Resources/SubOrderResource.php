@@ -26,6 +26,8 @@ class SubOrderResource extends JsonResource
             'status' => $this->status->value,
             'payment_status' => $this->payment_status->value,
             'paid_at' => $this->paid_at?->toIso8601String(),
+            'is_cod' => $this->order?->payment_method === \App\Support\Commerce\PaymentMethod::COD,
+            'cod_collected_at' => $this->cod_collected_at?->toIso8601String(),
             'currency' => $this->currency,
             'subtotal' => Money::toMajor((int) $this->subtotal_minor),
             'subtotal_minor' => (int) $this->subtotal_minor,
