@@ -182,6 +182,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('account/store/{store}/accounting/trial-balance', [\App\Domain\Accounting\Http\Controllers\AccountingController::class, 'trialBalance'])->name('account.store.accounting.trial-balance');
     Route::get('account/store/{store}/accounting/income-statement', [\App\Domain\Accounting\Http\Controllers\AccountingController::class, 'incomeStatement'])->name('account.store.accounting.income-statement');
     Route::get('account/store/{store}/accounting/accounts/{account}/ledger', [\App\Domain\Accounting\Http\Controllers\AccountingController::class, 'ledger'])->whereNumber('account')->name('account.store.accounting.ledger');
+    Route::get('account/store/{store}/coupons', [\App\Domain\Marketing\Http\Controllers\MerchantCouponController::class, 'index'])->name('account.store.coupons.index');
+    Route::post('account/store/{store}/coupons', [\App\Domain\Marketing\Http\Controllers\MerchantCouponController::class, 'store'])->name('account.store.coupons.store');
+    Route::put('account/store/{store}/coupons/{coupon}', [\App\Domain\Marketing\Http\Controllers\MerchantCouponController::class, 'update'])->whereNumber('coupon')->name('account.store.coupons.update');
+    Route::post('account/store/{store}/coupons/{coupon}/toggle', [\App\Domain\Marketing\Http\Controllers\MerchantCouponController::class, 'toggle'])->whereNumber('coupon')->name('account.store.coupons.toggle');
+    Route::delete('account/store/{store}/coupons/{coupon}', [\App\Domain\Marketing\Http\Controllers\MerchantCouponController::class, 'destroy'])->whereNumber('coupon')->name('account.store.coupons.destroy');
     Route::get('account/store/{store}/profit-report', [\App\Domain\Finance\Http\Controllers\ProfitReportController::class, 'store'])->name('account.store.profit-report');
     Route::get('account/store/{store}/stats', [MyStoreController::class, 'stats'])->name('account.store.stats.show');
     Route::post('account/store', [MyStoreController::class, 'store'])->name('account.store.create');

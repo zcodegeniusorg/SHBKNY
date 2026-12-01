@@ -210,6 +210,7 @@ const navItems = [
   { label: 'مالية المتجر', to: '/account/store/finance', icon: 'mdi-cash-multiple' },
   { label: 'تقرير الربح', to: '/account/store/profit', icon: 'mdi-chart-line' },
   { label: 'المحاسبة', to: '/account/store/accounting', icon: 'mdi-book-open-variant' },
+  { label: 'الكوبونات', to: '/account/store/coupons', icon: 'mdi-ticket-percent' },
   { label: 'فواتير المتجر', to: '/account/store/invoices', icon: 'mdi-file-document-outline' },
   { label: 'مرتجعات المتجر', to: '/account/store/returns', icon: 'mdi-undo-variant' },
   { label: 'باقات واشتراكات', to: '/account/store/subscription', icon: 'mdi-palette-swatch' },
