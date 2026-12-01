@@ -195,6 +195,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('account/store/{store}/team', [\App\Domain\Stores\Http\Controllers\StoreTeamController::class, 'index'])->name('account.store.team.index');
     Route::post('account/store/{store}/team', [\App\Domain\Stores\Http\Controllers\StoreTeamController::class, 'store'])->name('account.store.team.store');
     Route::delete('account/store/{store}/team/{member}', [\App\Domain\Stores\Http\Controllers\StoreTeamController::class, 'destroy'])->whereNumber('member')->name('account.store.team.destroy');
+    Route::post('account/store/{store}/products-bulk', [\App\Domain\Products\Http\Controllers\StoreProductBulkController::class, 'update'])->name('account.store.products.bulk');
     Route::get('account/store/{store}/profit-report', [\App\Domain\Finance\Http\Controllers\ProfitReportController::class, 'store'])->name('account.store.profit-report');
     Route::get('account/store/{store}/stats', [MyStoreController::class, 'stats'])->name('account.store.stats.show');
     Route::post('account/store', [MyStoreController::class, 'store'])->name('account.store.create');

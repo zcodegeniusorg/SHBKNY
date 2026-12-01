@@ -213,6 +213,7 @@ const navItems = [
   { label: 'الكوبونات', to: '/account/store/coupons', icon: 'mdi-ticket-percent' },
   { label: 'التقييمات', to: '/account/store/reviews', icon: 'mdi-star-outline' },
   { label: 'فريق المتجر', to: '/account/store/team', icon: 'mdi-account-group-outline' },
+  { label: 'تعديل جماعي', to: '/account/store/products/bulk', icon: 'mdi-table-edit' },
   { label: 'فواتير المتجر', to: '/account/store/invoices', icon: 'mdi-file-document-outline' },
   { label: 'مرتجعات المتجر', to: '/account/store/returns', icon: 'mdi-undo-variant' },
   { label: 'باقات واشتراكات', to: '/account/store/subscription', icon: 'mdi-palette-swatch' },
