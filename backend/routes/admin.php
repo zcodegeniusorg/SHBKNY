@@ -333,6 +333,12 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::get('returns/{return_request}', [AdminReturnController::class, 'show'])
         ->middleware('permission:returns.view,sanctum')
         ->name('admin.returns.show');
+    Route::post('returns/{return_request}/approve', [AdminReturnController::class, 'approve'])
+        ->middleware('permission:returns.manage,sanctum')
+        ->name('admin.returns.approve');
+    Route::post('returns/{return_request}/reject', [AdminReturnController::class, 'reject'])
+        ->middleware('permission:returns.manage,sanctum')
+        ->name('admin.returns.reject');
 
     /* ---------------------------------------------------------------------
      * Coupons (S2) — عرض/إدارة كوبونات المنصة.

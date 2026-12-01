@@ -58,7 +58,18 @@
           <ul class="ps-5 mb-3">
             <li v-for="(it, i) in detail.items || []" :key="i" class="text-body-2">{{ it.name || it.product_name || it.order_item_id || 'بند' }} × {{ it.quantity ?? it.qty ?? 1 }}</li>
           </ul>
-          <div class="d-flex justify-end"><VBtn variant="text" @click="detailOpen = false">إغلاق</VBtn></div>
+          <template v-if="canManage && detail.status === 'requested'">
+            <VTextField v-model="amount" type="number" step="0.01" :label="`مبلغ الاسترداد (${detail.currency})`" dir="ltr" variant="outlined" density="compact" class="mb-3" hide-details="auto" />
+            <VTextarea v-model="note" label="ملاحظة القرار (إلزامية عند الرفض)" rows="2" variant="outlined" density="compact" hide-details="auto" />
+            <VAlert v-if="actionError" type="error" variant="tonal" density="compact" class="mt-3">{{ actionError }}</VAlert>
+          </template>
+          <div class="d-flex justify-end ga-2 mt-3">
+            <template v-if="canManage && detail.status === 'requested'">
+              <VBtn color="error" variant="tonal" :loading="acting" @click="decide('reject')">رفض</VBtn>
+              <VBtn color="success" :loading="acting" @click="decide('approve')">موافقة واسترداد</VBtn>
+            </template>
+            <VBtn variant="text" @click="detailOpen = false">إغلاق</VBtn>
+          </div>
         </VCard>
       </VDialog>
     </template>
@@ -74,6 +85,7 @@ useHead({ title: 'المرتجعات — لوحة الإدارة' })
 
 const { can } = useAdmin()
 const canView = computed(() => can('returns.view'))
+const canManage = computed(() => can('returns.manage'))
 
 const STATUS: Record<string, string> = { requested: 'بانتظار القرار', completed: 'مكتمل', rejected: 'مرفوض', cancelled: 'ملغي' }
 const TYPE: Record<string, string> = { return: 'إرجاع', exchange: 'استبدال' }
@@ -108,7 +120,41 @@ async function load(p = page.value) {
 
 const detailOpen = ref(false)
 const detail = ref<any>(null)
+const amount = ref<string | number>('')
+const note = ref('')
+const acting = ref(false)
+const actionError = ref('')
+
+async function decide(kind: 'approve' | 'reject') {
+  actionError.value = ''
+  if (kind === 'reject' && note.value.trim().length < 3) {
+    actionError.value = 'اكتب سبب الرفض.'
+    return
+  }
+  if (kind === 'approve' && !(Number(amount.value) > 0)) {
+    actionError.value = 'أدخل مبلغ الاسترداد.'
+    return
+  }
+  acting.value = true
+  try {
+    const body = kind === 'approve'
+      ? { refund_amount_minor: Math.round(Number(amount.value) * 100), note: note.value || undefined }
+      : { note: note.value.trim() }
+    const res = await api<any>(`/api/v1/admin/returns/${detail.value.id}/${kind}`, { method: 'POST', body })
+    detail.value = res.data
+    detailOpen.value = false
+    await load()
+  } catch (e) {
+    actionError.value = mapFetchError(e).message
+  } finally {
+    acting.value = false
+  }
+}
+
 async function openDetail(r: any) {
+  amount.value = ''
+  note.value = ''
+  actionError.value = ''
   try {
     const res = await api<any>(`/api/v1/admin/returns/${r.id}`)
     detail.value = res.data
