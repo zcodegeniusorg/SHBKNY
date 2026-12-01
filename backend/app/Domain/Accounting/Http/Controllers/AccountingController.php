@@ -33,7 +33,7 @@ class AccountingController extends Controller
         /* مسار التاجر: لا يسقط أبدًا إلى دفاتر المنصة. */
         if ($store !== null) {
             $store = $store instanceof Store ? $store : Store::query()->findOrFail($store);
-            $this->authorize('update', $store);
+            $this->authorize('viewFinance', $store);
 
             return [AccountingService::STORE, $store->id];
         }

@@ -192,6 +192,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('account/store/orders/{sub_order}/tracking', [\App\Domain\Checkout\Http\Controllers\MerchantOrderExtrasController::class, 'tracking'])->name('account.store.orders.tracking');
     Route::get('account/store/orders/{sub_order}/notes', [\App\Domain\Checkout\Http\Controllers\MerchantOrderExtrasController::class, 'notes'])->name('account.store.orders.notes');
     Route::post('account/store/orders/{sub_order}/notes', [\App\Domain\Checkout\Http\Controllers\MerchantOrderExtrasController::class, 'addNote'])->name('account.store.orders.notes.add');
+    Route::get('account/store/{store}/team', [\App\Domain\Stores\Http\Controllers\StoreTeamController::class, 'index'])->name('account.store.team.index');
+    Route::post('account/store/{store}/team', [\App\Domain\Stores\Http\Controllers\StoreTeamController::class, 'store'])->name('account.store.team.store');
+    Route::delete('account/store/{store}/team/{member}', [\App\Domain\Stores\Http\Controllers\StoreTeamController::class, 'destroy'])->whereNumber('member')->name('account.store.team.destroy');
     Route::get('account/store/{store}/profit-report', [\App\Domain\Finance\Http\Controllers\ProfitReportController::class, 'store'])->name('account.store.profit-report');
     Route::get('account/store/{store}/stats', [MyStoreController::class, 'stats'])->name('account.store.stats.show');
     Route::post('account/store', [MyStoreController::class, 'store'])->name('account.store.create');

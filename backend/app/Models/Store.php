@@ -136,6 +136,11 @@ class Store extends Model
             ->exists();
     }
 
+    public function isAccountant(User $user): bool
+    {
+        return $this->members()->where('user_id', $user->id)->where('role', 'accountant')->exists();
+    }
+
     public function isMember(User $user): bool
     {
         return $this->isOwner($user)

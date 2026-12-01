@@ -25,7 +25,7 @@ class ProfitReportController extends Controller
      */
     public function store(Request $request, Store $store): JsonResponse
     {
-        $this->authorize('update', $store);
+        $this->authorize('viewFinance', $store);
 
         $v = $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date']]);
 

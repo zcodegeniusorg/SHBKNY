@@ -20,6 +20,12 @@ class StorePolicy
         return $store->isOwner($actor) || $store->isStaff($actor);
     }
 
+    /** الدفاتر وتقرير الربح: المالك أو الموظف أو المحاسب (قراءة فقط). */
+    public function viewFinance(User $actor, Store $store): bool
+    {
+        return $store->isOwner($actor) || $store->isStaff($actor) || $store->isAccountant($actor);
+    }
+
     /** صلاحية كاملة (crud منشئ/محدّث/أرشيف) — owner أو staff. */
     public function manage(User $actor, Store $store): bool
     {

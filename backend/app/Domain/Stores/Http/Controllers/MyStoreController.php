@@ -35,6 +35,12 @@ class MyStoreController extends Controller
     {
         $store = $request->user()->store;
 
+        /* المحاسب (عضو بدور accountant) يرى متجر الفريق الذي ينتمي إليه. */
+        if (! $store instanceof Store) {
+            $member = \App\Models\StoreMember::query()->where('user_id', $request->user()->id)->where('role', 'accountant')->first();
+            $store = $member?->store;
+        }
+
         abort_unless($store instanceof Store, 404);
 
         return ApiResponse::success(new StoreResource($store));
