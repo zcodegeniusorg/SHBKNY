@@ -5,6 +5,7 @@ namespace App\Domain\Admin\Http\Controllers;
 use App\Domain\Admin\Actions\AdminUpdateUserAction;
 use App\Domain\Admin\Http\Requests\UpdateAdminUserRequest;
 use App\Domain\Admin\Http\Resources\AdminUserResource;
+use App\Domain\Admin\Services\AdminUserManagementService;
 use App\Domain\Admin\Support\AdminFilters;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -105,5 +106,69 @@ class AdminUserController extends Controller
         $updated = (app(AdminUpdateUserAction::class))->run($user, $request->validated());
 
         return ApiResponse::success(new AdminUserResource($updated));
+    }
+
+    /**
+     * @group Admin
+     *
+     * إيقاف مستخدم بسبب مع إنهاء كل جلساته (للوحات الإدارية فقط).
+     *
+     * @urlParam user int required معرف المستخدم.
+     *
+     * @bodyParam reason string required سبب الإيقاف.
+     */
+    public function suspend(Request $request, User $user, AdminUserManagementService $service): JsonResponse
+    {
+        $data = $request->validate(['reason' => ['required', 'string', 'min:3', 'max:1000']]);
+
+        return ApiResponse::success(new AdminUserResource(
+            $service->suspend($user, $request->user(), $data['reason']),
+        ));
+    }
+
+    /**
+     * @group Admin
+     *
+     * إعادة تفعيل مستخدم موقوف.
+     *
+     * @urlParam user int required معرف المستخدم.
+     */
+    public function reactivate(Request $request, User $user, AdminUserManagementService $service): JsonResponse
+    {
+        return ApiResponse::success(new AdminUserResource(
+            $service->reactivate($user, $request->user()),
+        ));
+    }
+
+    /**
+     * @group Admin
+     *
+     * تعيين كلمة مرور جديدة وإنهاء كل الجلسات.
+     *
+     * @urlParam user int required معرف المستخدم.
+     *
+     * @bodyParam password string required كلمة المرور الجديدة (8 أحرف على الأقل).
+     */
+    public function resetPassword(Request $request, User $user, AdminUserManagementService $service): JsonResponse
+    {
+        $data = $request->validate(['password' => ['required', 'string', 'min:8', 'max:128']]);
+
+        return ApiResponse::success(new AdminUserResource(
+            $service->resetPassword($user, $request->user(), $data['password']),
+        ));
+    }
+
+    /**
+     * @group Admin
+     *
+     * حذف مستخدم بإخفاء هويته (الطلبات والفواتير تبقى).
+     *
+     * @urlParam user int required معرف المستخدم.
+     */
+    public function destroy(Request $request, User $user, AdminUserManagementService $service): JsonResponse
+    {
+        return ApiResponse::success(new AdminUserResource(
+            $service->anonymize($user, $request->user()),
+        ));
     }
 }

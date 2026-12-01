@@ -3,7 +3,11 @@
 namespace App\Domain\Stores\Http\Controllers;
 
 use App\Domain\Admin\Support\AdminFilters;
+use App\Domain\Stores\Actions\UpdateStoreAction;
 use App\Domain\Stores\Actions\UpdateStoreStatusAction;
+use App\Domain\Stores\Http\Requests\UpdateStoreRequest;
+use App\Domain\Stores\Services\AdminStoreManagementService;
+use App\Models\User;
 use App\Domain\Stores\Http\Requests\UpdateStoreBannersRequest;
 use App\Domain\Stores\Http\Requests\UpdateStoreStatusRequest;
 use App\Domain\Stores\Http\Resources\StoreResource;
@@ -158,5 +162,75 @@ class AdminStoreController extends Controller
         }
 
         return $candidate;
+    }
+
+    /**
+     * @group Admin
+     *
+     * تعديل بيانات المتجر كاملة (نصوص وسياسات واتصال). الصور تُرفع من لوحة التاجر.
+     *
+     * @urlParam store int required معرف المتجر.
+     */
+    public function edit(UpdateStoreRequest $request, Store $store): JsonResponse
+    {
+        $data = collect($request->validated())->except([
+            'logo', 'logo_remove',
+            'offers_banner_image', 'offers_banner_image_remove',
+            'gift_banner_image', 'gift_banner_image_remove',
+        ])->all();
+
+        $store = app(UpdateStoreAction::class)->run($store, $data);
+
+        return ApiResponse::success(new StoreResource($store->loadMissing('owner')));
+    }
+
+    /**
+     * @group Admin
+     *
+     * رفض المتجر بسبب يصل للمالك.
+     *
+     * @urlParam store int required معرف المتجر.
+     *
+     * @bodyParam reason string required سبب الرفض.
+     */
+    public function reject(Request $request, Store $store, AdminStoreManagementService $service): JsonResponse
+    {
+        $data = $request->validate(['reason' => ['required', 'string', 'min:3', 'max:2000']]);
+
+        return ApiResponse::success(new StoreResource(
+            $service->reject($store, $request->user(), $data['reason'])->loadMissing('owner'),
+        ));
+    }
+
+    /**
+     * @group Admin
+     *
+     * نقل ملكية المتجر.
+     *
+     * @urlParam store int required معرف المتجر.
+     *
+     * @bodyParam user_id int required المالك الجديد.
+     */
+    public function changeOwner(Request $request, Store $store, AdminStoreManagementService $service): JsonResponse
+    {
+        $data = $request->validate(['user_id' => ['required', 'integer', 'exists:users,id']]);
+
+        return ApiResponse::success(new StoreResource(
+            $service->changeOwner($store, $request->user(), User::query()->findOrFail($data['user_id']))->loadMissing('owner'),
+        ));
+    }
+
+    /**
+     * @group Admin
+     *
+     * حذف المتجر (أرشفة). مرفوض مع وجود طلبات غير منتهية أو رصيد.
+     *
+     * @urlParam store int required معرف المتجر.
+     */
+    public function destroy(Request $request, Store $store, AdminStoreManagementService $service): JsonResponse
+    {
+        $service->delete($store, $request->user());
+
+        return ApiResponse::success(['deleted' => true]);
     }
 }

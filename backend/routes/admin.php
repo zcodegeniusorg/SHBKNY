@@ -56,6 +56,19 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
         ->middleware('permission:users.manage,sanctum')
         ->name('admin.users.update');
 
+    Route::post('users/{user}/suspend', [AdminUserController::class, 'suspend'])
+        ->middleware('permission:users.manage,sanctum')
+        ->name('admin.users.suspend');
+    Route::post('users/{user}/reactivate', [AdminUserController::class, 'reactivate'])
+        ->middleware('permission:users.manage,sanctum')
+        ->name('admin.users.reactivate');
+    Route::post('users/{user}/password', [AdminUserController::class, 'resetPassword'])
+        ->middleware('permission:users.manage,sanctum')
+        ->name('admin.users.password');
+    Route::delete('users/{user}', [AdminUserController::class, 'destroy'])
+        ->middleware('permission:users.manage,sanctum')
+        ->name('admin.users.destroy');
+
     Route::get('audit-logs', [AdminAuditController::class, 'index'])
         ->middleware('permission:audit.view,sanctum')
         ->name('admin.audit-logs.index');
@@ -188,6 +201,18 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::patch('stores/{store}', [AdminStoreController::class, 'update'])
         ->middleware('permission:stores.manage,sanctum')
         ->name('admin.stores.update');
+    Route::put('stores/{store}', [AdminStoreController::class, 'edit'])
+        ->middleware('permission:stores.manage,sanctum')
+        ->name('admin.stores.edit');
+    Route::post('stores/{store}/reject', [AdminStoreController::class, 'reject'])
+        ->middleware('permission:stores.manage,sanctum')
+        ->name('admin.stores.reject');
+    Route::post('stores/{store}/owner', [AdminStoreController::class, 'changeOwner'])
+        ->middleware('permission:stores.manage,sanctum')
+        ->name('admin.stores.owner');
+    Route::delete('stores/{store}', [AdminStoreController::class, 'destroy'])
+        ->middleware('permission:stores.manage,sanctum')
+        ->name('admin.stores.destroy');
     Route::patch('stores/{store}/banners', [AdminStoreController::class, 'updateBanners'])
         ->middleware('permission:stores.manage,sanctum')
         ->name('admin.stores.banners.update');

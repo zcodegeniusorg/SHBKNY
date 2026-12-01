@@ -2,6 +2,7 @@
 
 namespace App\Domain\Admin\Actions;
 
+use App\Models\AuthSession;
 use App\Models\User;
 use App\Support\Audit\AuditService;
 
@@ -21,6 +22,11 @@ final class AdminUpdateUserAction
 
         if (array_key_exists('is_active', $data)) {
             $user->is_active = (bool) $data['is_active'];
+
+            if (! $user->is_active) {
+                AuthSession::query()->where('user_id', $user->id)->delete();
+                $user->tokens()->delete();
+            }
         }
 
         $user->save();

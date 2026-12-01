@@ -47,6 +47,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'suspended_at' => 'datetime',
+            'anonymized_at' => 'datetime',
             'is_active' => 'boolean',
             'password' => 'hashed',
             'notification_preferences' => 'array',
