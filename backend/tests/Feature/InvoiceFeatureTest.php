@@ -129,7 +129,9 @@ test('cod delivery issues an invoice for the sub-order', function () {
     ], ['Idempotency-Key' => 'inv-cod-'.uniqid()])->assertStatus(201);
 
     $subId = $res->json('data.sub_orders.0.id');
-    expect(Invoice::query()->where('sub_order_id', $subId)->count())->toBe(0);
+    // COD: الفاتورة تصدر عند الطلب (غير مدفوعة).
+    expect(Invoice::query()->where('sub_order_id', $subId)->count())->toBe(1)
+        ->and(Invoice::query()->where('sub_order_id', $subId)->first()->payment_status)->toBe('unpaid');
 
     // COD: simulate a sub that reached shipped without an explicit paid step.
     $sub = SubOrder::query()->find($subId);
@@ -139,7 +141,8 @@ test('cod delivery issues an invoice for the sub-order', function () {
 
     $invoice = Invoice::query()->where('sub_order_id', $subId)->first();
     expect($invoice)->not->toBeNull()
-        ->and($invoice->payment_method)->toBe('cod');
+        ->and($invoice->payment_method)->toBe('cod')
+        ->and($invoice->payment_status)->toBe('paid');
 });
 
 test('refunding a paid sub-order issues a credit note (idempotent)', function () {

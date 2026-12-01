@@ -10,6 +10,7 @@ use App\Domain\Loyalty\Services\LoyaltyService;
 use App\Domain\Payments\Services\PaymentService;
 use App\Domain\Payments\Services\StockHoldService;
 use App\Domain\Users\Models\UserAddress;
+use App\Domain\Billing\Services\InvoiceService;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\InfluencerCampaign;
@@ -342,6 +343,7 @@ final class PlaceOrderAction
                     'product_name' => $line->product->name,
                     'variant_attributes' => $line->variant?->attributes,
                     'unit_price_minor' => $line->unitPriceMinor,
+                    'unit_cost_minor' => $line->product->cost_price_minor,
                     'quantity' => $line->quantity,
                     'line_total_minor' => $line->unitPriceMinor * $line->quantity,
                     'currency' => $calculated->currency,
@@ -349,6 +351,11 @@ final class PlaceOrderAction
             }
 
             $subOrder->items()->createMany($subItems);
+
+            /* COD: الفاتورة تصدر لحظة الطلب (غير مدفوعة) وتتحول لمدفوعة عند استلام الكاش. */
+            if ($method === PaymentMethod::COD) {
+                InvoiceService::issueForSubOrder($subOrder->refresh());
+            }
 
             OrderStatusHistory::create([
                 'order_id' => $order->id,

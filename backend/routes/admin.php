@@ -2,6 +2,7 @@
 
 use App\Domain\Admin\Http\Controllers\AdminAuditController;
 use App\Domain\Products\Http\Controllers\AdminProductController;
+use App\Domain\Finance\Http\Controllers\ProfitReportController;
 use App\Domain\Admin\Http\Controllers\AdminDashboardController;
 use App\Domain\Admin\Http\Controllers\AdminFeatureFlagController;
 use App\Domain\Admin\Http\Controllers\AdminLegalPageController;
@@ -211,6 +212,9 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::delete('products/{product}', [AdminProductController::class, 'destroy'])
         ->middleware('permission:products.manage,sanctum')->name('admin.products.destroy');
 
+    Route::get('profit-report', [ProfitReportController::class, 'admin'])
+        ->middleware('permission:finance.view,sanctum')->name('admin.profit-report');
+
     Route::get('stores', [AdminStoreController::class, 'index'])
         ->middleware('permission:stores.view,sanctum')
         ->name('admin.stores.index');
@@ -300,6 +304,10 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
         ->whereNumber('sub_order')
         ->middleware('permission:orders.manage,sanctum')
         ->name('admin.sub-orders.transition');
+    Route::post('sub-orders/{sub_order}/cod-collected', [AdminOrderController::class, 'collectCod'])
+        ->whereNumber('sub_order')
+        ->middleware('permission:orders.manage,sanctum')
+        ->name('admin.sub-orders.cod-collected');
     Route::post('sub-orders/{sub_order}/cancel', [AdminOrderController::class, 'cancel'])
         ->whereNumber('sub_order')
         ->middleware('permission:orders.manage,sanctum')

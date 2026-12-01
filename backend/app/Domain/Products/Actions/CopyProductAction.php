@@ -51,6 +51,7 @@ final class CopyProductAction
                 'width_cm' => $source->width_cm,
                 'height_cm' => $source->height_cm,
                 'warranty' => $source->warranty,
+                'cost_price_minor' => $source->cost_price_minor,
                 'lead_time_days' => (int) ($source->lead_time_days ?? 1),
                 'shipping_info' => $source->shipping_info,
                 'seo' => $source->seo,

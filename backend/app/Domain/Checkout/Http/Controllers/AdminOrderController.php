@@ -170,6 +170,25 @@ class AdminOrderController extends Controller
         return ApiResponse::success(new AdminOrderResource($model->load(self::WITH)), [], 201);
     }
 
+    /**
+     * @group Admin
+     *
+     * تسجيل استلام الكاش لطلب فرعي بالدفع عند الاستلام (يسوّي الدفتر ويحوّل الفاتورة إلى مدفوعة).
+     *
+     * @bodyParam note string ملاحظة.
+     */
+    public function collectCod(Request $request, int $subOrder): JsonResponse
+    {
+        $data = $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:2000']]);
+        $sub = SubOrder::query()->findOrFail($subOrder);
+
+        OrderStatusMachine::collectCod($sub, $request->user(), $data['note'] ?? null);
+
+        $order = Order::query()->with(self::WITH)->findOrFail($sub->order_id);
+
+        return ApiResponse::success(new AdminOrderResource($order));
+    }
+
     private function apply(Request $request, int $subOrderId, OrderStatus $to, ?string $note): JsonResponse
     {
         $sub = SubOrder::query()->findOrFail($subOrderId);

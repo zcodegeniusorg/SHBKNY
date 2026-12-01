@@ -178,6 +178,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('reports', [ReportController::class, 'store'])->name('reports.store');
 
     Route::get('account/store', [MyStoreController::class, 'show'])->name('account.store.show');
+    Route::get('account/store/{store}/profit-report', [\App\Domain\Finance\Http\Controllers\ProfitReportController::class, 'store'])->name('account.store.profit-report');
     Route::get('account/store/{store}/stats', [MyStoreController::class, 'stats'])->name('account.store.stats.show');
     Route::post('account/store', [MyStoreController::class, 'store'])->name('account.store.create');
     Route::put('account/store/{store}', [MyStoreController::class, 'update'])->name('account.store.update');
@@ -318,6 +319,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('account/store/orders/{sub_order}/transition', [MerchantOrderController::class, 'transition'])
         ->middleware('idempotency')
         ->name('account.store.orders.transition');
+    Route::post('account/store/orders/{sub_order}/cod-collected', [MerchantOrderController::class, 'collectCod'])
+        ->middleware('idempotency')
+        ->name('account.store.orders.cod-collected');
 
     /* S4 — الفواتير (عميل + تاجر). */
     Route::get('account/invoices', [InvoiceController::class, 'index'])->name('account.invoices.index');

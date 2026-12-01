@@ -40,6 +40,7 @@ class StoreProductRequest extends FormRequest
             'length_cm' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'width_cm' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'height_cm' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'cost_price' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'warranty' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'lead_time_days' => ['sometimes', 'integer', 'min:0', 'max:365'],
             'shipping_info' => ['sometimes', 'nullable', 'array'],

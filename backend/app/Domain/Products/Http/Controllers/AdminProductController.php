@@ -94,6 +94,7 @@ class AdminProductController extends Controller
             'sku' => ['sometimes', 'nullable', 'string', 'max:64'],
             'barcode' => ['sometimes', 'nullable', 'string', 'max:64'],
             'price' => ['sometimes', 'numeric', 'min:0', 'max:9999999999.99'],
+            'cost_price' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'price_prev' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'stock' => ['sometimes', 'integer', 'min:0'],
             'stock_alert' => ['sometimes', 'integer', 'min:0'],

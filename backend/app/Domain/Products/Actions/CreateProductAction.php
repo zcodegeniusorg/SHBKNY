@@ -65,6 +65,7 @@ final class CreateProductAction
                 'width_cm' => $data['width_cm'] ?? null,
                 'height_cm' => $data['height_cm'] ?? null,
                 'warranty' => $data['warranty'] ?? null,
+                'cost_price_minor' => isset($data['cost_price']) ? Money::toMinor((string) $data['cost_price']) : null,
                 'lead_time_days' => $data['lead_time_days'] ?? 1,
                 'shipping_info' => $data['shipping_info'] ?? null,
                 'seo' => $data['seo'] ?? null,

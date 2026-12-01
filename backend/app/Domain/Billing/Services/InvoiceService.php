@@ -54,7 +54,12 @@ final class InvoiceService
             $year = (int) now()->format('Y');
             $seq = DocumentNumberService::next(DocumentNumberService::TYPE_INVOICE, $year);
 
+            $paid = in_array($sub->payment_status instanceof \BackedEnum ? $sub->payment_status->value : (string) $sub->payment_status, ['paid', 'partially_refunded'], true);
+
             return Invoice::create([
+                ...TaxService::forTotal((int) $sub->total_minor),
+                'payment_status' => $paid ? 'paid' : 'unpaid',
+                'paid_at' => $paid ? now() : null,
                 'number' => DocumentNumberService::format(DocumentNumberService::TYPE_INVOICE, $seq, $year),
                 'order_id' => (int) $order->id,
                 'sub_order_id' => (int) $sub->id,
@@ -76,6 +81,15 @@ final class InvoiceService
                 'issued_at' => now(),
             ]);
         });
+    }
+
+    /** عند تحصيل الدفع (بطاقة أو استلام كاش COD) تتحول الفاتورة المصدرة مسبقًا إلى مدفوعة. */
+    public static function markPaid(SubOrder $sub): void
+    {
+        Invoice::query()
+            ->where('sub_order_id', $sub->id)
+            ->where('payment_status', '!=', 'paid')
+            ->update(['payment_status' => 'paid', 'paid_at' => now()]);
     }
 
     public static function issueCreditNoteForReturn(ReturnRequest $rr, int $amountMinor): ?CreditNote

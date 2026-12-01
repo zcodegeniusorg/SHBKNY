@@ -98,6 +98,10 @@ final class UpdateProductAction
             }
         }
 
+        if (array_key_exists('cost_price', $data)) {
+            $payload['cost_price_minor'] = $data['cost_price'] === null ? null : Money::toMinor((string) $data['cost_price']);
+        }
+
         if (array_key_exists('sku', $data)) {
             $payload['sku'] = $data['sku'];
         }

@@ -97,4 +97,22 @@ class MerchantOrderController extends Controller
 
         return ApiResponse::success(new SubOrderResource($subOrder->load(['store', 'items', 'order'])));
     }
+
+    /**
+     * @group Merchant Orders
+     *
+     * تسجيل استلام الكاش لطلب بالدفع عند الاستلام بعد الشحن/التسليم.
+     *
+     * @authenticated
+     *
+     * @urlParam sub_order int required معرف الطلب الفرعي.
+     */
+    public function collectCod(Request $request, SubOrder $subOrder): JsonResponse
+    {
+        $this->authorize('manage', $subOrder);
+
+        OrderStatusMachine::collectCod($subOrder, $request->user(), $request->input('note'));
+
+        return ApiResponse::success(new SubOrderResource($subOrder->load(['store', 'items', 'order'])));
+    }
 }

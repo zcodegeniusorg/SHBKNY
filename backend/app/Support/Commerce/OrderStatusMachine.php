@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\ProductVariant;
 use App\Models\SubOrder;
 use App\Models\User;
@@ -19,6 +20,7 @@ use App\Support\Audit\AuditService;
 use App\Support\Notifications\NotificationService;
 use App\Support\Notifications\NotificationType;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 /**
  * آلة الحالات المشتركة للطلب والطلب الفرعي (قسم 37) [2.8].
@@ -129,6 +131,7 @@ final class OrderStatusMachine
             /* الدفع عند الاستلام: يُحصَّل الدفع لحظة التسليم أو الإكمال. */
             if ($paymentStatus === null
                 && $entity->order->payment_method === PaymentMethod::COD
+                && ! (bool) Setting::get('cod.require_cash_confirmation', false)
                 && in_array($to->value, [OrderStatus::Delivered->value, OrderStatus::Completed->value], true)) {
                 $paymentStatus = PaymentStatus::Paid;
             }
@@ -151,13 +154,7 @@ final class OrderStatusMachine
             if ($toPayment === PaymentStatus::Paid
                 && ! $wasSettled
             ) {
-                LedgerService::settleSubOrder($entity, $actor);
-                InvoiceService::issueForSubOrder($entity);
-                if ($entity->order?->user instanceof User) {
-                    LoyaltyService::earnForSubOrder($entity->order->user, $entity);
-                }
-                // Affiliate (influencer) commissions: pending -> payable + credit ledger.
-                CommissionSettlementService::settleForSubOrder($entity, $actor);
+                self::settleOnPayment($entity, $actor);
             }
 
             if ($wasSettled && in_array($to, [OrderStatus::Cancelled, OrderStatus::Refunded, OrderStatus::PartiallyRefunded], true)) {
@@ -239,6 +236,63 @@ final class OrderStatusMachine
         if ($entity instanceof SubOrder) {
             self::reconcileParentOrder($entity->order, $actor);
         }
+    }
+
+    /**
+     * التسوية عند تحوّل الدفع إلى paid لأول مرة: قيود الدفتر، الفاتورة، النقاط، عمولات المسوّقين.
+     */
+    private static function settleOnPayment(SubOrder $entity, ?Model $actor): void
+    {
+        LedgerService::settleSubOrder($entity, $actor);
+        InvoiceService::issueForSubOrder($entity);
+        InvoiceService::markPaid($entity);
+        if ($entity->order?->user instanceof User) {
+            LoyaltyService::earnForSubOrder($entity->order->user, $entity);
+        }
+        // Affiliate (influencer) commissions: pending -> payable + credit ledger.
+        CommissionSettlementService::settleForSubOrder($entity, $actor);
+    }
+
+    /**
+     * خطوة "تم استلام الكاش" لطلب COD (التاجر أو الأدمن). تُنفَّذ بعد التسليم، مرة واحدة.
+     */
+    public static function collectCod(SubOrder $sub, ?Model $actor = null, ?string $note = null): SubOrder
+    {
+        $sub->loadMissing('order');
+
+        if ($sub->order->payment_method !== PaymentMethod::COD) {
+            throw new ApiException(ErrorCode::CONFLICT, 'هذا الطلب ليس دفعًا عند الاستلام.');
+        }
+        if ($sub->cod_collected_at !== null || $sub->payment_status === PaymentStatus::Paid) {
+            throw new ApiException(ErrorCode::CONFLICT, 'تم تسجيل استلام الكاش مسبقًا.');
+        }
+        if (! in_array($sub->status, [OrderStatus::Shipped, OrderStatus::Delivered, OrderStatus::Completed], true)) {
+            throw new ApiException(ErrorCode::CONFLICT, 'لا يمكن تسجيل استلام الكاش قبل شحن الطلب.');
+        }
+
+        DB::transaction(function () use ($sub, $actor, $note): void {
+            $sub->update([
+                'payment_status' => PaymentStatus::Paid,
+                'cod_collected_at' => now(),
+                'cod_collected_by' => $actor?->getKey(),
+            ]);
+
+            self::settleOnPayment($sub, $actor);
+
+            OrderStatusHistory::create([
+                'order_id' => $sub->order_id,
+                'sub_order_id' => $sub->id,
+                'from_status' => $sub->status->value,
+                'to_status' => $sub->status->value,
+                'actor_type' => $actor?->getMorphClass(),
+                'actor_id' => $actor?->getKey(),
+                'note' => $note ?? 'تم استلام الكاش',
+            ]);
+
+            AuditService::log('order.cod_collected', $sub, [], ['cod_collected_at' => now()->toIso8601String()], 'orders');
+        });
+
+        return $sub->refresh();
     }
 
     /**

@@ -30,6 +30,11 @@ class ProductResource extends JsonResource
             'barcode' => $this->barcode,
             'price' => $this->price,
             'price_minor' => (int) $this->price_minor,
+            /* سعر التكلفة سري: يظهر فقط في مسارات التاجر والأدمن. */
+            'cost_price' => $this->when(
+                $request->is('api/v1/account/store/*', 'api/v1/admin/*'),
+                fn () => $this->cost_price_minor !== null ? Money::toMajor((int) $this->cost_price_minor) : null,
+            ),
             'price_prev' => $this->pricePrev(),
             'price_prev_minor' => $this->price_prev_minor !== null ? (int) $this->price_prev_minor : null,
             'discount_percent' => (int) $this->discount_percent,

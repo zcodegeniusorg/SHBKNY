@@ -26,6 +26,7 @@ class SubOrder extends Model
             'total_minor' => 'integer',
             'refunded_minor' => 'integer',
             'paid_at' => 'datetime',
+            'cod_collected_at' => 'datetime',
             'payment_failed_at' => 'datetime',
         ];
     }
