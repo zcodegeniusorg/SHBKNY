@@ -170,6 +170,16 @@
               class="mb-4"
               :error-messages="fieldErrors('duration_days')"
             />
+            <BaseTextField
+              v-model="form.commission_percent"
+              label="عمولة المنصة لهذه الباقة % (اتركه فارغًا للعمولة الافتراضية)"
+              type="number"
+              min="0"
+              max="50"
+              step="0.01"
+              class="mb-4"
+              :error-messages="fieldErrors('commission_bps')"
+            />
             <VTextarea
               v-model="form.description"
               label="الوصف (اختياري)"
@@ -246,6 +256,7 @@ interface Pkg {
   duration_days: number
   is_active: boolean
   sort_order: number
+  commission_bps?: number | null
   features: PkgFeature[]
 }
 
@@ -281,6 +292,7 @@ const form = reactive({
   duration_days: 365,
   is_active: true,
   sort_order: 0,
+  commission_percent: '' as string | number,
 })
 const features = ref<FeatureForm[]>([])
 
@@ -318,6 +330,7 @@ function openCreate(): void {
   form.duration_days = 365
   form.is_active = true
   form.sort_order = (rows.value.length + 1) * 10
+  form.commission_percent = ''
   features.value = []
   submitError.value = ''
   fieldErrorsRaw.value = {}
@@ -333,6 +346,7 @@ function openEdit(row: Pkg): void {
   form.duration_days = row.duration_days
   form.is_active = row.is_active
   form.sort_order = row.sort_order
+  form.commission_percent = row.commission_bps == null ? '' : row.commission_bps / 100
   features.value = row.features.map((f) => ({ ...f, limit: f.limit ?? 0 }))
   submitError.value = ''
   fieldErrorsRaw.value = {}
@@ -390,6 +404,7 @@ async function submit(): Promise<void> {
       duration_days: form.duration_days,
       is_active: form.is_active,
       sort_order: Number(form.sort_order) || 0,
+      commission_bps: form.commission_percent === '' || form.commission_percent == null ? null : Math.round(Number(form.commission_percent) * 100),
       features: features.value.map((f) => ({
         key: f.key.trim(),
         label: f.label.trim(),
