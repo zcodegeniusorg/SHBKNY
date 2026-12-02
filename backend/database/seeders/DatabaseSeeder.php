@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
         $this->call(CurrencySeeder::class);
         $this->call(HomeSectionSeeder::class);
         $this->call(PackageSeeder::class);
+        $this->call(LegalPageSeeder::class);
 
         $this->seedDefaults();
 
