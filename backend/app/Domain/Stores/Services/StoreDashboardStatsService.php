@@ -61,6 +61,8 @@ final class StoreDashboardStatsService
             'commissions' => $this->toMajorString($this->commissionsMinor($storeId, $start, $now)),
             'sales' => $this->toMajorString($this->salesMinor($storeId, $start, $now)),
             'orders_count' => $this->ordersCount($storeId, $start, $now),
+            // شارة الطلبات في القائمة: طلبات بانتظار المعالجة الآن (بغض النظر عن الفترة).
+            'open_orders_count' => $this->openOrdersCount($storeId),
             'visitors' => $this->eventCount($storeId, AnalyticsEventType::StoreView->value, $start, $now),
             'views' => $this->storeViewEvents($storeId, $start, $now)['count'] + $this->productViewEvents($storeId, $start, $now)['count'],
 
@@ -119,6 +121,15 @@ final class StoreDashboardStatsService
     /**
      * عدد الطلبات الفرعية النشطة عبر الفترة.
      */
+    private function openOrdersCount(int $storeId): int
+    {
+        return (int) SubOrder::query()
+            ->withoutGlobalScope(StoreScope::class)
+            ->where('store_id', $storeId)
+            ->whereIn('status', [OrderStatus::PendingPayment->value, OrderStatus::Paid->value, OrderStatus::Processing->value])
+            ->count();
+    }
+
     private function ordersCount(int $storeId, Carbon $from, Carbon $to): int
     {
         return (int) SubOrder::query()

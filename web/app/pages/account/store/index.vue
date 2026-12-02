@@ -27,7 +27,7 @@
           </button>
 
           <button class="dash-icon-btn" aria-label="إشعارات">
-            <VBadge content="1" color="error">
+            <VBadge :content="notifCount" :model-value="notifCount > 0" color="error">
               <VIcon icon="mdi-bell-outline" size="20" />
             </VBadge>
           </button>
@@ -72,7 +72,7 @@
             <span>إدارة المنتجات</span>
           </NuxtLink>
           <NuxtLink to="/account/store/orders" class="dash-nav-link">
-            <VBadge content="12" color="error" class="me-2 order-badge">
+            <VBadge :content="stats?.open_orders_count ?? 0" :model-value="(stats?.open_orders_count ?? 0) > 0" color="error" class="me-2 order-badge">
               <VIcon icon="mdi-cart-outline" size="20" class="nav-i" />
             </VBadge>
             <span>الطلبات</span>
@@ -510,6 +510,7 @@ interface DashStats {
   commissions: string
   sales: string
   orders_count: number
+  open_orders_count?: number
   visitors: number
   views: number
   trends: DashTrend
@@ -520,6 +521,16 @@ interface DashStats {
   countries: DashCountry[]
   funnel: DashFunnel
   rating: DashRating
+}
+
+const notifCount = ref(0)
+async function loadNotifCount(): Promise<void> {
+  try {
+    const res = await api<{ data: { count: number } }>('/api/v1/account/notifications/unread-count')
+    notifCount.value = res.data.count ?? 0
+  } catch {
+    notifCount.value = 0
+  }
 }
 
 async function loadStats(): Promise<void> {
@@ -538,6 +549,7 @@ async function loadStats(): Promise<void> {
 }
 
 onMounted(() => {
+  loadNotifCount()
   void loadStats()
 })
 

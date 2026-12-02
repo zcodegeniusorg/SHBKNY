@@ -46,3 +46,14 @@ test('merchant finance export works and requires auth', function () {
     auth()->forgetGuards();
     test()->getJson('/api/v1/account/finance/store/export')->assertStatus(401);
 });
+
+test('dashboard stats expose the real count of orders awaiting action (sidebar badge), zero when none', function () {
+    [$merchant, $store] = exportSetup();
+    test()->actingAs($merchant)->getJson("/api/v1/account/store/{$store->id}/stats?period=30")
+        ->assertOk()->assertJsonPath('data.open_orders_count', 1);
+
+    $empty = User::factory()->create();
+    $s2 = Store::create(['user_id' => $empty->id, 'name' => 'فارغ', 'slug' => 'em-'.uniqid(), 'status' => 'active']);
+    test()->actingAs($empty)->getJson("/api/v1/account/store/{$s2->id}/stats?period=30")
+        ->assertOk()->assertJsonPath('data.open_orders_count', 0);
+});
