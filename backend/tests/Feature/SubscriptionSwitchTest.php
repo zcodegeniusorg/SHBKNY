@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-function switchPlan(int $products = 1, ?int $bps = 300): Package
+function subSwitchPlan(int $products = 1, ?int $bps = 300): Package
 {
     $p = Package::create(['name' => 'خطة', 'slug' => 'p-'.uniqid(), 'price_minor' => 0, 'duration_days' => 30, 'is_active' => true, 'commission_bps' => $bps]);
     $p->features()->create(['feature_key' => 'products', 'label' => 'منتجات', 'enabled' => true, 'limit_value' => $products]);
@@ -16,7 +16,7 @@ function switchPlan(int $products = 1, ?int $bps = 300): Package
     return $p;
 }
 
-function adminUser(): User
+function subSwitchAdmin(): User
 {
     $a = User::factory()->create();
     $a->assignRole('admin');
@@ -26,7 +26,7 @@ function adminUser(): User
 
 test('subscriptions are off by default: no plans shown, subscribing refused, default commission', function () {
     $store = makeTestStore();
-    $plan = switchPlan();
+    $plan = subSwitchPlan();
 
     expect(SubscriptionService::enabled())->toBeFalse();
     $this->getJson('/api/v1/packages')->assertOk()->assertJsonPath('data', []);
@@ -37,7 +37,7 @@ test('subscriptions are off by default: no plans shown, subscribing refused, def
 test('admin switch needs permission and turns the feature on and off', function () {
     $this->actingAs(User::factory()->create())->putJson('/api/v1/admin/subscriptions/switch', ['enabled' => true])->assertStatus(403);
 
-    $admin = adminUser();
+    $admin = subSwitchAdmin();
     $this->actingAs($admin)->getJson('/api/v1/admin/subscriptions/switch')->assertOk()->assertJsonPath('data.enabled', false);
     $this->actingAs($admin)->putJson('/api/v1/admin/subscriptions/switch', ['enabled' => true])->assertOk()->assertJsonPath('data.enabled', true);
     expect(SubscriptionService::enabled())->toBeTrue();
@@ -47,7 +47,7 @@ test('admin switch needs permission and turns the feature on and off', function 
 
 test('when on: plans listed, plan commission and product limit apply; switching off removes enforcement', function () {
     $store = makeTestStore();
-    $plan = switchPlan(1, 300);
+    $plan = subSwitchPlan(1, 300);
     SubscriptionService::setEnabled(true);
 
     $this->getJson('/api/v1/packages')->assertOk()->assertJsonCount(1, 'data');
