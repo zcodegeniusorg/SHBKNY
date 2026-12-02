@@ -21,6 +21,12 @@
     <BaseSkeleton v-if="loading" type="card" :lines="6" />
     <BaseErrorState v-else-if="error" title="تعذّر التحميل" :description="error" @retry="load" />
 
+    <BaseCard v-else-if="!enabled" class="pa-8 text-center">
+      <VIcon size="48" color="primary" class="mb-3">mdi-palette-swatch</VIcon>
+      <div class="text-h6 font-weight-bold mb-1">الباقات غير متاحة حاليًا</div>
+      <p class="text-body-2 text-slate-600 mb-0">تعمل المنصة حاليًا بنظام العمولة فقط ولا حاجة لاشتراك.</p>
+    </BaseCard>
+
     <div v-else>
       <!-- الاشتراك الحالي -->
       <section class="mb-8">
@@ -210,6 +216,7 @@ const busy = ref(false)
 
 const subscriptions = ref<Subscription[]>([])
 const packages = ref<Pkg[]>([])
+const enabled = ref(true)
 const storeIds = ref<number[]>([])
 const invoices = ref<SubInvoice[]>([])
 
@@ -281,10 +288,11 @@ async function load(): Promise<void> {
   error.value = ''
   try {
     const [subRes, invRes] = await Promise.all([
-      api<{ data: { subscriptions: Subscription[]; packages: Pkg[]; store_ids: number[] } }>('/api/v1/account/subscriptions'),
+      api<{ data: { subscriptions: Subscription[]; packages: Pkg[]; store_ids: number[]; enabled?: boolean } }>('/api/v1/account/subscriptions'),
       api<{ data: SubInvoice[]; meta: { total: number } }>('/api/v1/account/subscription-invoices'),
     ])
     subscriptions.value = subRes.data.subscriptions ?? []
+    enabled.value = subRes.data.enabled !== false
     packages.value = subRes.data.packages ?? []
     storeIds.value = subRes.data.store_ids ?? []
     invoices.value = (invRes.data ?? []).slice(0, 12)

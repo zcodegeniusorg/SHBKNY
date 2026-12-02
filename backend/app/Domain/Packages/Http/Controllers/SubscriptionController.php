@@ -43,13 +43,13 @@ class SubscriptionController extends Controller
             ->latest('id')
             ->get();
 
-        $packages = Package::query()
-            ->where('is_active', true)
-            ->with('features')
-            ->orderBy('sort_order')
-            ->get();
+        $enabled = SubscriptionService::enabled();
+        $packages = $enabled
+            ? Package::query()->where('is_active', true)->with('features')->orderBy('sort_order')->get()
+            : collect();
 
         return ApiResponse::success([
+            'enabled' => $enabled,
             'subscriptions' => SubscriptionResource::collection($subscriptions),
             'packages' => PackageResource::collection($packages),
             'store_ids' => $storeIds,

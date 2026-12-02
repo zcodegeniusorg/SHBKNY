@@ -67,3 +67,15 @@ test('when on: plans listed, plan commission and product limit apply; switching 
     SubscriptionService::setEnabled(false);
     expect(LedgerService::commissionBps($store))->toBe(1000)->and($svc->limitFor($store, 'products'))->toBeNull();
 });
+
+test('merchant subscriptions page data hides plans when off and shows them when on', function () {
+    $store = makeTestStore();
+    subSwitchPlan();
+
+    $this->actingAs($store->owner)->getJson('/api/v1/account/subscriptions')->assertOk()
+        ->assertJsonPath('data.enabled', false)->assertJsonPath('data.packages', []);
+
+    SubscriptionService::setEnabled(true);
+    $this->actingAs($store->owner)->getJson('/api/v1/account/subscriptions')->assertOk()
+        ->assertJsonPath('data.enabled', true)->assertJsonCount(1, 'data.packages');
+});
