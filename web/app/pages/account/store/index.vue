@@ -55,58 +55,12 @@
     <!-- Main Container: Sidebar (Right) + Content (Left) in RTL -->
     <div class="dash-body-layout">
       
-      <!-- Right Sidebar Menu -->
-      <aside class="dash-sidebar">
-        <div class="sidebar-title-item">
-          <VIcon icon="mdi-home-outline" size="18" class="me-2" />
-          <span>لوحة تحكم المتجر</span>
-        </div>
-
-        <nav class="dash-nav-list">
-          <NuxtLink to="/account/store" class="dash-nav-link dash-nav-link--active">
-            <VIcon icon="mdi-chart-box-outline" size="20" class="nav-i" />
-            <span>إحصائيات المتجر</span>
-          </NuxtLink>
-          <NuxtLink to="/account/store/products" class="dash-nav-link">
-            <VIcon icon="mdi-package-variant-closed" size="20" class="nav-i" />
-            <span>إدارة المنتجات</span>
-          </NuxtLink>
-          <NuxtLink to="/account/store/orders" class="dash-nav-link">
-            <VBadge :content="stats?.open_orders_count ?? 0" :model-value="(stats?.open_orders_count ?? 0) > 0" color="error" class="me-2 order-badge">
-              <VIcon icon="mdi-cart-outline" size="20" class="nav-i" />
-            </VBadge>
-            <span>الطلبات</span>
-          </NuxtLink>
-          <NuxtLink to="/account/store/campaigns" class="dash-nav-link">
-            <VIcon icon="mdi-tag-outline" size="20" class="nav-i" />
-            <span>إدارة العروض</span>
-          </NuxtLink>
-          <NuxtLink to="/account/store/campaigns" class="dash-nav-link">
-            <VIcon icon="mdi-account-cash-outline" size="20" class="nav-i" />
-            <span>التسويق بالعمولة</span>
-          </NuxtLink>
-          <NuxtLink to="/account/store/influencers" class="dash-nav-link">
-            <VIcon icon="mdi-account-group-outline" size="20" class="nav-i" />
-            <span>المسوقون</span>
-          </NuxtLink>
-          <NuxtLink to="/account/store/invoices" class="dash-nav-link">
-            <VIcon icon="mdi-file-document-outline" size="20" class="nav-i" />
-            <span>فواتير المتجر</span>
-          </NuxtLink>
-          <NuxtLink to="/account/store/banners" class="dash-nav-link">
-            <VIcon icon="mdi-bullhorn-outline" size="20" class="nav-i" />
-            <span>الإعلانات</span>
-          </NuxtLink>
-          <NuxtLink to="/account/store/finance" class="dash-nav-link">
-            <VIcon icon="mdi-chart-line" size="20" class="nav-i" />
-            <span>التقارير المالية</span>
-          </NuxtLink>
-          <NuxtLink to="/account/store/settings" class="dash-nav-link">
-            <VIcon icon="mdi-cog-outline" size="20" class="nav-i" />
-            <span>إعدادات المتجر</span>
-          </NuxtLink>
-        </nav>
-      </aside>
+      <!-- Right Sidebar Menu (shared with the merchant and admin layouts) -->
+      <PanelSidebar
+        title="لوحة تحكم المتجر"
+        :items="MERCHANT_NAV_ITEMS"
+        :badges="{ '/account/store/orders': stats?.open_orders_count ?? 0 }"
+      />
 
       <!-- Center / Left Main Dashboard Content Area -->
       <main class="dash-main-area">
@@ -458,6 +412,7 @@
 </template>
 
 <script setup lang="ts">
+import { MERCHANT_NAV_ITEMS } from '~/utils/merchant-nav'
 // Merchant dashboard — إحصائيات من نقطة النهاية الفعلية
 // GET /api/v1/account/store  (هوية المتجر)
 // GET /api/v1/account/store/{store}/stats?period=7|30|month

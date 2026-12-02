@@ -77,59 +77,25 @@
       </VContainer>
     </VAppBar>
 
-    <!-- Navigation drawer -->
+    <!-- Navigation drawer: one shared sidebar design for merchant and admin -->
     <VNavigationDrawer
       v-model="drawer"
       :permanent="permanentNav"
       :temporary="!permanentNav"
-      :width="232"
-      color="primary"
+      :width="276"
+      :elevation="0"
       location="start"
       class="admin-drawer"
     >
-      <!-- المحتوى كـflex-column حتى تأخذ القائمة ما تبقّى وتتمرّر -->
-      <div class="drawer-inner">
-        <!-- Header -->
-        <div class="sidebar-brand d-flex align-center ga-2 px-4 py-5">
-          <div class="brand-badge d-flex align-center justify-center">
-            <VIcon icon="mdi-hexagon-multiple" size="24" class="text-on-primary" />
-          </div>
-          <NuxtLink to="/admin" :prefetch="false" class="text-decoration-none">
-            <div class="text-white font-weight-bold brand-name">SHBKNY</div>
-            <div class="brand-caption">لوحة الإدارة</div>
-          </NuxtLink>
-        </div>
-
-        <!-- Nav (scrollable) -->
-        <div class="nav-scroll-area">
-          <div class="sidebar-section-label">القائمة الرئيسية</div>
-          <ClientOnly>
-            <VList density="comfortable" class="px-2">
-              <VListItem
-                v-for="item in allowedItems"
-                :key="item.to"
-                :to="item.to"
-                :active="isActive(item.to)"
-                active-class="admin-nav-active"
-                rounded="lg"
-                class="admin-nav-item"
-              >
-                <template #prepend>
-                  <VIcon :icon="item.icon" size="20" class="nav-icon" />
-                </template>
-                <VListItemTitle class="font-weight-medium nav-title">{{ item.label }}</VListItemTitle>
-              </VListItem>
-            </VList>
-          </ClientOnly>
-        </div>
-
-        <!-- Footer -->
-        <div class="sidebar-footer">
-          <NuxtLink to="/" :prefetch="false" class="footer-store-link d-flex align-center ga-2">
-            <VIcon icon="mdi-storefront-outline" size="18" />
-            <span>العودة إلى المتجر</span>
-          </NuxtLink>
-        </div>
+      <div class="panel-drawer-pad">
+        <PanelSidebar title="لوحة تحكم الإدارة" icon="mdi-shield-home-outline" :items="allowedItems" :exact="['/admin']" @navigate="drawer = permanentNav">
+          <template #footer>
+            <NuxtLink to="/" :prefetch="false" class="panel-foot-link">
+              <VIcon icon="mdi-storefront-outline" size="18" />
+              <span>العودة إلى المتجر</span>
+            </NuxtLink>
+          </template>
+        </PanelSidebar>
       </div>
     </VNavigationDrawer>
 
@@ -450,5 +416,29 @@ async function logout() {
 .admin-container {
   max-width: 1600px;
   margin-inline: auto;
+}
+
+/* unified sidebar: transparent drawer holding the shared dark card */
+.admin-drawer {
+  background: transparent !important;
+  border: none !important;
+}
+.panel-drawer-pad {
+  padding: 1rem 0.75rem 1.5rem;
+}
+.panel-foot-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.panel-foot-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFD700;
 }
 </style>
