@@ -22,6 +22,7 @@ class SubOrder extends Model
             'payment_status' => PaymentStatus::class,
             'subtotal_minor' => 'integer',
             'shipping_fee_minor' => 'integer',
+            'cod_fee_minor' => 'integer',
             'discount_minor' => 'integer',
             'total_minor' => 'integer',
             'refunded_minor' => 'integer',

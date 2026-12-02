@@ -157,10 +157,8 @@ final class CartCouponService
     private function checkoutGroups(User $user): array
     {
         $previewGroups = $this->validate->preview($user);
-        $shipping = $this->totals->shippingFeeMinor();
-
         return array_map(
-            fn (array $g) => $this->totals->apply($g['store'], $g['lines'], $shipping),
+            fn (array $g) => $this->totals->apply($g['store'], $g['lines'], $this->totals->shippingFeeFor($g['store'], $g['lines'])),
             $previewGroups,
         );
     }

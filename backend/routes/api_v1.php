@@ -192,6 +192,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('account/store/orders/{sub_order}/tracking', [\App\Domain\Checkout\Http\Controllers\MerchantOrderExtrasController::class, 'tracking'])->name('account.store.orders.tracking');
     Route::get('account/store/orders/{sub_order}/notes', [\App\Domain\Checkout\Http\Controllers\MerchantOrderExtrasController::class, 'notes'])->name('account.store.orders.notes');
     Route::post('account/store/orders/{sub_order}/notes', [\App\Domain\Checkout\Http\Controllers\MerchantOrderExtrasController::class, 'addNote'])->name('account.store.orders.notes.add');
+    Route::get('account/store/{store}/shipping-rules', [\App\Domain\Stores\Http\Controllers\StoreCommerceSettingsController::class, 'showShipping'])->name('account.store.shipping-rules.show');
+    Route::put('account/store/{store}/shipping-rules', [\App\Domain\Stores\Http\Controllers\StoreCommerceSettingsController::class, 'updateShipping'])->name('account.store.shipping-rules.update');
+    Route::get('account/store/{store}/payment-settings', [\App\Domain\Stores\Http\Controllers\StoreCommerceSettingsController::class, 'showPayments'])->name('account.store.payment-settings.show');
+    Route::put('account/store/{store}/payment-settings', [\App\Domain\Stores\Http\Controllers\StoreCommerceSettingsController::class, 'updatePayments'])->name('account.store.payment-settings.update');
     Route::get('account/store/{store}/team', [\App\Domain\Stores\Http\Controllers\StoreTeamController::class, 'index'])->name('account.store.team.index');
     Route::post('account/store/{store}/team', [\App\Domain\Stores\Http\Controllers\StoreTeamController::class, 'store'])->name('account.store.team.store');
     Route::delete('account/store/{store}/team/{member}', [\App\Domain\Stores\Http\Controllers\StoreTeamController::class, 'destroy'])->whereNumber('member')->name('account.store.team.destroy');

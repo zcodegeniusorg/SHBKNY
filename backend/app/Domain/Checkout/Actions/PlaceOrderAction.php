@@ -129,11 +129,20 @@ final class PlaceOrderAction
                 throw new ApiException(ErrorCode::VALIDATION_ERROR, 'سلة التسوق فارغة.');
             }
 
-            $shippingFeeMinor = $this->totals->shippingFeeMinor();
+            if (($data['payment_method'] ?? null) === PaymentMethod::COD->value) {
+                foreach ($groups as $group) {
+                    if (! $group['store']->acceptsCod()) {
+                        throw new ApiException(
+                            ErrorCode::VALIDATION_ERROR,
+                            'المتجر «'.$group['store']->name.'» لا يقبل الدفع عند الاستلام. اختر طريقة دفع أخرى.',
+                        );
+                    }
+                }
+            }
 
             // مجموع كل متجر (قبل أي خصم) — أساس حساب الكوبون والتسوية.
             $checkoutGroups = array_map(
-                fn (array $group) => $this->totals->apply($group['store'], $group['lines'], $shippingFeeMinor),
+                fn (array $group) => $this->totals->apply($group['store'], $group['lines'], $this->totals->shippingFeeFor($group['store'], $group['lines'])),
                 $groups,
             );
 
@@ -299,6 +308,7 @@ final class PlaceOrderAction
             'currency' => Money::code(),
             'subtotal_minor' => 0,
             'shipping_fee_minor' => 0,
+            'cod_fee_minor' => 0,
             'discount_minor' => 0,
             'total_minor' => 0,
             'coupon_id' => $coupon?->id,
@@ -318,15 +328,22 @@ final class PlaceOrderAction
         $breakdown = [];
 
         foreach ($groups as $calculated) {
+            /*
+             * رسم COD لكل تاجر: يُضاف بعد الكوبون (فلا يلغيه كوبون الشحن المجاني)
+             * ويدخل في shipping_fee_minor والإجمالي حتى تبقى الفواتير والدفاتر متوازنة.
+             */
+            $codFee = $method === PaymentMethod::COD ? $calculated->store->codFeeMinor() : 0;
+
             $subOrder = $order->subOrders()->create([
                 'store_id' => $calculated->store->id,
                 'status' => OrderStatus::PendingPayment,
                 'payment_status' => PaymentStatus::Unpaid,
                 'currency' => $calculated->currency,
                 'subtotal_minor' => $calculated->subtotalMinor,
-                'shipping_fee_minor' => $calculated->shippingFeeMinor,
+                'shipping_fee_minor' => $calculated->shippingFeeMinor + $codFee,
+                'cod_fee_minor' => $codFee,
                 'discount_minor' => $calculated->discountMinor,
-                'total_minor' => $calculated->totalMinor,
+                'total_minor' => $calculated->totalMinor + $codFee,
                 'notes' => $data['notes'] ?? null,
             ]);
 
@@ -367,18 +384,19 @@ final class PlaceOrderAction
             $orderInternalIds[] = $subOrder->id;
 
             $order->subtotal_minor += $calculated->subtotalMinor;
-            $order->shipping_fee_minor += $calculated->shippingFeeMinor;
+            $order->shipping_fee_minor += $calculated->shippingFeeMinor + $codFee;
+            $order->cod_fee_minor += $codFee;
             $order->discount_minor += $calculated->discountMinor;
-            $order->total_minor += $calculated->totalMinor;
+            $order->total_minor += $calculated->totalMinor + $codFee;
 
             $breakdown[] = [
                 'sub_order_id' => $subOrder->id,
                 'store_id' => $calculated->store->id,
                 'store_name' => $calculated->store->name,
                 'subtotal_minor' => $calculated->subtotalMinor,
-                'shipping_fee_minor' => $calculated->shippingFeeMinor,
+                'shipping_fee_minor' => $calculated->shippingFeeMinor + $codFee,
                 'discount_minor' => $calculated->discountMinor,
-                'total_minor' => $calculated->totalMinor,
+                'total_minor' => $calculated->totalMinor + $codFee,
             ];
 
             /*

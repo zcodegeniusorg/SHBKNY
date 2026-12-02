@@ -26,6 +26,7 @@ class Order extends Model
             'shipping_address' => 'array',
             'subtotal_minor' => 'integer',
             'shipping_fee_minor' => 'integer',
+            'cod_fee_minor' => 'integer',
             'discount_minor' => 'integer',
             'total_minor' => 'integer',
             'coupon_discount_minor' => 'integer',

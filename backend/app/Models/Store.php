@@ -29,8 +29,38 @@ class Store extends Model
             'status' => StoreStatus::class,
             'socials' => 'array',
             'business_hours' => 'array',
+            'shipping_rules' => 'array',
+            'payment_settings' => 'array',
             'commercial_registration' => 'encrypted',
         ];
+    }
+
+    /**
+     * رسم شحن هذا المتجر لمجموعة قيمتها $subtotalMinor.
+     * القواعد: flat_fee_minor (رسم ثابت، null = افتراضي المنصة) و free_over_minor (شحن مجاني عند بلوغ هذا المجموع أو تجاوزه، null = بلا حد).
+     */
+    public function shippingFeeFor(int $subtotalMinor, int $platformDefaultMinor): int
+    {
+        $rules = (array) ($this->shipping_rules ?? []);
+        $freeOver = $rules['free_over_minor'] ?? null;
+
+        if ($freeOver !== null && $subtotalMinor >= (int) $freeOver) {
+            return 0;
+        }
+
+        return max(0, (int) ($rules['flat_fee_minor'] ?? $platformDefaultMinor));
+    }
+
+    /** الدفع عند الاستلام مفعّل لهذا المتجر؟ (الافتراضي: نعم) */
+    public function acceptsCod(): bool
+    {
+        return (bool) (((array) ($this->payment_settings ?? []))['cod_enabled'] ?? true);
+    }
+
+    /** رسم الدفع عند الاستلام لهذا المتجر بأصغر وحدة (الافتراضي 0). */
+    public function codFeeMinor(): int
+    {
+        return max(0, (int) (((array) ($this->payment_settings ?? []))['cod_fee_minor'] ?? 0));
     }
 
     public function owner(): BelongsTo

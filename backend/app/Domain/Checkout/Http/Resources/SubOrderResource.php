@@ -33,6 +33,8 @@ class SubOrderResource extends JsonResource
             'subtotal_minor' => (int) $this->subtotal_minor,
             'shipping_fee' => Money::toMajor((int) $this->shipping_fee_minor),
             'shipping_fee_minor' => (int) $this->shipping_fee_minor,
+            'cod_fee_minor' => (int) $this->cod_fee_minor,
+            'cod_fee' => Money::toMajor((int) $this->cod_fee_minor),
             'discount' => Money::toMajor((int) $this->discount_minor),
             'discount_minor' => (int) $this->discount_minor,
             'total' => Money::toMajor((int) $this->total_minor),
