@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\Store;
 use App\Support\Commerce\ProductStatus;
 use App\Support\Commerce\StoreStatus;
+use App\Support\Search\ArabicText;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\LengthAwarePaginator as Paginator;
 use Illuminate\Support\Collection;
@@ -158,9 +159,7 @@ final class SearchService
         int $perPage,
         bool $filterByActiveScope,
     ): array {
-        $items = $model::search($q)
-            ->take($this->cap())
-            ->get()
+        $items = $this->hits($model, $q)
             ->filter(fn (Product|Store|Category|Brand $item): bool => $this->matches($model, $item, $filters))
             ->values();
 
@@ -185,6 +184,36 @@ final class SearchService
         }
 
         return ['items' => $slice, 'total' => $total];
+    }
+
+    /**
+     * Meilisearch: البحث عبر Scout. غيره (collection/database): استعلام SQL مباشر بمطابقة
+     * عربية مطبّعة (همزة/تاء مربوطة/ألف مقصورة) مع تحميل العلاقات مسبقًا بدل N+1.
+     *
+     * @param  class-string<Product|Store|Category|Brand>  $model
+     * @return Collection<int, Product|Store|Category|Brand>
+     */
+    private function hits(string $model, string $q): Collection
+    {
+        if (config('scout.driver') === 'meilisearch') {
+            return $model::search($q)->take($this->cap())->get();
+        }
+
+        $columns = match ($model) {
+            Product::class => ['name', 'slug', 'short_description', 'full_description', 'sku'],
+            Store::class => ['name', 'slug', 'description'],
+            Category::class => ['name', 'slug', 'description'],
+            default => ['name', 'slug'],
+        };
+
+        $query = $model::query();
+        ArabicText::whereLike($query, $columns, $q);
+
+        if ($model === Product::class) {
+            $query->with(['store', 'categories']);
+        }
+
+        return $query->orderBy('id')->limit($this->cap())->get();
     }
 
     /**

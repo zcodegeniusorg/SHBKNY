@@ -48,14 +48,7 @@ final class AdminFilters
             return;
         }
 
-        $query->where(function (Builder $query) use ($search, $columns): void {
-            foreach ($columns as $index => $column) {
-                if ($index === 0) {
-                    $query->where($column, 'like', "%{$search}%");
-                } else {
-                    $query->orWhere($column, 'like', "%{$search}%");
-                }
-            }
-        });
+        // مطابقة عربية مطبّعة (همزة/تاء مربوطة/ألف مقصورة) لكل قوائم البحث العامة والإدارية.
+        \App\Support\Search\ArabicText::whereLike($query, $columns, $search);
     }
 }
