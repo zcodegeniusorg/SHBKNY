@@ -44,8 +44,24 @@ final class LedgerService
     /**
      * عمولة المنصة بنقاط أساسية (1000 = 10.00%) — الخاصة بالمتجر أو الافتراضية.
      */
+    /** مفتاح عمولة المنصة (افتراضي: مفعّل). عند الإيقاف تُسجَّل التسويات بعمولة صفر. */
+    public static function platformCommissionEnabled(): bool
+    {
+        return (bool) Setting::get('commission.platform_enabled', true);
+    }
+
+    /** مفتاح عمولة المسوّقين (افتراضي: مفعّل). */
+    public static function affiliateCommissionEnabled(): bool
+    {
+        return (bool) Setting::get('commission.affiliate_enabled', true);
+    }
+
     public static function commissionBps(Store $store): int
     {
+        if (! self::platformCommissionEnabled()) {
+            return 0;
+        }
+
         // الأولوية: استثناء المتجر ثم عمولة باقته الفعّالة (عند تشغيل الباقات) ثم الافتراضي.
         return (int) (StorePlatformCommission::query()
             ->where('store_id', $store->id)

@@ -38,6 +38,16 @@ final class CommissionSettlementService
             return;
         }
 
+        // مفتاح عمولة المسوّقين مطفأ: لا تُودَع عمولة جديدة؛ المعلّقة تُرفض (الدائنة سابقًا تبقى كما هي).
+        if (! LedgerService::affiliateCommissionEnabled()) {
+            foreach ($commissions as $commission) {
+                $commission->forceFill(['status' => 'rejected'])->save();
+                AuditService::log('commission.affiliate_skipped_switch_off', $commission, ['status' => 'pending'], ['status' => 'rejected'], 'finance');
+            }
+
+            return;
+        }
+
         foreach ($commissions as $commission) {
             $influencer = $commission->influencer;
             if (! $influencer instanceof Influencer) {

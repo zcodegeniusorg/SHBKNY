@@ -263,3 +263,44 @@ it('withdrawal flow pays on approval and does not re-credit', function (): void 
     expect($withdrawal->status->value)->toBe('paid')
         ->and(LedgerService::balance(LedgerAccount::Store, $store))->toBe($balanceAfterSettle - Money::toMinor(20));
 });
+
+it('platform commission switch off: merchant gets the full amount, refund still reverses cleanly, switch is admin-only', function (): void {
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+    test()->actingAs(User::factory()->create())->putJson('/api/v1/admin/commission/switches', ['platform_enabled' => false])->assertStatus(403);
+    test()->actingAs($admin)->getJson('/api/v1/admin/commission/switches')->assertOk()
+        ->assertJsonPath('data.platform_enabled', true)->assertJsonPath('data.affiliate_enabled', true);
+    test()->actingAs($admin)->putJson('/api/v1/admin/commission/switches', ['platform_enabled' => false])->assertOk()
+        ->assertJsonPath('data.platform_enabled', false)->assertJsonPath('data.affiliate_enabled', true);
+
+    [, $store, , $subOrder] = placedSubOrder(100.0);
+    OrderStatusMachine::transition($subOrder, OrderStatus::Paid, null, null);
+
+    expect(LedgerService::commissionBps($store))->toBe(0)
+        ->and((int) LedgerEntry::where('account', 'platform')->sum('amount_minor'))->toBe(0)
+        ->and(LedgerService::balance(LedgerAccount::Store, $store))->toBe($subOrder->total_minor);
+
+    OrderStatusMachine::transition($subOrder->refresh(), OrderStatus::Refunded, null, null);
+    expect(LedgerService::balance(LedgerAccount::Store, $store))->toBe(0);
+
+    test()->actingAs($admin)->putJson('/api/v1/admin/commission/switches', ['platform_enabled' => true])->assertOk();
+    expect(LedgerService::commissionBps($store))->toBe(1000);
+});
+
+it('affiliate commission switch off: pending commissions are rejected not credited; on: credited', function (): void {
+    foreach ([false, true] as $enabled) {
+        \App\Models\Setting::set('commission.affiliate_enabled', $enabled, 'finance');
+        [, , $order, $subOrder] = placedSubOrder(100.0);
+        $influencerUser = User::factory()->create();
+        $influencer = \App\Models\Influencer::query()->create(['user_id' => $influencerUser->id, 'display_name' => 'م', 'username' => 'inf'.uniqid(), 'status' => 'active']);
+        $c = \App\Models\Commission::query()->create([
+            'influencer_id' => $influencer->id, 'order_id' => $order->id, 'sub_order_id' => $subOrder->id,
+            'value_minor' => 500, 'status' => 'pending', 'type' => 'fixed',
+        ]);
+
+        OrderStatusMachine::transition($subOrder, OrderStatus::Paid, null, null);
+
+        expect($c->refresh()->status)->toBe($enabled ? 'payable' : 'rejected')
+            ->and(LedgerService::balance(LedgerAccount::Influencer, $influencer))->toBe($enabled ? 500 : 0);
+    }
+});

@@ -3,6 +3,7 @@
 namespace App\Domain\Finance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Domain\Finance\Services\LedgerService;
 use App\Models\Setting;
 use App\Models\Store;
 use App\Models\StorePlatformCommission;
@@ -24,6 +25,29 @@ class AdminCommissionController extends Controller
                 'store_id' => $c->store_id, 'store' => $c->store?->name, 'percent_bps' => $c->percent_bps,
             ]),
         ]);
+    }
+
+    public function switches(): JsonResponse
+    {
+        return ApiResponse::success([
+            'platform_enabled' => LedgerService::platformCommissionEnabled(),
+            'affiliate_enabled' => LedgerService::affiliateCommissionEnabled(),
+        ]);
+    }
+
+    public function updateSwitches(Request $request): JsonResponse
+    {
+        $data = $request->validate(['platform_enabled' => ['sometimes', 'boolean'], 'affiliate_enabled' => ['sometimes', 'boolean']]);
+        $before = ['platform' => LedgerService::platformCommissionEnabled(), 'affiliate' => LedgerService::affiliateCommissionEnabled()];
+        foreach (['platform_enabled', 'affiliate_enabled'] as $k) {
+            if (array_key_exists($k, $data)) {
+                Setting::set('commission.'.$k, (bool) $data[$k], 'finance');
+            }
+        }
+        $after = ['platform' => LedgerService::platformCommissionEnabled(), 'affiliate' => LedgerService::affiliateCommissionEnabled()];
+        AuditService::log('commission.switches_changed', 'platform', $before, $after, 'finance');
+
+        return $this->switches();
     }
 
     public function updateDefault(Request $request): JsonResponse
