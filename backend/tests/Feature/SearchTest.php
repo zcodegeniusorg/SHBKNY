@@ -190,3 +190,32 @@ test('search works with the database scout driver used in production', function 
     $this->getJson('/api/v1/search?q=phone')->assertOk()
         ->assertJsonPath('data.products.items.0.slug', 'x100');
 });
+
+test('arabic search ignores hamza, teh marbuta and alef maqsura differences', function () {
+    $store = makeSearchableStore('خطوة السالمية', 'khotwa-salmiya');
+    makeSearchableProduct($store, 'آيفون 15 برو', 'iphone-15', 1500);
+
+    $this->getJson('/api/v1/search?q='.urlencode('ايفون'))->assertOk()
+        ->assertJsonPath('data.products.items.0.slug', 'iphone-15');
+    $this->getJson('/api/v1/search?q='.urlencode('السالميه'))->assertOk()
+        ->assertJsonPath('data.stores.items.0.slug', 'khotwa-salmiya');
+    $this->getJson('/api/v1/products?search='.urlencode('ايفون'))->assertOk()
+        ->assertJsonPath('data.0.slug', 'iphone-15');
+});
+
+test('products list supports opt-in cursor pagination without losing the default', function () {
+    $store = makeSearchableStore('cursor store', 'cursor-store');
+    foreach (range(1, 5) as $i) {
+        makeSearchableProduct($store, "cursor item $i", "cursor-item-$i", 100 + $i);
+    }
+
+    $first = $this->getJson('/api/v1/products?pagination=cursor&per_page=2&sort=price-asc')->assertOk();
+    expect($first->json('data'))->toHaveCount(2)
+        ->and($first->json('meta.pagination.has_more'))->toBeTrue();
+    $next = $first->json('meta.pagination.next_cursor');
+
+    $second = $this->getJson('/api/v1/products?per_page=2&sort=price-asc&cursor='.urlencode($next))->assertOk();
+    expect($second->json('data.0.slug'))->toBe('cursor-item-3');
+
+    $this->getJson('/api/v1/products?per_page=2')->assertOk()->assertJsonPath('meta.pagination.total', 5);
+});

@@ -85,6 +85,15 @@ class ProductController extends Controller
 
         $this->applySort($query, $request->query('sort'));
 
+        // ترقيم بمؤشر اختياري للقوائم الكبيرة: ?pagination=cursor (والصفحة التالية ?cursor=...).
+        if ($request->query('pagination') === 'cursor' || $request->filled('cursor')) {
+            $query->orderByDesc('products.id');
+
+            return ApiResponse::cursor(
+                ProductResource::collection($query->cursorPaginate(Pagination::perPage($request)))
+            );
+        }
+
         $products = $query->paginate(Pagination::perPage($request));
 
         return ApiResponse::paginate(ProductResource::collection($products));

@@ -73,6 +73,29 @@ final class ApiResponse
         return self::success($items, ['pagination' => $pagination, ...$meta], $status);
     }
 
+    /**
+     * ترقيم بمؤشر (cursor): لا COUNT ولا OFFSET، فيبقى ثابتًا مهما كبر الجدول.
+     *
+     * @param  \Illuminate\Contracts\Pagination\CursorPaginator|AnonymousResourceCollection  $paginator
+     */
+    public static function cursor($paginator, array $meta = [], int $status = 200): JsonResponse
+    {
+        $source = $paginator instanceof AnonymousResourceCollection ? $paginator->resource : $paginator;
+
+        $pagination = [
+            'per_page' => $source->perPage(),
+            'next_cursor' => $source->nextCursor()?->encode(),
+            'prev_cursor' => $source->previousCursor()?->encode(),
+            'has_more' => $source->hasMorePages(),
+        ];
+
+        $items = $paginator instanceof AnonymousResourceCollection
+            ? $paginator->collection
+            : $paginator->items();
+
+        return self::success($items, ['pagination' => $pagination, ...$meta], $status);
+    }
+
     public static function fromException(\Throwable $e): JsonResponse
     {
         return match (true) {
