@@ -24,6 +24,7 @@ class UpdatePackageRequest extends FormRequest
             'price_minor' => ['sometimes', 'integer', 'min:0'],
             'duration_days' => ['sometimes', 'integer', 'min:1', 'max:3650'],
             'is_active' => ['sometimes', 'boolean'],
+            'commission_bps' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:5000'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'features' => ['sometimes', 'array'],
             'features.*.key' => ['required_with:features', 'string', 'max:64'],

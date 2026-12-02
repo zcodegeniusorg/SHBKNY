@@ -22,6 +22,10 @@ class PublicPackageController extends Controller
      */
     public function index(): JsonResponse
     {
+        if (! \App\Domain\Packages\Services\SubscriptionService::enabled()) {
+            return ApiResponse::success([], ['enabled' => false]);
+        }
+
         $packages = Package::query()
             ->where('is_active', true)
             ->with('features')

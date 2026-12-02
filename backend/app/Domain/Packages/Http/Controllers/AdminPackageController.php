@@ -23,6 +23,32 @@ class AdminPackageController extends Controller
     /**
      * @group Admin Packages
      *
+     * حالة المفتاح الرئيسي لنظام الباقات (مطفأ افتراضيًا).
+     */
+    public function switchStatus(): JsonResponse
+    {
+        return ApiResponse::success(['enabled' => \App\Domain\Packages\Services\SubscriptionService::enabled()]);
+    }
+
+    /**
+     * @group Admin Packages
+     *
+     * تشغيل/إيقاف نظام الباقات بالكامل. عند الإيقاف: لا تُعرض الباقات للتجار ولا يُطبَّق أي حد أو عمولة باقة.
+     *
+     * @bodyParam enabled boolean required
+     */
+    public function setSwitch(\Illuminate\Http\Request $request): JsonResponse
+    {
+        $data = $request->validate(['enabled' => ['required', 'boolean']]);
+        \App\Domain\Packages\Services\SubscriptionService::setEnabled((bool) $data['enabled']);
+        AuditService::log('subscriptions.switch', 'subscriptions', [], ['enabled' => (bool) $data['enabled']], 'packages');
+
+        return ApiResponse::success(['enabled' => (bool) $data['enabled']]);
+    }
+
+    /**
+     * @group Admin Packages
+     *
      * قائمة الباقات.
      *
      * @authenticated
@@ -112,7 +138,7 @@ class AdminPackageController extends Controller
     private function attributes(array $data): array
     {
         return array_intersect_key($data, array_flip([
-            'name', 'slug', 'description', 'price_minor', 'duration_days', 'is_active', 'sort_order',
+            'name', 'slug', 'description', 'price_minor', 'duration_days', 'is_active', 'sort_order', 'commission_bps',
         ]));
     }
 

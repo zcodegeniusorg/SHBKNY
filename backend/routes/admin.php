@@ -391,6 +391,12 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
         ->name('admin.coupons.destroy');
 
     /* S10 — الباقات والاشتراكات (أدمن). */
+    Route::get('subscriptions/switch', [AdminPackageController::class, 'switchStatus'])
+        ->middleware('permission:packages.view,sanctum')
+        ->name('admin.subscriptions.switch.show');
+    Route::put('subscriptions/switch', [AdminPackageController::class, 'setSwitch'])
+        ->middleware('permission:packages.manage,sanctum')
+        ->name('admin.subscriptions.switch.update');
     Route::get('packages', [AdminPackageController::class, 'index'])
         ->middleware('permission:packages.view,sanctum')
         ->name('admin.packages.index');

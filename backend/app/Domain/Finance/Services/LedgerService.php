@@ -46,9 +46,11 @@ final class LedgerService
      */
     public static function commissionBps(Store $store): int
     {
+        // الأولوية: استثناء المتجر ثم عمولة باقته الفعّالة (عند تشغيل الباقات) ثم الافتراضي.
         return (int) (StorePlatformCommission::query()
             ->where('store_id', $store->id)
             ->value('percent_bps')
+            ?? \App\Domain\Packages\Services\SubscriptionService::planCommissionBps($store)
             ?? Setting::get('platform.commission_default_bps', 1000));
     }
 

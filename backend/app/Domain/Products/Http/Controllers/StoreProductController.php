@@ -128,6 +128,14 @@ class StoreProductController extends Controller
 
         abort_unless($store !== null, 422);
 
+        $limit = app(\App\Domain\Packages\Services\SubscriptionService::class)->limitFor($store, 'products');
+        if ($limit !== null && $store->products()->count() >= $limit) {
+            throw new \App\Support\Api\ApiException(
+                \App\Support\Api\ErrorCode::FORBIDDEN,
+                'وصلت للحد الأقصى للمنتجات في باقتك ('.$limit.'). رقِّ باقتك لإضافة المزيد.',
+            );
+        }
+
         $validated = $request->validated();
 
         $product = $this->createProduct->run(

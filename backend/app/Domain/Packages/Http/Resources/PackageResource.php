@@ -19,6 +19,7 @@ class PackageResource extends JsonResource
             'price' => Money::toMajor((int) $this->price_minor),
             'currency' => Money::code(),
             'duration_days' => (int) $this->duration_days,
+            'commission_bps' => $this->commission_bps === null ? null : (int) $this->commission_bps,
             'is_active' => (bool) $this->is_active,
             'sort_order' => (int) $this->sort_order,
             'features' => $this->whenLoaded('features', fn () => $this->features->map(fn ($feature) => [

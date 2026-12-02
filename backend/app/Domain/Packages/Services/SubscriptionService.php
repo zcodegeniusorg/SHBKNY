@@ -3,6 +3,7 @@
 namespace App\Domain\Packages\Services;
 
 use App\Domain\Billing\Services\DocumentNumberService;
+use App\Models\FeatureFlag;
 use App\Models\Package;
 use App\Models\Store;
 use App\Models\Subscription;
@@ -28,6 +29,53 @@ use Illuminate\Support\Facades\DB;
 final class SubscriptionService
 {
     public function __construct(private readonly PaymentGateway $gateway) {}
+
+    public const string FLAG_KEY = 'subscriptions.enabled';
+
+    /** المفتاح الرئيسي: عند الإيقاف لا تُعرض الباقات ولا يُطبَّق أي حد أو عمولة باقة. */
+    public static function enabled(): bool
+    {
+        return FeatureFlag::isEnabled(self::FLAG_KEY, false);
+    }
+
+    public static function setEnabled(bool $enabled): void
+    {
+        FeatureFlag::set(self::FLAG_KEY, 'الباقات والاشتراكات', $enabled, 'تشغيل/إيقاف نظام الباقات والاشتراكات للمتاجر.');
+    }
+
+    /** حد ميزة للمتجر، أو null بلا حد. يُطبَّق فقط عند التشغيل ووجود اشتراك فعّال. */
+    public function limitFor(Store $store, string $featureKey): ?int
+    {
+        if (! self::enabled() || $this->current($store) === null) {
+            return null;
+        }
+
+        $feature = $this->features($store)[$featureKey] ?? null;
+
+        if ($feature === null || ! $feature['enabled']) {
+            return null;
+        }
+
+        return $feature['limit'];
+    }
+
+    /** عمولة باقة المتجر الفعّالة (bps) أو null. */
+    public static function planCommissionBps(Store $store): ?int
+    {
+        if (! self::enabled()) {
+            return null;
+        }
+
+        $bps = Subscription::query()
+            ->where('store_id', $store->id)
+            ->where('status', SubscriptionStatus::ACTIVE)
+            ->where('ends_at', '>', now())
+            ->latest('id')
+            ->with('package')
+            ->first()?->package?->commission_bps;
+
+        return $bps === null ? null : (int) $bps;
+    }
 
     public function current(Store $store): ?Subscription
     {
@@ -74,6 +122,8 @@ final class SubscriptionService
 
     public function subscribe(Store $store, Package $package, array $context = []): Subscription
     {
+        self::assertEnabled();
+
         if (! (bool) $package->is_active) {
             throw new ApiException(ErrorCode::VALIDATION_ERROR, 'هذه الباقة غير متاحة حاليًا.');
         }
@@ -102,6 +152,8 @@ final class SubscriptionService
 
     public function changePlan(Subscription $subscription, Package $package, array $context = []): Subscription
     {
+        self::assertEnabled();
+
         if ($subscription->status !== SubscriptionStatus::ACTIVE || ! $subscription->isActive()) {
             throw new ApiException(ErrorCode::CONFLICT, 'الاشتراك الحالي غير فعّال.');
         }
@@ -150,8 +202,19 @@ final class SubscriptionService
         return $subscription->load('package.features');
     }
 
+    public static function assertEnabled(): void
+    {
+        if (! self::enabled()) {
+            throw new ApiException(ErrorCode::NOT_FOUND, 'نظام الباقات غير مفعّل حاليًا.');
+        }
+    }
+
     public function expireDue(): int
     {
+        if (! self::enabled()) {
+            return 0;
+        }
+
         $due = Subscription::query()
             ->where('status', SubscriptionStatus::ACTIVE)
             ->where('ends_at', '<=', now())
@@ -178,6 +241,10 @@ final class SubscriptionService
      */
     public function notifyExpiring(array $days = [30, 7, 3, 1]): int
     {
+        if (! self::enabled()) {
+            return 0;
+        }
+
         if ($days === []) {
             return 0;
         }

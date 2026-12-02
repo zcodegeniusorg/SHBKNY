@@ -13,6 +13,7 @@ class Package extends Model
     {
         return [
             'price_minor' => 'integer',
+            'commission_bps' => 'integer',
             'duration_days' => 'integer',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
