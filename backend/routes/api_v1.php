@@ -336,6 +336,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('account/finance/store/{store}/withdrawals', [FinanceController::class, 'requestStoreWithdrawal'])->middleware('idempotency')->name('account.finance.store.withdrawals.store');
     Route::post('account/finance/influencer/withdrawals', [FinanceController::class, 'requestInfluencerWithdrawal'])->middleware('idempotency')->name('account.finance.influencer.withdrawals.store');
 
+    Route::get('account/store/orders/export', [\App\Domain\Checkout\Http\Controllers\MerchantExportController::class, 'orders'])->name('account.store.orders.export');
+    Route::get('account/finance/store/export', [\App\Domain\Checkout\Http\Controllers\MerchantExportController::class, 'finance'])->name('account.finance.store.export');
     Route::get('account/store/orders', [MerchantOrderController::class, 'index'])->name('account.store.orders.index');
     Route::get('account/store/orders/{sub_order}', [MerchantOrderController::class, 'show'])->name('account.store.orders.show');
     Route::post('account/store/orders/{sub_order}/transition', [MerchantOrderController::class, 'transition'])
