@@ -125,6 +125,17 @@ class OrderController extends Controller
             }
         }
 
+        // تأكيد استلام الطلب للعميل.
+        if ($request->user() instanceof User) {
+            NotificationService::send(
+                $request->user(),
+                NotificationType::ORDER_PLACED,
+                'تم استلام طلبك',
+                'تم استلام طلبك #'.$order->order_number.' بإجمالي '.Money::toMajor((int) $order->total_minor).' '.$order->currency,
+                ['order_id' => $order->id],
+            );
+        }
+
         return ApiResponse::success(new OrderResource($order->refresh()->load('subOrders.items')), [], 201);
     }
 

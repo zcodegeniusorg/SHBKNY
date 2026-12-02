@@ -224,8 +224,22 @@ final class OrderStatusMachine
                         $customer,
                         $type,
                         'تحديث حالة الطلب',
-                        'الطلب #'.$entity->order->order_number.' — '.$to->value,
+                        'الطلب #'.$entity->order->order_number.' — '.self::statusLabelAr($to),
                         ['order_id' => $entity->order_id, 'sub_order_id' => $entity->id],
+                    );
+                }
+            }
+
+            /* إشعار التاجر عند إلغاء/استرداد طلب متجره (الطلب الجديد يُشعَر به عند الإنشاء). */
+            if (in_array($to, [OrderStatus::Cancelled, OrderStatus::Refunded, OrderStatus::PartiallyRefunded], true)) {
+                $merchant = $entity->store?->owner;
+                if ($merchant instanceof User && $merchant->id !== $actor?->getKey()) {
+                    NotificationService::send(
+                        $merchant,
+                        $to === OrderStatus::Cancelled ? NotificationType::ORDER_CANCELLED : NotificationType::ORDER_REFUNDED,
+                        'تحديث على طلب في متجرك',
+                        'الطلب #'.$entity->order->order_number.' — '.self::statusLabelAr($to),
+                        ['order_id' => $entity->order_id, 'sub_order_id' => $entity->id, 'store_id' => $entity->store_id],
                     );
                 }
             }
@@ -239,6 +253,20 @@ final class OrderStatusMachine
         if ($entity instanceof SubOrder) {
             self::reconcileParentOrder($entity->order, $actor);
         }
+    }
+
+    private static function statusLabelAr(OrderStatus $s): string
+    {
+        return match ($s) {
+            OrderStatus::Paid => 'تم الدفع',
+            OrderStatus::Shipped => 'تم الشحن',
+            OrderStatus::Delivered => 'تم التسليم',
+            OrderStatus::Completed => 'مكتمل',
+            OrderStatus::Cancelled => 'ملغي',
+            OrderStatus::Refunded => 'مسترد',
+            OrderStatus::PartiallyRefunded => 'مسترد جزئيًا',
+            default => $s->value,
+        };
     }
 
     /**
