@@ -32,7 +32,16 @@ class AdminCommissionController extends Controller
         return ApiResponse::success([
             'platform_enabled' => LedgerService::platformCommissionEnabled(),
             'affiliate_enabled' => LedgerService::affiliateCommissionEnabled(),
+            'held_commissions' => \App\Models\Commission::query()->where('status', 'held')->count(),
         ]);
+    }
+
+    /** رفض كل العمولات المحجوزة (قرار صريح، لا يتم تلقائيًا). */
+    public function rejectHeld(Request $request): JsonResponse
+    {
+        $n = \App\Domain\Influencers\Services\CommissionSettlementService::rejectHeld($request->user());
+
+        return ApiResponse::success(['rejected' => $n]);
     }
 
     public function updateSwitches(Request $request): JsonResponse
@@ -47,7 +56,20 @@ class AdminCommissionController extends Controller
         $after = ['platform' => LedgerService::platformCommissionEnabled(), 'affiliate' => LedgerService::affiliateCommissionEnabled()];
         AuditService::log('commission.switches_changed', 'platform', $before, $after, 'finance');
 
-        return $this->switches();
+        $release = null;
+        if ($after['affiliate'] && ! $before['affiliate']) {
+            $release = \App\Domain\Influencers\Services\CommissionSettlementService::releaseHeld($request->user());
+        }
+
+        $res = $this->switches();
+        if ($release !== null) {
+            $payload = $res->getData(true);
+            $payload['meta'] = ['held_released' => $release['released'], 'held_rejected_unpaid' => $release['rejected']];
+
+            return response()->json($payload);
+        }
+
+        return $res;
     }
 
     public function updateDefault(Request $request): JsonResponse

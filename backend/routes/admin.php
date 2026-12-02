@@ -219,6 +219,8 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
         ->middleware('permission:settings.view,sanctum')->name('admin.commission.switches');
     Route::put('commission/switches', [\App\Domain\Finance\Http\Controllers\AdminCommissionController::class, 'updateSwitches'])
         ->middleware('permission:settings.manage,sanctum')->name('admin.commission.switches.update');
+    Route::post('commission/held/reject', [\App\Domain\Finance\Http\Controllers\AdminCommissionController::class, 'rejectHeld'])
+        ->middleware('permission:settings.manage,sanctum')->name('admin.commission.held.reject');
     Route::put('commission/default', [\App\Domain\Finance\Http\Controllers\AdminCommissionController::class, 'updateDefault'])
         ->middleware('permission:settings.manage,sanctum')->name('admin.commission.default');
     Route::put('commission/stores/{store}', [\App\Domain\Finance\Http\Controllers\AdminCommissionController::class, 'updateStore'])

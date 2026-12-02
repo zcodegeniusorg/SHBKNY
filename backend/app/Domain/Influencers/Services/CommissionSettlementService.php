@@ -27,22 +27,26 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class CommissionSettlementService
 {
-    public static function settleForSubOrder(SubOrder $subOrder, ?Model $actor = null): void
+    /**
+     * @param  array<int, string>  $fromStatuses  الحالات المراد إيداعها (pending عند الدفع، held عند إعادة التشغيل).
+     */
+    public static function settleForSubOrder(SubOrder $subOrder, ?Model $actor = null, array $fromStatuses = ['pending']): void
     {
         $commissions = Commission::query()
             ->where('sub_order_id', $subOrder->id)
-            ->where('status', 'pending')
+            ->whereIn('status', $fromStatuses)
             ->get();
 
         if ($commissions->isEmpty()) {
             return;
         }
 
-        // مفتاح عمولة المسوّقين مطفأ: لا تُودَع عمولة جديدة؛ المعلّقة تُرفض (الدائنة سابقًا تبقى كما هي).
+        // مفتاح عمولة المسوّقين مطفأ: لا تُودَع عمولة؛ المعلّقة تُحجز (held) وتُودَع تلقائيًا عند إعادة التشغيل.
+        // الدائنة سابقًا تبقى كما هي. الرفض لا يتم إلا بقرار صريح من الأدمن (rejectHeld).
         if (! LedgerService::affiliateCommissionEnabled()) {
-            foreach ($commissions as $commission) {
-                $commission->forceFill(['status' => 'rejected'])->save();
-                AuditService::log('commission.affiliate_skipped_switch_off', $commission, ['status' => 'pending'], ['status' => 'rejected'], 'finance');
+            foreach ($commissions->where('status', 'pending') as $commission) {
+                $commission->forceFill(['status' => 'held'])->save();
+                AuditService::log('commission.affiliate_held_switch_off', $commission, ['status' => 'pending'], ['status' => 'held'], 'finance');
             }
 
             return;
@@ -92,11 +96,56 @@ final class CommissionSettlementService
         }
     }
 
+    /**
+     * عند إعادة تشغيل مفتاح المسوّقين: تُودَع العمولات المحجوزة لطلبات ما زالت مدفوعة، وتُرفض لطلبات أُلغيت/استُردت.
+     *
+     * @return array{released: int, rejected: int}
+     */
+    public static function releaseHeld(?Model $actor = null): array
+    {
+        $released = 0;
+        $rejected = 0;
+        $held = Commission::query()->where('status', 'held')->get();
+
+        foreach ($held->groupBy('sub_order_id') as $subOrderId => $group) {
+            $sub = SubOrder::query()->find($subOrderId);
+            $stillPaid = $sub !== null
+                && in_array($sub->payment_status instanceof \BackedEnum ? $sub->payment_status->value : (string) $sub->payment_status, ['paid', 'partially_refunded'], true)
+                && ! in_array($sub->status instanceof \BackedEnum ? $sub->status->value : (string) $sub->status, ['cancelled', 'refunded'], true);
+
+            if ($stillPaid) {
+                self::settleForSubOrder($sub, $actor, ['held']);
+                $released += $group->count();
+            } else {
+                foreach ($group as $c) {
+                    $c->forceFill(['status' => 'rejected'])->save();
+                    AuditService::log('commission.affiliate_held_rejected_unpaid', $c, ['status' => 'held'], ['status' => 'rejected'], 'finance', $actor);
+                    $rejected++;
+                }
+            }
+        }
+
+        return ['released' => $released, 'rejected' => $rejected];
+    }
+
+    /** قرار صريح من الأدمن: رفض كل العمولات المحجوزة. */
+    public static function rejectHeld(?Model $actor = null): int
+    {
+        $n = 0;
+        foreach (Commission::query()->where('status', 'held')->get() as $c) {
+            $c->forceFill(['status' => 'rejected'])->save();
+            AuditService::log('commission.affiliate_held_rejected', $c, ['status' => 'held'], ['status' => 'rejected'], 'finance', $actor);
+            $n++;
+        }
+
+        return $n;
+    }
+
     public static function reverseForSubOrder(SubOrder $subOrder, ?Model $actor = null, ?string $note = null): void
     {
         $commissions = Commission::query()
             ->where('sub_order_id', $subOrder->id)
-            ->whereIn('status', ['pending', 'payable', 'paid'])
+            ->whereIn('status', ['pending', 'held', 'payable', 'paid'])
             ->get();
 
         if ($commissions->isEmpty()) {
@@ -135,7 +184,7 @@ final class CommissionSettlementService
                         ['commission_id' => $commission->id, 'sub_order_id' => $subOrder->id, 'order_id' => $commission->order_id],
                     );
                 }
-            } elseif ($fromStatus === 'pending') {
+            } elseif (in_array($fromStatus, ['pending', 'held'], true)) {
                 $commission->forceFill(['status' => 'rejected'])->save();
             }
 

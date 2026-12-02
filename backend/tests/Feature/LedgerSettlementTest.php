@@ -287,20 +287,59 @@ it('platform commission switch off: merchant gets the full amount, refund still 
     expect(LedgerService::commissionBps($store))->toBe(1000);
 });
 
-it('affiliate commission switch off: pending commissions are rejected not credited; on: credited', function (): void {
-    foreach ([false, true] as $enabled) {
-        \App\Models\Setting::set('commission.affiliate_enabled', $enabled, 'finance');
-        [, , $order, $subOrder] = placedSubOrder(100.0);
-        $influencerUser = User::factory()->create();
-        $influencer = \App\Models\Influencer::query()->create(['user_id' => $influencerUser->id, 'display_name' => 'م', 'username' => 'inf'.uniqid(), 'status' => 'active']);
-        $c = \App\Models\Commission::query()->create([
-            'influencer_id' => $influencer->id, 'order_id' => $order->id, 'sub_order_id' => $subOrder->id,
-            'value_minor' => 500, 'status' => 'pending', 'type' => 'fixed',
-        ]);
+function heldCommission(): array
+{
+    [, , $order, $subOrder] = placedSubOrder(100.0);
+    $influencer = \App\Models\Influencer::query()->create(['user_id' => User::factory()->create()->id, 'display_name' => 'م', 'username' => 'inf'.uniqid(), 'status' => 'active']);
+    $c = \App\Models\Commission::query()->create([
+        'influencer_id' => $influencer->id, 'order_id' => $order->id, 'sub_order_id' => $subOrder->id,
+        'value_minor' => 500, 'status' => 'pending', 'type' => 'fixed',
+    ]);
 
-        OrderStatusMachine::transition($subOrder, OrderStatus::Paid, null, null);
+    return [$influencer, $subOrder, $c];
+}
 
-        expect($c->refresh()->status)->toBe($enabled ? 'payable' : 'rejected')
-            ->and(LedgerService::balance(LedgerAccount::Influencer, $influencer))->toBe($enabled ? 500 : 0);
-    }
+it('affiliate switch off holds pending commissions, turning it on credits them, refund of a held one rejects it', function (): void {
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+
+    \App\Models\Setting::set('commission.affiliate_enabled', false, 'finance');
+    [$inf, $sub, $c] = heldCommission();
+    [$inf2, $sub2, $c2] = heldCommission();
+    OrderStatusMachine::transition($sub, OrderStatus::Paid, null, null);
+    OrderStatusMachine::transition($sub2, OrderStatus::Paid, null, null);
+
+    expect($c->refresh()->status)->toBe('held')->and(LedgerService::balance(LedgerAccount::Influencer, $inf))->toBe(0);
+
+    // استرداد طلب محجوز: تُرفض عمولته ولا يتأثر الدفتر.
+    OrderStatusMachine::transition($sub2->refresh(), OrderStatus::Refunded, null, null);
+    expect($c2->refresh()->status)->toBe('rejected')->and(LedgerService::balance(LedgerAccount::Influencer, $inf2))->toBe(0);
+
+    $res = test()->actingAs($admin)->putJson('/api/v1/admin/commission/switches', ['affiliate_enabled' => true])->assertOk();
+    expect($res->json('meta.held_released'))->toBe(1);
+    expect($c->refresh()->status)->toBe('payable')->and(LedgerService::balance(LedgerAccount::Influencer, $inf))->toBe(500);
+
+    // ثم استرداد لاحق يعكس القيد بشكل سليم.
+    OrderStatusMachine::transition($sub->refresh(), OrderStatus::Refunded, null, null);
+    expect(LedgerService::balance(LedgerAccount::Influencer, $inf))->toBe(0);
+});
+
+it('held commissions are rejected only when the admin explicitly rejects them', function (): void {
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+    \App\Models\Setting::set('commission.affiliate_enabled', false, 'finance');
+    [, $sub, $c] = heldCommission();
+    OrderStatusMachine::transition($sub, OrderStatus::Paid, null, null);
+
+    test()->actingAs($admin)->getJson('/api/v1/admin/commission/switches')->assertJsonPath('data.held_commissions', 1);
+    test()->actingAs(User::factory()->create())->postJson('/api/v1/admin/commission/held/reject')->assertStatus(403);
+    test()->actingAs($admin)->postJson('/api/v1/admin/commission/held/reject')->assertOk()->assertJsonPath('data.rejected', 1);
+    expect($c->refresh()->status)->toBe('rejected');
+});
+
+it('affiliate switch on credits pending commissions as before', function (): void {
+    \App\Models\Setting::set('commission.affiliate_enabled', true, 'finance');
+    [$inf, $sub, $c] = heldCommission();
+    OrderStatusMachine::transition($sub, OrderStatus::Paid, null, null);
+    expect($c->refresh()->status)->toBe('payable')->and(LedgerService::balance(LedgerAccount::Influencer, $inf))->toBe(500);
 });
