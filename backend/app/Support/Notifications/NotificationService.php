@@ -5,7 +5,6 @@ namespace App\Support\Notifications;
 use App\Models\AppNotification;
 use App\Models\NotificationPreference;
 use App\Models\User;
-use Illuminate\Support\Facades\Mail;
 
 final class NotificationService
 {
@@ -22,9 +21,7 @@ final class NotificationService
         // Email channel (if enabled).
         if (self::channelEnabled($user, $type, 'email') && ! empty($user->email)) {
             try {
-                Mail::raw((string) ($body ?? $title), function ($m) use ($user, $title): void {
-                    $m->to($user->email)->subject($title);
-                });
+                SendNotificationEmail::dispatch($user->email, $title, (string) ($body ?? $title));
             } catch (\Throwable $e) {
                 // لا تفشل العملية (الإشعار داخل التطبيق تم حفظه).
             }

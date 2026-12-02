@@ -51,3 +51,14 @@ Schedule::command('subscriptions:notify-expiry')
     ->daily()
     ->onOneServer()
     ->withoutOverlapping();
+
+/*
+| مُعالِج الطابور عبر الجدولة: للاستضافة التي لا تسمح بعملية دائمة (queue:work).
+| يعمل فقط عند ضبط QUEUE_SCHEDULER=true، ويكفيه cron واحد لـ schedule:run كل دقيقة.
+| على VPS استخدم عملية دائمة (Supervisor/systemd) واترك هذا معطلاً.
+*/
+if (env('QUEUE_SCHEDULER', false)) {
+    Schedule::command('queue:work --stop-when-empty --max-time=55 --tries=3')
+        ->everyMinute()
+        ->withoutOverlapping();
+}
