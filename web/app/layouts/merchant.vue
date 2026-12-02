@@ -217,6 +217,7 @@ const navItems = [
   { label: 'فواتير المتجر', to: '/account/store/invoices', icon: 'mdi-file-document-outline' },
   { label: 'مرتجعات المتجر', to: '/account/store/returns', icon: 'mdi-undo-variant' },
   { label: 'باقات واشتراكات', to: '/account/store/subscription', icon: 'mdi-palette-swatch' },
+  { label: 'الشحن والدفع', to: '/account/store/shipping-payments', icon: 'mdi-truck-delivery-outline' },
   { label: 'إعدادات المتجر', to: '/account/store/settings', icon: 'mdi-store-cog-outline' },
 ]
 
