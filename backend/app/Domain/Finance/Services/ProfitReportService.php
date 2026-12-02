@@ -20,6 +20,21 @@ final class ProfitReportService
      */
     public function report(?int $storeId, ?string $from, ?string $to): array
     {
+        $ttl = (int) config('scale.stats_cache_ttl');
+
+        if ($ttl <= 0) {
+            return $this->computeReport($storeId, $from, $to);
+        }
+
+        return \Illuminate\Support\Facades\Cache::remember(
+            'finance.profit.'.md5(json_encode([$storeId, $from, $to])),
+            $ttl,
+            fn (): array => $this->computeReport($storeId, $from, $to),
+        );
+    }
+
+    private function computeReport(?int $storeId, ?string $from, ?string $to): array
+    {
         $query = OrderItem::query()
             ->join('sub_orders', 'sub_orders.id', '=', 'order_items.sub_order_id')
             ->where('sub_orders.payment_status', 'paid')

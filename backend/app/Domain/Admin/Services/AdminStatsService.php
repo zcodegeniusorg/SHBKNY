@@ -43,6 +43,21 @@ final class AdminStatsService
      */
     public function stats(string $period = '30'): array
     {
+        $ttl = (int) config('scale.stats_cache_ttl');
+
+        if ($ttl <= 0) {
+            return $this->computeStats($period);
+        }
+
+        return \Illuminate\Support\Facades\Cache::remember(
+            'admin.stats.'.$period.'.'.now()->format('YmdH'),
+            $ttl,
+            fn (): array => $this->computeStats($period),
+        );
+    }
+
+    private function computeStats(string $period): array
+    {
         $days = $this->periodDays($period);
         $now = Carbon::now();
         $start = $now->copy()->startOfDay()->subDays($days - 1);
